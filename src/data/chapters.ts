@@ -1,0 +1,937 @@
+import type { Chapter, Localized, LocalizedList } from '../types';
+
+const loc = (zh: string, en: string, ja: string, ko: string): Localized => ({ zh, en, ja, ko });
+const locList = (zh: string[], en: string[], ja: string[], ko: string[]): LocalizedList => ({ zh, en, ja, ko });
+
+const chapters: Chapter[] = [
+  // ───────────────────────────── Analog Electronics ─────────────────────────────
+  {
+    id: 'analog-1',
+    course: 'analog',
+    number: 1,
+    title: loc('绪论', 'Introduction', '序論', '서론'),
+    summary: loc(
+      '本章回答“什么是电子信号、为什么要放大以及怎样衡量一个放大电路”。它从信号的时域波形与频谱出发，建立放大电路的二端口模型，并定义增益、输入电阻、输出电阻、通频带和非线性失真等性能指标。这些概念不依赖具体器件，是后续分析二极管、晶体管、运放和反馈电路时反复使用的统一语言。',
+      'This chapter answers three foundational questions: what an electronic signal is, why we amplify it, and how an amplifier is judged. Starting from time-domain waveforms and frequency spectra, it builds the two-port model of an amplifier and defines gain, input resistance, output resistance, bandwidth, and nonlinear distortion. These device-independent concepts become the shared language for every later chapter on diodes, transistors, op-amps, and feedback.',
+      'この章では「電子信号とは何か」「なぜ増幅するのか」「増幅回路をどう評価するか」という三つの基本問題を扱います。信号の時間波形とスペクトルから出発して増幅回路の2端子対モデルを構築し、利得・入力抵抗・出力抵抗・周波数帯域幅・非線形ひずみなどの性能指標を定義します。これらは特定の素子に依存しない概念であり、以降のダイオード・トランジスタ・オペアンプ・帰還回路の解析で共通に使う言葉となります。',
+      '이 장은 "전자 신호란 무엇인가, 왜 증폭하는가, 증폭 회로를 어떻게 평가하는가"라는 세 가지 기본 질문을 다룹니다. 신호의 시간 파형과 스펙트럼에서 출발하여 증폭 회로의 2단자망 모델을 세우고, 이득·입력 저항·출력 저항·주파수 대역폭·비선형 왜곡 등의 성능 지표를 정의합니다. 소자에 의존하지 않는 이 개념들은 이후 다이오드, 트랜지스터, 연산증폭기, 궤환 회로를 분석할 때 공통으로 쓰이는 언어가 됩니다.',
+    ),
+    topics: locList(
+      [
+        '电子系统与信号：模拟信号与数字信号、时域波形与频谱',
+        '信号的频谱与带宽：基波、谐波与信号所占的频率范围',
+        '放大电路模型：电压、电流、互阻、互导四种二端口放大模型',
+        '放大电路性能指标：增益、输入电阻、输出电阻、通频带',
+        '非线性失真、最大不失真输出与增益的分贝表示',
+      ],
+      [
+        'Electronic systems and signals: analog versus digital signals, time-domain waveforms, and spectra',
+        'Signal spectrum and bandwidth: fundamental, harmonics, and the frequency range a signal occupies',
+        'Amplifier models: voltage, current, transresistance, and transconductance two-port models',
+        'Performance metrics: gain, input resistance, output resistance, and bandwidth',
+        'Nonlinear distortion, maximum undistorted output, and decibel gain',
+      ],
+      [
+        '電子システムと信号：アナログ信号とディジタル信号、時間波形とスペクトル',
+        '信号のスペクトルと帯域幅：基本波・高調波・信号が占める周波数範囲',
+        '増幅回路のモデル：電圧・電流・相互抵抗・相互コンダクタンスの4つの2端子対モデル',
+        '増幅回路の性能指標：利得、入力抵抗、出力抵抗、周波数帯域幅',
+        '非線形ひずみ、最大無ひずみ出力、利得のデシベル表示',
+      ],
+      [
+        '전자 시스템과 신호: 아날로그 신호와 디지털 신호, 시간 파형과 스펙트럼',
+        '신호의 스펙트럼과 대역폭: 기본파, 고조파, 신호가 차지하는 주파수 범위',
+        '증폭 회로 모델: 전압·전류·상호저항·상호컨덕턴스의 네 가지 2단자망 증폭 모델',
+        '증폭 회로의 성능 지표: 이득, 입력 저항, 출력 저항, 주파수 대역폭',
+        '비선형 왜곡, 최대 무왜곡 출력, 데시벨(dB) 이득 표기',
+      ],
+    ),
+    componentIds: ['resistor', 'capacitor', 'inductor'],
+    formulas: [
+      {
+        tex: String.raw`A_v=\frac{v_o}{v_i},\qquad A_{vs}=\frac{v_o}{v_s}=\frac{R_i}{R_s+R_i}\,A_v`,
+        label: loc(
+          '电压增益与源电压增益（空载）',
+          'Voltage gain and source voltage gain (unloaded)',
+          '電圧利得と信号源電圧利得（無負荷）',
+          '전압 이득과 신호원 전압 이득(무부하)',
+        ),
+      },
+      {
+        tex: String.raw`A_v(\mathrm{dB})=20\lg\left|\frac{v_o}{v_i}\right|`,
+        label: loc(
+          '电压增益的分贝表示',
+          'Voltage gain in decibels',
+          '電圧利得のデシベル表示',
+          '데시벨로 나타낸 전압 이득',
+        ),
+      },
+      {
+        tex: String.raw`f_{BW}=f_H-f_L\approx f_H\quad(f_H\gg f_L)`,
+        label: loc('通频带', 'Bandwidth', '周波数帯域幅', '주파수 대역폭'),
+      },
+      {
+        tex: String.raw`R_i=\frac{v_i}{i_i},\qquad R_o=\frac{v_{o(\mathrm{oc})}}{i_{o(\mathrm{sc})}}`,
+        label: loc(
+          '输入电阻与输出电阻的定义',
+          'Definitions of input and output resistance',
+          '入力抵抗と出力抵抗の定義',
+          '입력 저항과 출력 저항의 정의',
+        ),
+      },
+    ],
+  },
+  {
+    id: 'analog-2',
+    course: 'analog',
+    number: 2,
+    title: loc('运算放大器', 'Operational Amplifiers', '演算増幅器', '연산증폭기'),
+    summary: loc(
+      '本章把运算放大器当作一个高增益、高输入电阻、低输出电阻的差分输入器件，重点掌握其外特性而不是内部电路。借助负反馈下的“虚短”和“虚断”，可以快速导出反相、同相、跟随、求和、积分与微分等基本运算电路。它是后续有源滤波、比较器、信号产生以及反馈与稳压电路的共同基础。',
+      'This chapter treats the operational amplifier as a differential-input device with very high gain, high input resistance, and low output resistance, focusing on its external behavior rather than its internal circuitry. Using the virtual-short and virtual-open approximations under negative feedback, we derive the inverting, non-inverting, follower, summing, integrating, and differentiating circuits. These building blocks underpin active filters, comparators, signal generators, feedback amplifiers, and regulated supplies later in the course.',
+      'この章では演算増幅器を、高い利得・高い入力抵抗・低い出力抵抗をもつ差動入力素子として扱い、内部回路よりも外部特性の理解に重点を置きます。負帰還下での「仮想短絡」と「仮想開放」を使うと、反転・非反転・ボルテージフォロワ・加算・積分・微分の各基本演算回路をすばやく導出できます。これらは以降の能動フィルタ、比較器、信号発生回路、帰還増幅回路、安定化電源の土台となります。',
+      '이 장은 연산증폭기를 높은 이득, 큰 입력 저항, 작은 출력 저항을 가진 차동 입력 소자로 보고 내부 회로보다 외부 특성에 집중합니다. 부궤환 아래의 "가상 단락"과 "가상 개방"을 이용하면 반전·비반전·전압 팔로워·가산·적분·미분 회로를 빠르게 유도할 수 있습니다. 이 기본 블록들은 이후 능동 필터, 비교기, 신호 발생 회로, 궤환 증폭 회로, 안정화 전원의 토대가 됩니다.',
+    ),
+    topics: locList(
+      [
+        '集成运算放大器的组成、电路符号与电压传输特性',
+        '理想运算放大器与线性运用条件（负反馈、输出限幅 ±V_OM）',
+        '虚短与虚断：v_P≈v_N、i_P≈i_N≈0 的含义与适用条件',
+        '反相比例、同相比例与电压跟随器',
+        '反相求和与差分（减法）运算电路',
+        '积分与微分运算电路及其波形变换',
+      ],
+      [
+        'Inside an integrated op-amp: building blocks, circuit symbol, and voltage transfer characteristic',
+        'Ideal op-amp and conditions for linear operation (negative feedback, output limit ±V_OM)',
+        'Virtual short and virtual open: meaning and validity of v_P ≈ v_N and i_P ≈ i_N ≈ 0',
+        'Inverting amplifier, non-inverting amplifier, and voltage follower',
+        'Inverting summing and difference (subtractor) circuits',
+        'Integrator and differentiator circuits and their waveform transformations',
+      ],
+      [
+        '集積演算増幅器の構成・回路記号・電圧伝達特性',
+        '理想演算増幅器と線形動作の条件（負帰還、出力リミット ±V_OM）',
+        '仮想短絡と仮想開放：v_P≈v_N、i_P≈i_N≈0 の意味と成り立つ条件',
+        '反転増幅・非反転増幅・ボルテージフォロワ',
+        '反転加算回路と差動（減算）回路',
+        '積分回路・微分回路と波形変換',
+      ],
+      [
+        '집적 연산증폭기의 구성, 회로 기호, 전압 전달 특성',
+        '이상 연산증폭기와 선형 동작 조건(부궤환, 출력 제한 ±V_OM)',
+        '가상 단락과 가상 개방: v_P≈v_N, i_P≈i_N≈0의 의미와 성립 조건',
+        '반전 증폭기, 비반전 증폭기, 전압 팔로워',
+        '반전 가산 회로와 차동(감산) 회로',
+        '적분 회로와 미분 회로, 그리고 파형 변환',
+      ],
+    ),
+    componentIds: ['opamp'],
+    formulas: [
+      {
+        tex: String.raw`v_P\approx v_N,\qquad i_P\approx i_N\approx 0`,
+        label: loc(
+          '虚短与虚断（负反馈、线性区）',
+          'Virtual short and virtual open (negative feedback, linear region)',
+          '仮想短絡と仮想開放（負帰還・線形領域）',
+          '가상 단락과 가상 개방(부궤환, 선형 영역)',
+        ),
+      },
+      {
+        tex: String.raw`v_o=-\frac{R_f}{R_1}v_i`,
+        label: loc('反相比例运算电路', 'Inverting amplifier', '反転増幅回路', '반전 증폭 회로'),
+      },
+      {
+        tex: String.raw`v_o=\left(1+\frac{R_f}{R_1}\right)v_i`,
+        label: loc('同相比例运算电路', 'Non-inverting amplifier', '非反転増幅回路', '비반전 증폭 회로'),
+      },
+      {
+        tex: String.raw`v_o=-\frac{1}{RC}\int v_i\,dt+v_o(0)`,
+        label: loc('反相积分运算电路', 'Inverting integrator', '反転積分回路', '반전 적분 회로'),
+      },
+    ],
+  },
+  {
+    id: 'analog-3',
+    course: 'analog',
+    number: 3,
+    title: loc(
+      '二极管及其基本电路',
+      'Diodes and Basic Diode Circuits',
+      'ダイオードとその基本回路',
+      '다이오드와 기본 다이오드 회로',
+    ),
+    summary: loc(
+      '本章从半导体与 PN 结的物理机制出发，解释二极管为什么单向导电，并给出分析二极管电路的三种模型。随后讨论稳压二极管、发光二极管和光电二极管等特殊器件，以及半波、桥式整流和电容滤波电路。它既是模拟电路的器件起点，也为第 11 章直流稳压电源的整流滤波环节做准备。',
+      'Starting from semiconductors and the physics of the PN junction, this chapter explains why a diode conducts in only one direction and introduces three models for analyzing diode circuits. It then examines special diodes—Zener, light-emitting, and photodiodes—and the half-wave and bridge rectifiers with capacitor filters. This is the device-level starting point of analog electronics and directly prepares the rectifier and filter stages of the DC power supply in Chapter 11.',
+      'この章では半導体とPN接合の物理から出発して、ダイオードがなぜ一方向にしか電流を流さないのかを説明し、ダイオード回路を解析するための3つのモデルを示します。続いてツェナーダイオード、発光ダイオード、フォトダイオードといった特殊なダイオードと、半波整流・ブリッジ整流・コンデンサフィルタ回路を扱います。アナログ回路の素子としての出発点であり、第11章の直流安定化電源における整流・平滑部の準備にもなります。',
+      '이 장은 반도체와 PN 접합의 물리적 원리에서 출발하여 다이오드가 왜 한 방향으로만 전류를 흘리는지 설명하고, 다이오드 회로를 해석하는 세 가지 모델을 제시합니다. 이어서 제너 다이오드, 발광 다이오드(LED), 포토다이오드 같은 특수 다이오드와 반파 정류, 브리지 정류, 커패시터 평활 회로를 다룹니다. 아날로그 회로의 소자 출발점이자, 11장 직류 안정화 전원의 정류·평활 단계를 위한 준비이기도 합니다.',
+    ),
+    topics: locList(
+      [
+        '半导体基础与 PN 结：N 型/P 型半导体、耗尽层、单向导电',
+        '二极管伏安特性与模型：理想模型、恒压降模型（硅管 0.7 V）、微变电阻模型',
+        '稳压二极管：反向击穿、稳压条件与限流电阻计算',
+        '发光二极管与光电二极管的工作原理和典型应用',
+        '单相半波整流与桥式整流：0.45V₂、0.9V₂、每管反压 √2V₂',
+        '电容滤波电路（1.2V₂）、二极管导通判断与整流电路故障分析',
+      ],
+      [
+        'Semiconductors and the PN junction: N-type/P-type material, depletion layer, and unidirectional conduction',
+        'Diode I–V characteristics and models: ideal, constant-drop (0.7 V for silicon), and small-signal resistance models',
+        'Zener diodes: reverse breakdown, regulation conditions, and current-limiting resistor design',
+        'Light-emitting diodes and photodiodes: operating principles and typical applications',
+        'Half-wave and bridge rectifiers: 0.45V₂, 0.9V₂, and √2V₂ peak reverse voltage per diode',
+        'Capacitor-filtered rectifiers (1.2V₂), diode conduction tests, and rectifier fault analysis',
+      ],
+      [
+        '半導体の基礎とPN接合：N型・P型半導体、空乏層、一方向導電性',
+        'ダイオードの電圧-電流特性とモデル：理想モデル、定電圧降下モデル（Siで0.7 V）、微小信号抵抗モデル',
+        'ツェナーダイオード：逆方向降伏、定電圧動作の条件、電流制限抵抗の設計',
+        '発光ダイオードとフォトダイオードの動作原理と代表的な用途',
+        '単相半波整流とブリッジ整流：0.45V₂、0.9V₂、1素子あたりの逆耐圧 √2V₂',
+        'コンデンサ入力フィルタ（1.2V₂）、ダイオードの導通判定、整流回路の故障解析',
+      ],
+      [
+        '반도체 기초와 PN 접합: N형/P형 반도체, 공핍층, 단방향 전도성',
+        '다이오드의 V-I 특성과 모델: 이상 모델, 정전압 강하 모델(실리콘 0.7 V), 미소신호 저항 모델',
+        '제너 다이오드: 역방향 항복, 정전압 동작 조건, 전류 제한 저항 설계',
+        '발광 다이오드(LED)와 포토다이오드의 동작 원리와 대표적 응용',
+        '단상 반파 정류와 브리지 정류: 0.45V₂, 0.9V₂, 다이오드당 최대 역전압 √2V₂',
+        '커패시터 평활 회로(1.2V₂), 다이오드 도통 판정, 정류 회로 고장 분석',
+      ],
+    ),
+    componentIds: ['diode', 'zener-diode', 'led', 'photodiode'],
+    formulas: [
+      {
+        tex: String.raw`i_D=I_S\left(e^{v_D/V_T}-1\right),\qquad V_T\approx 26\ \mathrm{mV}\ (300\ \mathrm{K})`,
+        label: loc(
+          '二极管伏安特性（肖克利方程）',
+          'Diode I–V characteristic (Shockley equation)',
+          'ダイオードの電圧-電流特性（ショックレーの式）',
+          '다이오드 V-I 특성(쇼클리 방정식)',
+        ),
+      },
+      {
+        tex: String.raw`r_d=\frac{\Delta v_D}{\Delta i_D}\approx\frac{V_T}{I_{DQ}}`,
+        label: loc(
+          '二极管微变电阻（Q 点处）',
+          'Diode small-signal resistance at the Q-point',
+          'ダイオードの微小信号抵抗（動作点Q）',
+          '다이오드 미소신호 저항(Q점)',
+        ),
+      },
+      {
+        tex: String.raw`V_{o(AV)}\approx 1.2V_2,\qquad V_{RM}=\sqrt{2}\,V_2`,
+        label: loc(
+          '桥式整流电容滤波输出与二极管最大反压',
+          'Bridge rectifier with capacitor filter: average output and diode peak reverse voltage',
+          'ブリッジ整流・コンデンサフィルタの出力とダイオードの最大逆電圧',
+          '브리지 정류 커패시터 평활 출력과 다이오드 최대 역전압',
+        ),
+      },
+      {
+        tex: String.raw`I_Z=\frac{V_I-V_Z}{R}-I_L,\qquad I_{Z\min}\le I_Z\le I_{Z\max}`,
+        label: loc(
+          '稳压管限流电阻与稳压条件',
+          'Zener current-limiting resistor and regulation condition',
+          'ツェナーダイオードの電流制限抵抗と定電圧条件',
+          '제너 다이오드 전류 제한 저항과 정전압 조건',
+        ),
+      },
+    ],
+  },
+  {
+    id: 'analog-4',
+    course: 'analog',
+    number: 4,
+    title: loc(
+      '场效应三极管及放大电路',
+      'Field-Effect Transistors and Amplifier Circuits',
+      '電界効果トランジスタと増幅回路',
+      '전계효과 트랜지스터 및 증폭 회로',
+    ),
+    summary: loc(
+      '本章介绍电压控制的场效应三极管：先建立 MOSFET 与 JFET 的结构、工作区和电流方程，再讨论共源、共漏、共栅三种基本放大电路的静态工作点与动态指标。MOSFET 的平方律模型和极高的栅极输入电阻，使它既适合高输入阻抗放大，也是模拟集成电路有源负载与数字 CMOS 门电路的基础。',
+      'This chapter introduces the voltage-controlled field-effect transistor. It first builds the structure, operating regions, and current equations of MOSFETs and JFETs, then analyzes the quiescent point and small-signal performance of common-source, common-drain, and common-gate amplifiers. The square-law model and extremely high gate input resistance make the MOSFET ideal for high-input-impedance amplifiers, and also form the basis for active loads in analog integrated circuits and CMOS logic gates in digital electronics.',
+      'この章では電圧制御型の電界効果トランジスタを扱います。まずMOSFETとJFETの構造・動作領域・電流方程式を整理し、そのうえでソース接地・ドレイン接地・ゲート接地の3基本増幅回路について、静動作点と小信号特性を解析します。二乗則モデルと非常に高いゲート入力抵抗をもつMOSFETは、高入力インピーダンス増幅に適するだけでなく、アナログ集積回路の能動負荷やディジタル電子技術のCMOS論理ゲートの基礎にもなります。',
+      '이 장은 전압 제어형 소자인 전계효과 트랜지스터를 소개합니다. 먼저 MOSFET과 JFET의 구조, 동작 영역, 전류 방정식을 세우고, 이어서 공통 소스·공통 드레인·공통 게이트의 세 가지 기본 증폭 회로의 정적 동작점과 소신호 성능을 분석합니다. 제곱 법칙 모델과 매우 큰 게이트 입력 저항을 가진 MOSFET은 고입력 임피던스 증폭에 적합할 뿐 아니라, 아날로그 집적회로의 능동 부하와 디지털 전자기술의 CMOS 논리 게이트의 기초가 됩니다.',
+    ),
+    topics: locList(
+      [
+        '场效应管分类：MOSFET（N/P 沟道、增强/耗尽型）与 JFET',
+        'MOSFET 工作原理、特性曲线与工作区判据（可变电阻区、饱和区、截止区）',
+        '电流方程 i_D=K_n(v_GS−V_TN)²、跨导 g_m 与输出电阻 r_ds',
+        'JFET：反偏栅结、夹断电压 V_P、I_DSS 与转移特性',
+        '共源、共漏、共栅放大电路组成与 Q 点计算',
+        '小信号模型、共源电压增益、输入/输出电阻与管子类型识别',
+      ],
+      [
+        'FET families: MOSFETs (N/P-channel, enhancement/depletion) and JFETs',
+        'MOSFET operation, characteristic curves, and region tests (triode, saturation, cutoff)',
+        'Current equation i_D = K_n(v_GS − V_TN)², transconductance g_m, and output resistance r_ds',
+        'JFETs: reverse-biased gate junction, pinch-off voltage V_P, I_DSS, and transfer characteristic',
+        'Common-source, common-drain, and common-gate amplifier topologies and Q-point calculation',
+        'Small-signal model, common-source voltage gain, input/output resistance, and device-type identification',
+      ],
+      [
+        '電界効果トランジスタの分類：MOSFET（N/Pチャネル、エンハンスメント型/ディプレッション型）とJFET',
+        'MOSFETの動作原理・特性曲線・動作領域の判定（可変抵抗領域、飽和領域、遮断領域）',
+        '電流方程式 i_D=K_n(v_GS−V_TN)²、相互コンダクタンス g_m、出力抵抗 r_ds',
+        'JFET：逆バイアスゲート接合、ピンチオフ電圧 V_P、I_DSS、伝達特性',
+        'ソース接地・ドレイン接地・ゲート接地増幅回路の構成と動作点Qの計算',
+        '小信号モデル、ソース接地電圧利得、入出力抵抗、素子種類の見分け方',
+      ],
+      [
+        '전계효과 트랜지스터의 분류: MOSFET(N/P 채널, 증가형/공핍형)과 JFET',
+        'MOSFET의 동작 원리, 특성 곡선, 동작 영역 판별(가변 저항 영역, 포화 영역, 차단 영역)',
+        '전류 방정식 i_D=K_n(v_GS−V_TN)², 상호컨덕턴스 g_m, 출력 저항 r_ds',
+        'JFET: 역바이어스 게이트 접합, 핀치오프 전압 V_P, I_DSS, 전달 특성',
+        '공통 소스·공통 드레인·공통 게이트 증폭 회로의 구성과 Q점 계산',
+        '소신호 모델, 공통 소스 전압 이득, 입출력 저항, 소자 유형 판별',
+      ],
+    ),
+    componentIds: ['mosfet', 'jfet'],
+    formulas: [
+      {
+        tex: String.raw`i_D=K_n\left(v_{GS}-V_{TN}\right)^2\quad\left(v_{GS}>V_{TN},\ v_{DS}\ge v_{GS}-V_{TN}\right)`,
+        label: loc(
+          'N 沟道增强型 MOSFET 饱和区电流',
+          'Drain current of an N-channel enhancement MOSFET in saturation',
+          'Nチャネルエンハンスメント型MOSFETの飽和領域電流',
+          'N채널 증가형 MOSFET의 포화 영역 전류',
+        ),
+      },
+      {
+        tex: String.raw`g_m=2K_n\left(v_{GSQ}-V_{TN}\right)=2\sqrt{K_n I_{DQ}}`,
+        label: loc(
+          'MOSFET 跨导（饱和区）',
+          'MOSFET transconductance in saturation',
+          'MOSFETの相互コンダクタンス（飽和領域）',
+          'MOSFET 포화 영역 상호컨덕턴스',
+        ),
+      },
+      {
+        tex: String.raw`i_D=I_{DSS}\left(1-\frac{v_{GS}}{V_P}\right)^2`,
+        label: loc(
+          'JFET 转移特性（恒流区）',
+          'JFET transfer characteristic (constant-current region)',
+          'JFETの伝達特性（定電流領域）',
+          'JFET 전달 특성(정전류 영역)',
+        ),
+      },
+      {
+        tex: String.raw`A_v=-g_m\left(R_d\parallel r_{ds}\right)`,
+        label: loc(
+          '共源电压增益（源极旁路、空载）',
+          'Common-source voltage gain (source bypassed, unloaded)',
+          'ソース接地電圧利得（ソースバイパス、無負荷）',
+          '공통 소스 전압 이득(소스 바이패스, 무부하)',
+        ),
+      },
+    ],
+  },
+  {
+    id: 'analog-5',
+    course: 'analog',
+    number: 5,
+    title: loc(
+      '双极结型三极管及其放大电路',
+      'Bipolar Junction Transistors and Amplifier Circuits',
+      'バイポーラ接合トランジスタと増幅回路',
+      '바이폴라 접합 트랜지스터 및 증폭 회로',
+    ),
+    summary: loc(
+      '本章围绕电流控制型器件 BJT，讲解其结构、载流子传输、三个工作区以及电流分配关系。在此基础上，重点分析分压式偏置共射放大电路的静态工作点 Q、H 参数小信号模型和动态指标，并比较共射、共集、共基三种组态。它把第 3 章的二极管 PN 结知识延伸到三端器件，为频率响应、模拟集成电路和功率放大电路提供核心器件模型。',
+      'This chapter centers on the current-controlled BJT: its structure, carrier transport, three operating regions, and terminal-current relationships. It then focuses on the quiescent point Q, the h-parameter small-signal model, and the dynamic metrics of the voltage-divider-biased common-emitter amplifier, and compares the common-emitter, common-collector, and common-base configurations. It extends the PN-junction ideas of Chapter 3 to a three-terminal device and supplies the core device model for frequency response, analog integrated circuits, and power amplifiers.',
+      'この章では電流制御型素子であるBJTを中心に、その構造、キャリアの輸送、3つの動作領域、端子電流の関係を学びます。そのうえで、分圧バイアスを用いたエミッタ接地増幅回路の静動作点Q、hパラメータ小信号モデル、動的特性を重点的に解析し、エミッタ接地・コレクタ接地・ベース接地の3構成を比較します。第3章のPN接合の知識を3端子素子へ広げ、周波数特性・アナログ集積回路・電力増幅回路の中心となる素子モデルを与えます。',
+      '이 장은 전류 제어형 소자인 BJT의 구조, 캐리어 수송, 세 가지 동작 영역, 단자 전류 관계를 다룹니다. 그 바탕 위에서 분압 바이어스 공통 이미터 증폭 회로의 정적 동작점 Q, h 파라미터 소신호 모델, 동적 지표를 중점적으로 분석하고 공통 이미터·공통 컬렉터·공통 베이스 세 구성을 비교합니다. 3장의 PN 접합 지식을 3단자 소자로 확장하여 주파수 응답, 아날로그 집적회로, 전력 증폭 회로의 핵심 소자 모델을 제공합니다.',
+    ),
+    topics: locList(
+      [
+        'BJT 结构与电流放大原理：发射区、基区、集电区；i_C=βi_B、i_E=(1+β)i_B',
+        '工作区与判据：放大区（发射结正偏、集电结反偏）、饱和区、截止区',
+        '输入/输出特性曲线、Q 点与温度对 Q 点的影响',
+        '分压式射极偏置电路与 Q 点稳定原理',
+        'H 参数小信号模型：r_be=200 Ω+(1+β)26 mV/I_EQ',
+        '共射、共集、共基放大电路的 Av、Ri、Ro 与组态判别',
+      ],
+      [
+        'BJT structure and current amplification: emitter, base, collector; i_C = βi_B, i_E = (1 + β)i_B',
+        'Operating regions and tests: active (emitter junction forward, collector junction reverse), saturation, cutoff',
+        'Input/output characteristic curves, the Q-point, and temperature effects on Q',
+        'Voltage-divider emitter bias and how it stabilizes the Q-point',
+        'h-parameter small-signal model: r_be = 200 Ω + (1 + β)26 mV/I_EQ',
+        'Common-emitter, common-collector, and common-base circuits: A_v, R_i, R_o, and configuration tests',
+      ],
+      [
+        'BJTの構造と電流増幅原理：エミッタ・ベース・コレクタ、i_C=βi_B、i_E=(1+β)i_B',
+        '動作領域と判定：増幅領域（エミッタ接合順バイアス・コレクタ接合逆バイアス）、飽和領域、遮断領域',
+        '入出力特性曲線、動作点Q、温度がQに与える影響',
+        '分圧バイアス付きエミッタ抵抗回路とQ点の安定化原理',
+        'hパラメータ小信号モデル：r_be=200 Ω+(1+β)26 mV/I_EQ',
+        'エミッタ接地・コレクタ接地・ベース接地回路の A_v、R_i、R_o と構成の見分け方',
+      ],
+      [
+        'BJT의 구조와 전류 증폭 원리: 이미터·베이스·컬렉터, i_C=βi_B, i_E=(1+β)i_B',
+        '동작 영역과 판별: 활성 영역(이미터 접합 순방향, 컬렉터 접합 역방향), 포화 영역, 차단 영역',
+        '입력/출력 특성 곡선, Q점, 온도가 Q점에 미치는 영향',
+        '분압형 이미터 바이어스 회로와 Q점 안정화 원리',
+        'h 파라미터 소신호 모델: r_be=200 Ω+(1+β)26 mV/I_EQ',
+        '공통 이미터·공통 컬렉터·공통 베이스 회로의 A_v, R_i, R_o와 구성 판별',
+      ],
+    ),
+    componentIds: ['bjt'],
+    formulas: [
+      {
+        tex: String.raw`i_C=\beta i_B,\qquad i_E=(1+\beta)i_B`,
+        label: loc(
+          'BJT 放大区电流分配关系',
+          'BJT current relationships in the active region',
+          'BJT増幅領域の電流関係',
+          'BJT 활성 영역의 전류 관계',
+        ),
+      },
+      {
+        tex: String.raw`r_{be}=r_{bb'}+(1+\beta)\frac{V_T}{I_{EQ}}\approx 200\ \Omega+(1+\beta)\frac{26\ \mathrm{mV}}{I_{EQ}}`,
+        label: loc(
+          'BJT 小信号输入电阻 r_be',
+          'BJT small-signal input resistance r_be',
+          'BJTの小信号入力抵抗 r_be',
+          'BJT 소신호 입력 저항 r_be',
+        ),
+      },
+      {
+        tex: String.raw`I_{EQ}\approx\frac{V_{BQ}-V_{BEQ}}{R_e},\qquad V_{BQ}=\frac{R_{b2}}{R_{b1}+R_{b2}}V_{CC}`,
+        label: loc(
+          '分压式偏置电路 Q 点估算（I_R≫I_BQ）',
+          'Q-point estimate for voltage-divider bias (I_R ≫ I_BQ)',
+          '分圧バイアス回路のQ点近似（I_R≫I_BQ）',
+          '분압 바이어스 회로의 Q점 근사(I_R≫I_BQ)',
+        ),
+      },
+      {
+        tex: String.raw`A_v=-\frac{\beta\left(R_c\parallel R_L\right)}{r_{be}}`,
+        label: loc(
+          '共射电压增益（发射极电阻被旁路）',
+          'Common-emitter voltage gain (emitter resistor bypassed)',
+          'エミッタ接地電圧利得（エミッタ抵抗をバイパス）',
+          '공통 이미터 전압 이득(이미터 저항 바이패스)',
+        ),
+      },
+    ],
+  },
+  {
+    id: 'analog-6',
+    course: 'analog',
+    number: 6,
+    title: loc('频率响应', 'Frequency Response', '周波数特性', '주파수 응답'),
+    summary: loc(
+      '本章研究放大电路在不同频率下的增益与相移，回答“信号频率升高或降低时放大倍数为何会下降、通频带由什么决定”。它用耦合与旁路电容解释低频截止频率 f_L，用结电容和密勒等效解释高频截止频率 f_H，并给出共射电路上限频率的标准估算步骤。频率响应是第 5 章小信号模型的延伸，也是判断运放与多级放大器能否不失真放大的依据。',
+      'This chapter studies how the gain and phase shift of an amplifier vary with frequency, answering why the gain falls at high and low frequencies and what sets the passband. Coupling and bypass capacitors explain the lower cutoff f_L, while junction capacitances and the Miller equivalent explain the upper cutoff f_H, with a standard procedure for estimating a common-emitter stage high-frequency limit. Frequency response extends the small-signal model of Chapter 5 and tells us whether op-amps and multistage amplifiers can amplify without distortion.',
+      'この章では増幅回路の利得と位相が周波数によってどう変わるかを調べ、「高い周波数や低い周波数でなぜ増幅度が下がるのか」「帯域幅は何で決まるのか」という問いに答えます。結合コンデンサとバイパスコンデンサから低域遮断周波数 f_L を、接合容量とミラー効果から高域遮断周波数 f_H を説明し、エミッタ接地回路の上限周波数を見積もる標準手順を示します。第5章の小信号モデルを周波数軸へ拡張する内容であり、オペアンプや多段増幅器がひずみなく増幅できるかを判断する根拠になります。',
+      '이 장은 증폭 회로의 이득과 위상이 주파수에 따라 어떻게 변하는지 연구하며, "주파수가 높거나 낮을 때 이득이 왜 줄어드는가, 대역폭은 무엇이 결정하는가"라는 질문에 답합니다. 결합 커패시터와 바이패스 커패시터로 저역 차단 주파수 f_L을, 접합 커패시턴스와 밀러 효과로 고역 차단 주파수 f_H를 설명하고, 공통 이미터 회로의 상한 주파수를 추정하는 표준 절차를 제시합니다. 5장 소신호 모델을 주파수 축으로 확장한 내용이며, 연산증폭기와 다단 증폭기가 왜곡 없이 증폭할 수 있는지 판단하는 근거가 됩니다.',
+    ),
+    topics: locList(
+      [
+        '频率响应与波特图：幅频特性、相频特性、f_L、f_H 与通频带',
+        '耦合电容、旁路电容与低频响应（RC 高通、下限截止频率）',
+        'BJT/MOSFET 高频小信号模型与结电容（C_π、C_μ、C_gs、C_gd）',
+        '密勒效应与密勒电容 C_M=(1+|A_v|)C_μ',
+        '共射放大电路上限频率 f_H 的估算步骤与增益带宽积',
+        '多级放大电路的频率响应与主极点近似',
+      ],
+      [
+        'Frequency response and Bode plots: magnitude and phase responses, f_L, f_H, and bandwidth',
+        'Coupling and bypass capacitors and the low-frequency response (RC high-pass, lower cutoff)',
+        'High-frequency BJT/MOSFET small-signal models and junction capacitances (C_π, C_μ, C_gs, C_gd)',
+        'Miller effect and Miller capacitance C_M = (1 + |A_v|)C_μ',
+        'Estimating the upper cutoff f_H of a common-emitter stage and the gain-bandwidth product',
+        'Frequency response of multistage amplifiers and the dominant-pole approximation',
+      ],
+      [
+        '周波数特性とボード線図：振幅特性・位相特性、f_L、f_H、帯域幅',
+        '結合コンデンサ・バイパスコンデンサと低域特性（RCハイパス、低域遮断周波数）',
+        'BJT/MOSFETの高域小信号モデルと接合容量（C_π、C_μ、C_gs、C_gd）',
+        'ミラー効果とミラー容量 C_M=(1+|A_v|)C_μ',
+        'エミッタ接地回路の上限周波数 f_H の見積もり手順と利得帯域幅積',
+        '多段増幅回路の周波数特性と主極近似',
+      ],
+      [
+        '주파수 응답과 보드 선도: 진폭 특성, 위상 특성, f_L, f_H, 대역폭',
+        '결합 커패시터·바이패스 커패시터와 저역 응답(RC 고역 통과, 하한 차단 주파수)',
+        'BJT/MOSFET 고역 소신호 모델과 접합 커패시턴스(C_π, C_μ, C_gs, C_gd)',
+        '밀러 효과와 밀러 커패시턴스 C_M=(1+|A_v|)C_μ',
+        '공통 이미터 증폭 회로의 상한 주파수 f_H 추정 절차와 이득-대역폭 곱',
+        '다단 증폭 회로의 주파수 응답과 지배 극점 근사',
+      ],
+    ),
+    componentIds: ['capacitor'],
+    formulas: [
+      {
+        tex: String.raw`A(jf)=\frac{A_{vM}}{1+j\,f/f_H}`,
+        label: loc(
+          '单极点低通幅频响应（中频增益 A_vM）',
+          'Single-pole low-pass response (midband gain A_vM)',
+          '単一極低域通過特性（中域利得 A_vM）',
+          '단일 극점 저역 통과 응답(중역 이득 A_vM)',
+        ),
+      },
+      {
+        tex: String.raw`f_H=\frac{1}{2\pi RC}`,
+        label: loc(
+          'RC 低通电路的上限截止频率',
+          'Upper cutoff frequency of an RC low-pass circuit',
+          'RC低域通過回路の上限遮断周波数',
+          'RC 저역 통과 회로의 상한 차단 주파수',
+        ),
+      },
+      {
+        tex: String.raw`C_M=\left(1+|A_v|\right)C_\mu`,
+        label: loc(
+          '密勒等效电容（反相放大）',
+          'Miller equivalent capacitance (inverting amplifier)',
+          'ミラー等価容量（反転増幅）',
+          '밀러 등가 커패시턴스(반전 증폭)',
+        ),
+      },
+      {
+        tex: String.raw`A_v\,f_{BW}\approx f_T`,
+        label: loc(
+          '运放的增益带宽积',
+          'Gain-bandwidth product of an op-amp',
+          '演算増幅器の利得帯域幅積',
+          '연산증폭기의 이득-대역폭 곱',
+        ),
+      },
+    ],
+  },
+  {
+    id: 'analog-7',
+    course: 'analog',
+    number: 7,
+    title: loc('模拟集成电路', 'Analog Integrated Circuits', 'アナログ集積回路', '아날로그 집적회로'),
+    summary: loc(
+      '本章解释集成运放内部为什么大量使用电流源、电流镜、差分放大和有源负载，而不是大电阻和耦合电容。围绕“偏置—差模放大—双端变单端—输出”的信号链，学习镜像电流源、微电流源、威尔逊电流源及长尾差分对的静态与动态分析。它把前面分开的器件与放大电路组合成真正的集成运放，也为第 8 章反馈分析提供内部电路背景。',
+      'This chapter explains why integrated op-amps rely on current sources, current mirrors, differential pairs, and active loads instead of large resistors and coupling capacitors. Following the internal chain of bias, differential amplification, differential-to-single-ended conversion, and output, it analyzes mirror, Widlar, and Wilson current sources plus the long-tailed differential pair. It assembles the separate devices and amplifiers from earlier chapters into a real integrated op-amp and provides the internal circuit background for the feedback analysis in Chapter 8.',
+      'この章では、集積演算増幅器が大きな抵抗や結合コンデンサの代わりに、なぜ電流源・カレントミラー・差動増幅・能動負荷を多用するのかを説明します。「バイアス→差動増幅→双端出力から単端出力への変換→出力」という信号の流れに沿って、ミラー電流源、微小電流源、ウィルソン電流源、長尾対差動回路の静的・動的解析を学びます。これまで別々に学んだ素子と増幅回路を実際の集積演算増幅器へと組み上げ、第8章の帰還解析を支える内部回路の背景を与えます。',
+      '이 장은 집적 연산증폭기가 큰 저항과 결합 커패시터 대신 전류원, 전류 거울, 차동 증폭, 능동 부하를 많이 쓰는 이유를 설명합니다. "바이어스 → 차동 증폭 → 양단 출력의 단단 출력 변환 → 출력"의 신호 흐름을 따라 미러 전류원, 미소 전류원, 윌슨 전류원, 롱테일 차동쌍의 정적·동적 해석을 학습합니다. 앞에서 따로 배운 소자와 증폭 회로를 실제 집적 연산증폭기로 조립하고, 8장 궤환 해석을 뒷받침하는 내부 회로 배경을 제공합니다.',
+    ),
+    topics: locList(
+      [
+        '模拟集成电路的特点：直接耦合、有源负载、电流源偏置',
+        '基本镜像电流源、微电流源与威尔逊电流源；输出电阻 r_o≈V_A/I_C',
+        '差分放大电路：电路组成、差模与共模信号、零点漂移抑制',
+        '长尾差分对的静态工作点与半电路法（差模增益、R_id、R_o）',
+        '共模抑制比 K_CMR 与有源负载差分放大（双端变单端）',
+        '通用集成运放 F007/741 的组成与主要性能指标',
+      ],
+      [
+        'Features of analog ICs: direct coupling, active loads, and current-source biasing',
+        'Basic current mirror, Widlar microcurrent source, and Wilson current source; output resistance r_o ≈ V_A/I_C',
+        'Differential amplifier: topology, differential-mode and common-mode signals, zero-drift rejection',
+        'Q-point and half-circuit analysis of the long-tailed pair (differential gain, R_id, R_o)',
+        'Common-mode rejection ratio K_CMR and actively loaded differential stages (differential-to-single-ended)',
+        'Building blocks and key specifications of the general-purpose F007/741 op-amp',
+      ],
+      [
+        'アナログ集積回路の特徴：直接結合、能動負荷、電流源バイアス',
+        '基本カレントミラー、微小電流源、ウィルソン電流源、出力抵抗 r_o≈V_A/I_C',
+        '差動増幅回路：構成、差動信号と同相信号、零点ドリフトの抑圧',
+        '長尾対差動回路の動作点Qとハーフサーキット法（差動利得、R_id、R_o）',
+        '同相除去比 K_CMR と能動負荷差動増幅（双端から単端への変換）',
+        '汎用集積演算増幅器 F007/741 の構成と主な性能指標',
+      ],
+      [
+        '아날로그 집적회로의 특징: 직접 결합, 능동 부하, 전류원 바이어스',
+        '기본 전류 거울, 미소 전류원, 윌슨 전류원, 출력 저항 r_o≈V_A/I_C',
+        '차동 증폭 회로: 구성, 차동 신호와 공통모드 신호, 영점 드리프트 억제',
+        '롱테일 차동쌍의 정적 동작점 Q와 반회로법(차동 이득, R_id, R_o)',
+        '공통모드 제거비 K_CMR과 능동 부하 차동 증폭(양단 출력에서 단단 출력으로)',
+        '범용 집적 연산증폭기 F007/741의 구성과 주요 성능 지표',
+      ],
+    ),
+    componentIds: ['current-source', 'opamp', 'bjt', 'mosfet'],
+    formulas: [
+      {
+        tex: String.raw`I_{REF}=\frac{V_{CC}-V_{BE}}{R},\qquad I_{C2}\approx\frac{I_{REF}}{1+2/\beta}`,
+        label: loc(
+          '基本镜像电流源（考虑基极电流修正）',
+          'Basic current mirror (with base-current correction)',
+          '基本カレントミラー（ベース電流補正込み）',
+          '기본 전류 거울(베이스 전류 보정 포함)',
+        ),
+      },
+      {
+        tex: String.raw`r_o\approx\frac{V_A}{I_C}`,
+        label: loc(
+          '电流源输出电阻（厄利电压 V_A）',
+          'Current-source output resistance (Early voltage V_A)',
+          '電流源の出力抵抗（アーリー電圧 V_A）',
+          '전류원 출력 저항(얼리 전압 V_A)',
+        ),
+      },
+      {
+        tex: String.raw`A_{vd}=-\frac{\beta R_c}{r_{be}},\qquad R_{id}=2r_{be}`,
+        label: loc(
+          '双端输入双端输出差模电压增益与差模输入电阻',
+          'Differential gain and input resistance for double-ended input and output',
+          '双端入力・双端出力の差動電圧利得と差動入力抵抗',
+          '양단 입력·양단 출력 차동 전압 이득과 차동 입력 저항',
+        ),
+      },
+      {
+        tex: String.raw`K_{CMR}=\left|\frac{A_{vd}}{A_{vc}}\right|,\qquad K_{CMR}(\mathrm{dB})=20\lg K_{CMR}`,
+        label: loc('共模抑制比', 'Common-mode rejection ratio', '同相除去比', '공통모드 제거비'),
+      },
+    ],
+  },
+  {
+    id: 'analog-8',
+    course: 'analog',
+    number: 8,
+    title: loc('反馈放大电路', 'Feedback Amplifier Circuits', '帰還増幅回路', '궤환 증폭 회로'),
+    summary: loc(
+      '本章回答“怎样识别反馈、负反馈给放大器带来什么好处、怎样估算闭环增益以及反馈会不会导致自激”。先用瞬时极性法判断反馈极性与四种组态，再用一般表达式 A_f=A/(1+AF) 分析负反馈对增益稳定性、输入/输出电阻、带宽和非线性失真的改善，并给出深度负反馈下的估算方法与稳定性判据。它是前面器件与运放电路的总结，也是第 10 章正弦波振荡条件的理论前提。',
+      'This chapter addresses how to recognize feedback, what negative feedback does for an amplifier, how to estimate closed-loop gain, and when feedback causes self-oscillation. It uses the instantaneous-polarity method to identify feedback polarity and the four configurations, then applies A_f = A/(1 + AF) to analyze improvements in gain stability, input/output resistance, bandwidth, and distortion, together with deep-feedback estimation and stability criteria. It synthesizes the device and op-amp circuits studied earlier and lays the theoretical basis for the oscillation conditions in Chapter 10.',
+      'この章では「帰還をどう見分けるか」「負帰還は増幅器に何をもたらすか」「閉ループ利得をどう見積もるか」「帰還が自己発振を引き起こすのはどんなときか」を扱います。瞬時極性法で帰還の極性と4つの構成を判定し、一般式 A_f=A/(1+AF) を用いて利得安定性・入出力抵抗・帯域幅・非線形ひずみの改善を解析します。さらに深い負帰還での利得推定と安定判別を示します。これまでの素子・演算増幅回路を総合するとともに、第10章の正弦波発振条件の理論的な土台となります。',
+      '이 장은 "궤환을 어떻게 식별하는가, 부궤환이 증폭기에 어떤 이점을 주는가, 폐루프 이득을 어떻게 추정하는가, 궤환이 자기 발진을 일으키는 조건은 무엇인가"를 다룹니다. 순간 극성법으로 궤환 극성과 네 가지 구성을 판별하고, 일반식 A_f=A/(1+AF)로 이득 안정성, 입출력 저항, 대역폭, 비선형 왜곡의 개선을 분석합니다. 또한 깊은 부궤환에서의 이득 추정과 안정성 판별을 제시합니다. 앞서 배운 소자와 연산증폭 회로를 종합하는 동시에, 10장 정현파 발진 조건의 이론적 토대가 됩니다.',
+    ),
+    topics: locList(
+      [
+        '反馈的基本概念与分类：正/负反馈、直流/交流反馈、本级/级间反馈',
+        '瞬时极性法与四种负反馈组态（电压串联、电压并联、电流串联、电流并联）',
+        '反馈放大电路的一般表达式：A_f=A/(1+AF) 与反馈深度',
+        '负反馈对性能的影响：稳定增益、扩展带宽、减小失真、改变 Ri 与 Ro',
+        '深度负反馈条件下的闭环增益估算与“虚短/虚断”应用',
+        '负反馈放大器的稳定性、自激振荡与消振措施',
+      ],
+      [
+        'Basic feedback concepts and classification: positive/negative, DC/AC, local/global feedback',
+        'Instantaneous-polarity method and the four negative-feedback configurations (voltage-series, voltage-shunt, current-series, current-shunt)',
+        'General feedback equation A_f = A/(1 + AF) and feedback depth',
+        'Effects of negative feedback: gain stabilization, bandwidth extension, distortion reduction, and Ri/Ro modification',
+        'Closed-loop gain estimation under deep negative feedback using virtual short/virtual open',
+        'Stability of negative-feedback amplifiers, self-oscillation, and compensation methods',
+      ],
+      [
+        '帰還の基本概念と分類：正帰還・負帰還、直流帰還・交流帰還、局部帰還・全体帰還',
+        '瞬時極性法と4つの負帰還構成（電圧直列・電圧並列・電流直列・電流並列）',
+        '帰還増幅回路の一般式 A_f=A/(1+AF) と帰還の深さ',
+        '負帰還による性能改善：利得の安定化、帯域拡大、ひずみ低減、Ri・Ro の変化',
+        '深い負帰還での閉ループ利得の推定と仮想短絡・仮想開放の応用',
+        '負帰還増幅器の安定性、自己発振、発振防止策',
+      ],
+      [
+        '궤환의 기본 개념과 분류: 정궤환/부궤환, 직류 궤환/교류 궤환, 국부 궤환/전체 궤환',
+        '순간 극성법과 네 가지 부궤환 구성(전압 직렬, 전압 병렬, 전류 직렬, 전류 병렬)',
+        '궤환 증폭 회로의 일반식 A_f=A/(1+AF)와 궤환 깊이',
+        '부궤환이 성능에 주는 영향: 이득 안정화, 대역폭 확장, 왜곡 감소, Ri·Ro 변화',
+        '깊은 부궤환에서의 폐루프 이득 추정과 가상 단락·가상 개방의 적용',
+        '부궤환 증폭기의 안정성, 자기 발진, 발진 억제 대책',
+      ],
+    ),
+    componentIds: ['opamp', 'bjt', 'mosfet'],
+    formulas: [
+      {
+        tex: String.raw`A_f=\frac{A}{1+AF}`,
+        label: loc(
+          '负反馈放大电路的闭环增益（1+AF 为反馈深度）',
+          'Closed-loop gain of a negative-feedback amplifier (1 + AF is the feedback depth)',
+          '負帰還増幅回路の閉ループ利得（1+AF は帰還の深さ）',
+          '부궤환 증폭 회로의 폐루프 이득(1+AF는 궤환 깊이)',
+        ),
+      },
+      {
+        tex: String.raw`A_f\approx\frac{1}{F}\qquad\left(|1+AF|\gg 1\right)`,
+        label: loc(
+          '深度负反馈下的闭环增益估算',
+          'Closed-loop gain under deep negative feedback',
+          '深い負帰還における閉ループ利得の近似',
+          '깊은 부궤환에서의 폐루프 이득 근사',
+        ),
+      },
+      {
+        tex: String.raw`A_{vf}=1+\frac{R_f}{R_1}`,
+        label: loc(
+          '电压串联负反馈（同相比例）的闭环电压增益',
+          'Closed-loop voltage gain of a voltage-series (non-inverting) feedback amplifier',
+          '電圧直列負帰還（非反転増幅）の閉ループ電圧利得',
+          '전압 직렬 부궤환(비반전 증폭)의 폐루프 전압 이득',
+        ),
+      },
+      {
+        tex: String.raw`f_{Hf}=(1+AF)f_H,\qquad f_{Lf}=\frac{f_L}{1+AF}`,
+        label: loc(
+          '负反馈扩展通频带',
+          'Bandwidth extension by negative feedback',
+          '負帰還による帯域幅の拡大',
+          '부궤환에 의한 대역폭 확장',
+        ),
+      },
+    ],
+  },
+  {
+    id: 'analog-9',
+    course: 'analog',
+    number: 9,
+    title: loc('功率放大电路', 'Power Amplifier Circuits', '電力増幅回路', '전력 증폭 회로'),
+    summary: loc(
+      '本章解决“如何让放大电路向负载输出足够大的功率而不失真”，核心矛盾是输出功率、效率与失真之间的权衡。内容从甲类、乙类、甲乙类和丁类放大器的导通角与效率比较出发，重点推导双电源乙类互补对称 OCL 电路的输出功率、电源功率、管耗和效率，并分析交越失真与甲乙类偏置、OTL 电路及功率管选型。它是第 5 章共集电极输出级的功率化延伸，也是第 11 章线性稳压电源功耗与散热计算的直接基础。',
+      'This chapter tackles how to deliver large undistorted power to a load, where the central trade-off is among output power, efficiency, and distortion. It compares the conduction angle and efficiency of class A, B, AB, and D stages, then derives output power, supply power, device dissipation, and efficiency for the dual-supply class-B complementary OCL circuit, covering crossover distortion, class-AB biasing, the OTL circuit, and power-transistor selection. It extends the common-collector output stage of Chapter 5 to power levels and directly underpins the power-dissipation and thermal calculations in Chapter 11.',
+      'この章では「いかにして負荷へ大きな電力をひずみなく供給するか」という問題を扱い、出力電力・効率・ひずみのトレードオフが中心になります。クラスA・B・AB・Dの導通角と効率を比較したうえで、2電源のクラスB相補対称OCL回路について出力電力・電源電力・素子損失・効率を導出し、クロスオーバひずみ、クラスABバイアス、OTL回路、電力用トランジスタの選定まで解説します。第5章のコレクタ接地出力段を電力レベルへ拡張する内容であり、第11章の損失と放熱計算の直接の基礎にもなります。',
+      '이 장은 "증폭 회로가 부하에 충분히 큰 전력을 왜곡 없이 어떻게 전달하는가"라는 문제를 다루며, 핵심은 출력 전력·효율·왜곡 사이의 절충입니다. 클래스 A, B, AB, D 증폭기의 도통각과 효율을 비교한 뒤, 이중 전원 클래스 B 상보 대칭 OCL 회로의 출력 전력, 전원 전력, 소자 손실, 효율을 유도하고 교차 왜곡, 클래스 AB 바이어스, OTL 회로, 전력 트랜지스터 선정까지 다룹니다. 5장 공통 컬렉터 출력단을 전력 수준으로 확장한 내용이며, 11장의 손실·방열 계산에 직접적인 기초가 됩니다.',
+    ),
+    topics: locList(
+      [
+        '功率放大电路的特点、分类与效率：甲类、乙类、甲乙类、丁类',
+        '乙类互补对称 OCL 电路的工作原理与波形',
+        '交越失真的产生与甲乙类偏置消除方法',
+        'OCL 输出功率、电源功率、管耗与效率计算',
+        'OTL 单电源互补对称电路与输出电容的作用',
+        '功率管选型：耐压、最大电流、允许管耗与散热',
+      ],
+      [
+        'Features, classes, and efficiency of power amplifiers: class A, B, AB, and D',
+        'Operation and waveforms of the class-B complementary OCL circuit',
+        'Origin of crossover distortion and how class-AB biasing removes it',
+        'Calculating OCL output power, supply power, transistor dissipation, and efficiency',
+        'The single-supply OTL circuit and the role of its output capacitor',
+        'Power-transistor selection: breakdown voltage, maximum current, allowable dissipation, and heatsinking',
+      ],
+      [
+        '電力増幅回路の特徴・分類・効率：クラスA、B、AB、D',
+        'クラスB相補対称OCL回路の動作原理と波形',
+        'クロスオーバひずみの発生原因とクラスABバイアスによる除去',
+        'OCLの出力電力・電源電力・素子損失・効率の計算',
+        '単電源のOTL相補対称回路と出力コンデンサの役割',
+        '電力用トランジスタの選定：耐圧、最大電流、許容損失、放熱',
+      ],
+      [
+        '전력 증폭 회로의 특징, 분류, 효율: 클래스 A, B, AB, D',
+        '클래스 B 상보 대칭 OCL 회로의 동작 원리와 파형',
+        '교차 왜곡의 원인과 클래스 AB 바이어스에 의한 제거',
+        'OCL 출력 전력, 전원 전력, 소자 손실, 효율 계산',
+        '단일 전원 OTL 상보 대칭 회로와 출력 커패시터의 역할',
+        '전력 트랜지스터 선정: 내압, 최대 전류, 허용 손실, 방열',
+      ],
+    ),
+    componentIds: ['bjt', 'mosfet'],
+    formulas: [
+      {
+        tex: String.raw`P_o=\frac{V_{om}^2}{2R_L},\qquad P_{om}\approx\frac{V_{CC}^2}{2R_L}`,
+        label: loc(
+          'OCL 输出功率与最大不失真输出功率（忽略饱和压降）',
+          'OCL output power and maximum undistorted power (saturation drop neglected)',
+          'OCLの出力電力と最大無ひずみ出力電力（飽和電圧降下を無視）',
+          'OCL 출력 전력과 최대 무왜곡 출력 전력(포화 전압 강하 무시)',
+        ),
+      },
+      {
+        tex: String.raw`P_V=\frac{2V_{CC}V_{om}}{\pi R_L}`,
+        label: loc(
+          '双电源提供的平均功率',
+          'Average power delivered by the dual supplies',
+          '2電源から供給される平均電力',
+          '이중 전원이 공급하는 평균 전력',
+        ),
+      },
+      {
+        tex: String.raw`\eta=\frac{P_o}{P_V}=\frac{\pi}{4}\frac{V_{om}}{V_{CC}}\le\frac{\pi}{4}\approx 78.5\%`,
+        label: loc(
+          'OCL 效率与理论最高效率',
+          'OCL efficiency and theoretical maximum efficiency',
+          'OCLの効率と理論最大効率',
+          'OCL 효율과 이론적 최대 효율',
+        ),
+      },
+      {
+        tex: String.raw`P_{T1\max}\approx 0.2P_{om}`,
+        label: loc(
+          '单管最大管耗（估算值）',
+          'Maximum dissipation of one transistor (estimate)',
+          '1素子あたりの最大損失（概算値）',
+          '트랜지스터 1개당 최대 손실(근사값)',
+        ),
+      },
+    ],
+  },
+  {
+    id: 'analog-10',
+    course: 'analog',
+    number: 10,
+    title: loc(
+      '信号处理与信号产生电路',
+      'Signal Processing and Signal Generation Circuits',
+      '信号処理と信号発生回路',
+      '신호 처리 및 신호 발생 회로',
+    ),
+    summary: loc(
+      '本章分两条主线：一是用有源 RC 滤波电路选择所需频率成分，二是用反馈振荡电路和比较器产生正弦波、方波、三角波等信号。内容涵盖滤波器的四种基本类型、一阶有源滤波器、正弦波振荡的相位与幅值条件、RC 桥式振荡器、LC 与石英晶体振荡器，以及滞回比较器构成的波形变换电路。它综合运用了第 2 章运放线性电路、第 8 章反馈理论和第 6 章频率响应，是模拟电子技术中面向应用的一章。',
+      'This chapter follows two threads: using active RC filters to select desired frequency components, and using feedback oscillators and comparators to generate sine, square, triangular, and other waveforms. It covers the four basic filter types, first-order active filters, the phase and magnitude conditions for oscillation, the RC Wien-bridge oscillator, LC and quartz-crystal oscillators, and waveform-shaping circuits built around hysteresis comparators. It combines the op-amp linear circuits of Chapter 2, the feedback theory of Chapter 8, and the frequency response of Chapter 6 in an application-oriented capstone.',
+      'この章は二つの柱からなります。一つは能動RCフィルタで必要な周波数成分を取り出すこと、もう一つは帰還発振回路と比較器で正弦波・方形波・三角波などを発生させることです。フィルタの4基本型、1次能動フィルタ、正弦波発振の位相条件と振幅条件、RCウィーンブリッジ発振器、LC発振器と水晶発振器、ヒステリシス比較器を用いた波形整形回路を扱います。第2章の演算増幅線形回路、第8章の帰還理論、第6章の周波数特性を総合する、応用志向の章です。',
+      '이 장은 두 축으로 구성됩니다. 하나는 능동 RC 필터로 원하는 주파수 성분을 선택하는 것이고, 다른 하나는 궤환 발진 회로와 비교기로 정현파, 구형파, 삼각파 등을 발생시키는 것입니다. 필터의 네 가지 기본 유형, 1차 능동 필터, 정현파 발진의 위상 조건과 진폭 조건, RC 빈 브리지 발진기, LC 및 수정 발진기, 히스테리시스 비교기를 이용한 파형 변환 회로를 다룹니다. 2장 연산증폭기 선형 회로, 8장 궤환 이론, 6장 주파수 응답을 종합하는 응용 중심의 장입니다.',
+    ),
+    topics: locList(
+      [
+        '滤波电路的基本概念与分类：低通、高通、带通、带阻与传递函数',
+        '一阶有源滤波电路：RC 网络与运放组合、截止频率与通带增益',
+        '正弦波振荡条件：相位平衡 φ_A+φ_F=2nπ、幅值平衡 |AF|=1 与起振条件',
+        'RC 桥式（文氏桥）正弦波振荡电路：f₀=1/(2πRC)、Av≥3 与稳幅',
+        'LC 三点式与石英晶体振荡电路：选频网络、高 Q 值与频率稳定度',
+        '电压比较器、滞回比较器及方波/三角波产生电路',
+      ],
+      [
+        'Basic filter concepts and types: low-pass, high-pass, band-pass, band-stop, and transfer functions',
+        'First-order active filters: RC networks with op-amps, cutoff frequency, and passband gain',
+        'Sine-wave oscillation conditions: phase balance φ_A + φ_F = 2nπ, magnitude balance |AF| = 1, and start-up',
+        'RC Wien-bridge oscillator: f₀ = 1/(2πRC), Av ≥ 3, and amplitude stabilization',
+        'LC three-point and quartz-crystal oscillators: frequency-selective networks, high Q, and frequency stability',
+        'Voltage comparators, hysteresis comparators, and square/triangle-wave generators',
+      ],
+      [
+        'フィルタ回路の基本概念と分類：低域通過・高域通過・帯域通過・帯域阻止と伝達関数',
+        '1次能動フィルタ回路：RC網と演算増幅器の組み合わせ、遮断周波数、通過帯域利得',
+        '正弦波発振の条件：位相平衡 φ_A+φ_F=2nπ、振幅平衡 |AF|=1、発振開始条件',
+        'RCウィーンブリッジ正弦波発振回路：f₀=1/(2πRC)、Av≥3、振幅安定化',
+        'LC三点式発振回路と水晶発振回路：周波数選択回路、高いQ、周波数安定度',
+        '電圧比較器、ヒステリシス比較器、方形波・三角波発生回路',
+      ],
+      [
+        '필터 회로의 기본 개념과 분류: 저역 통과, 고역 통과, 대역 통과, 대역 저지, 전달 함수',
+        '1차 능동 필터 회로: RC 네트워크와 연산증폭기 조합, 차단 주파수, 통과대역 이득',
+        '정현파 발진 조건: 위상 평형 φ_A+φ_F=2nπ, 진폭 평형 |AF|=1, 발진 시작 조건',
+        'RC 빈 브리지 정현파 발진 회로: f₀=1/(2πRC), Av≥3, 진폭 안정화',
+        'LC 3점식 발진 회로와 수정 발진 회로: 주파수 선택 네트워크, 높은 Q, 주파수 안정도',
+        '전압 비교기, 히스테리시스 비교기, 구형파/삼각파 발생 회로',
+      ],
+    ),
+    componentIds: ['comparator', 'crystal-oscillator', 'opamp', 'diode'],
+    formulas: [
+      {
+        tex: String.raw`\dot A\dot F=1\ \Rightarrow\ |AF|=1,\qquad \varphi_A+\varphi_F=2n\pi\ (n=0,1,2,\dots)`,
+        label: loc(
+          '正弦波振荡的幅值平衡与相位平衡条件',
+          'Magnitude and phase balance conditions for sine-wave oscillation',
+          '正弦波発振の振幅平衡条件と位相平衡条件',
+          '정현파 발진의 진폭 평형·위상 평형 조건',
+        ),
+      },
+      {
+        tex: String.raw`f_0=\frac{1}{2\pi RC},\qquad A_v=1+\frac{R_f}{R_1}\ge 3`,
+        label: loc(
+          'RC 桥式（文氏桥）振荡频率与起振增益',
+          'RC Wien-bridge oscillation frequency and start-up gain',
+          'RCウィーンブリッジ発振回路の発振周波数と発振開始利得',
+          'RC 빈 브리지 발진 주파수와 발진 시작 이득',
+        ),
+      },
+      {
+        tex: String.raw`f_0=\frac{1}{2\pi RC}`,
+        label: loc(
+          '一阶 RC 有源滤波电路的特征频率',
+          'Characteristic frequency of a first-order active RC filter',
+          '1次RC能動フィルタの特性周波数',
+          '1차 RC 능동 필터의 특성 주파수',
+        ),
+      },
+      {
+        tex: String.raw`V_{TU}=\frac{R_2V_{REF}+R_1V_{OH}}{R_1+R_2},\qquad V_{TL}=\frac{R_2V_{REF}+R_1V_{OL}}{R_1+R_2}`,
+        label: loc(
+          '滞回比较器的上、下门限电压',
+          'Upper and lower thresholds of a hysteresis comparator',
+          'ヒステリシス比較器の上限・下限しきい値電圧',
+          '히스테리시스 비교기의 상한·하한 문턱 전압',
+        ),
+      },
+    ],
+  },
+  {
+    id: 'analog-11',
+    course: 'analog',
+    number: 11,
+    title: loc('直流稳压电源', 'DC Regulated Power Supplies', '直流安定化電源', '직류 안정화 전원'),
+    summary: loc(
+      '本章解决“如何把 220 V、50 Hz 的交流电变成稳定、低纹波的直流电压”，完整走过变压、整流、滤波、稳压四个环节。重点包括桥式整流与电容滤波的参数计算、串联反馈式稳压与三端稳压器 78xx/79xx 的使用、LM317 可调输出以及开关稳压的基本概念。它是第 3 章二极管电路和第 8 章反馈理论在电源系统中的综合应用，也是模拟电子技术课程的收尾章。',
+      'This chapter explains how to convert 220 V, 50 Hz AC mains into a stable, low-ripple DC voltage through four stages: transformation, rectification, filtering, and regulation. Key topics include calculations for bridge rectifiers with capacitor filters, series-feedback regulation, the 78xx/79xx three-terminal regulators, the adjustable LM317, and the basic idea of switching regulation. It applies the diode circuits of Chapter 3 and the feedback theory of Chapter 8 to a complete power system, closing the analog electronics course.',
+      'この章では、220 V・50 Hzの交流電源を安定でリップルの少ない直流電圧に変換する方法を、変圧・整流・平滑・安定化の4段階に沿って学びます。ブリッジ整流とコンデンサフィルタの設計計算、直列帰還型安定化回路、三端子レギュレータ78xx/79xxの使い方、可変出力のLM317、スイッチングレギュレータの基本を扱います。第3章のダイオード回路と第8章の帰還理論を電源システムへ応用する総まとめであり、アナログ電子技術の締めくくりの章でもあります。',
+      '이 장은 220 V, 50 Hz 교류 전원을 안정적이고 리플이 작은 직류 전압으로 바꾸는 방법을 변압, 정류, 평활, 안정화의 네 단계로 설명합니다. 브리지 정류와 커패시터 평활의 설계 계산, 직렬 궤환형 안정화 회로, 삼단자 레귤레이터 78xx/79xx의 사용법, 가변 출력 LM317, 스위칭 레귤레이터의 기본 개념을 다룹니다. 3장 다이오드 회로와 8장 궤환 이론을 전원 시스템에 종합적으로 적용하는 장이자 아날로그 전자기술의 마무리 장입니다.',
+    ),
+    topics: locList(
+      [
+        '直流稳压电源的组成：变压器、整流、滤波、稳压及各级波形',
+        '单相半波整流与桥式整流：输出电压、电流与二极管耐压',
+        '电容滤波电路：R_LC 取值、纹波、输出电压约 1.2V₂',
+        '串联反馈式稳压电路与三端稳压器 78xx/79xx',
+        '可调三端稳压器 LM317 与输出电压调节',
+        '开关型稳压电路（Buck 变换器）及线性与开关稳压的比较',
+      ],
+      [
+        'Structure of a regulated DC supply: transformer, rectifier, filter, regulator, and stage waveforms',
+        'Half-wave and bridge rectifiers: output voltage, diode current, and peak inverse voltage',
+        'Capacitor filters: choosing R_LC, ripple, and output about 1.2V₂',
+        'Series-feedback regulators and 78xx/79xx three-terminal regulators',
+        'The adjustable LM317 regulator and output-voltage setting',
+        'Switching regulators (Buck converter) and linear versus switching regulation',
+      ],
+      [
+        '直流安定化電源の構成：変圧器、整流、平滑、安定化と各段の波形',
+        '単相半波整流とブリッジ整流：出力電圧・電流・ダイオードの逆耐圧',
+        'コンデンサフィルタ：R_LC の選定、リップル、出力約 1.2V₂',
+        '直列帰還型安定化回路と三端子レギュレータ78xx/79xx',
+        '可変三端子レギュレータLM317と出力電圧の設定',
+        'スイッチングレギュレータ（Buckコンバータ）とリニア・スイッチングの比較',
+      ],
+      [
+        '직류 안정화 전원의 구성: 변압기, 정류, 평활, 안정화 및 각 단계 파형',
+        '단상 반파 정류와 브리지 정류: 출력 전압, 전류, 다이오드 역내압',
+        '커패시터 평활 회로: R_LC 선정, 리플, 출력 약 1.2V₂',
+        '직렬 궤환형 안정화 회로와 삼단자 레귤레이터 78xx/79xx',
+        '가변 삼단자 레귤레이터 LM317과 출력 전압 설정',
+        '스위칭 레귤레이터(Buck 컨버터)와 리니어·스위칭 방식의 비교',
+      ],
+    ),
+    componentIds: ['transformer', 'diode', 'zener-diode', 'voltage-regulator', 'capacitor'],
+    formulas: [
+      {
+        tex: String.raw`V_{o(AV)}\approx\begin{cases}0.45\,V_2, & \text{half-wave}\\ 0.9\,V_2, & \text{bridge, no filter}\\ 1.2\,V_2, & \text{bridge + large C}\end{cases}`,
+        label: loc(
+          '单相整流输出平均电压（V₂ 为变压器二次电压有效值）',
+          'Average output voltage of single-phase rectifiers (V₂ is the transformer secondary rms voltage)',
+          '単相整流回路の平均出力電圧（V₂は変圧器二次側の実効値）',
+          '단상 정류 회로의 평균 출력 전압(V₂는 변압기 2차측 실효값)',
+        ),
+      },
+      {
+        tex: String.raw`V_{RM}=\sqrt{2}\,V_2`,
+        label: loc(
+          '整流二极管承受的最大反向电压',
+          'Peak inverse voltage across a rectifier diode',
+          '整流ダイオードに加わる最大逆電圧',
+          '정류 다이오드에 걸리는 최대 역전압',
+        ),
+      },
+      {
+        tex: String.raw`V_o\approx 1.25\left(1+\frac{R_2}{R_1}\right)`,
+        label: loc(
+          'LM317 可调稳压器输出电压（忽略调整端电流）',
+          'LM317 adjustable regulator output (adjust-pin current neglected)',
+          'LM317可変レギュレータの出力電圧（調整端子電流を無視）',
+          'LM317 가변 레귤레이터 출력 전압(조정 단자 전류 무시)',
+        ),
+      },
+      {
+        tex: String.raw`V_o\approx D\,V_i,\qquad \eta=\frac{P_o}{P_i}`,
+        label: loc(
+          'Buck 开关稳压电路输出电压与效率（D 为占空比）',
+          'Buck converter output voltage and efficiency (D is duty cycle)',
+          'Buckスイッチングレギュレータの出力電圧と効率（Dはデューティ比）',
+          'Buck 스위칭 레귤레이터의 출력 전압과 효율(D는 듀티비)',
+        ),
+      },
+    ],
+  },
+  // __DIGITAL_PART__
+];
+
+export default chapters;

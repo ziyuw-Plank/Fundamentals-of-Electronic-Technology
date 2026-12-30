@@ -77,7 +77,7 @@ function Terminal({ x, y, r = 2.9 }: { x: number; y: number; r?: number }) {
 
 /** Edge-trigger dynamic indicator drawn inside a block at a clock pin. */
 function ClockWedge({ x, y }: { x: number; y: number }) {
-  return <path d={`M${x} ${y - 6.5} L${x + 10.5} ${y} L${x} ${y + 6.5}`} strokeWidth={2.2} />;
+  return <path d={`M${x} ${y - 6.5} L${x + 10.5} ${y} L${x} ${y + 6.5}`} strokeWidth={2.4} />;
 }
 
 /* --------------------------- logic gates --------------------------- */
@@ -202,7 +202,7 @@ function TriState() {
       {/* enable entering the lower edge */}
       <line x1={76} y1={108} x2={76} y2={76.5} />
       {/* high-impedance (third-state) marker hanging under the output */}
-      <g stroke={ACCENT} strokeWidth={2.3}>
+      <g stroke={ACCENT} strokeWidth={2.4}>
         <line x1={127} y1={60} x2={127} y2={66} />
         <path d="M119 66 H135 L127 77 Z" />
       </g>
@@ -225,7 +225,7 @@ function OdGate() {
       <line x1={121} y1={60} x2={146} y2={60} />
       <Terminal x={146} y={60} />
       {/* open-drain: diamond over a bar, hanging from the output */}
-      <g stroke={ACCENT} strokeWidth={2.3}>
+      <g stroke={ACCENT} strokeWidth={2.4}>
         <line x1={131} y1={60} x2={131} y2={65} />
         <path d="M131 65 L138 71.5 L131 78 L124 71.5 Z" />
         <line x1={123} y1={83.5} x2={139} y2={83.5} />
@@ -271,7 +271,7 @@ function SchmittTrigger() {
       <line x1={104} y1={60} x2={146} y2={60} />
       <Terminal x={146} y={60} />
       {/* hysteresis loop: lower level with left arrow, step, upper level with right arrow */}
-      <g strokeWidth={2.3}>
+      <g strokeWidth={2.4}>
         <path d="M55 69 H67 V54 H79" />
         <path d="M55 69 L60.5 65.2 M55 69 L60.5 72.8" />
         <path d="M79 54 L73.5 50.2 M79 54 L73.5 57.8" />
@@ -780,7 +780,7 @@ function Memory() {
     <>
       <rect x={40} y={20} width={80} height={80} rx={6} />
       {/* 4 × 4 storage array */}
-      <g strokeWidth={1.8} opacity={0.65}>
+      <g strokeWidth={2} opacity={0.65}>
         <path d="M55 35 V85 M67.5 35 V85 M80 35 V85 M92.5 35 V85 M105 35 V85" />
         <path d="M55 35 H105 M55 47.5 H105 M55 60 H105 M55 72.5 H105 M55 85 H105" />
       </g>
@@ -824,7 +824,7 @@ function Dac() {
       <rect x={40} y={24} width={64} height={72} rx={6} />
       {/* digital bus in */}
       <line x1={16} y1={60} x2={40} y2={60} />
-      <path d="M25 67 L31 55" strokeWidth={2.2} />
+      <path d="M25 67 L31 55" strokeWidth={2.4} />
       <T x={27} y={48}>
         D
       </T>
@@ -834,12 +834,12 @@ function Dac() {
       <T x={120} y={52}>
         A
       </T>
-      <path d="M110 73 C113 64 117 64 120 73 S127 82 130 73" strokeWidth={2.2} />
+      <path d="M110 73 C113 64 117 64 120 73 S127 82 130 73" strokeWidth={2.4} />
       <T x={72} y={53} size={15} weight={700} spacing={1.2}>
         DAC
       </T>
       {/* quantised staircase */}
-      <path d="M54 80 H63 V75 H72 V70 H81 V65 H90" strokeWidth={2.2} />
+      <path d="M54 80 H63 V75 H72 V70 H81 V65 H90" strokeWidth={2.4} />
     </>
   );
 }
@@ -853,18 +853,18 @@ function Adc() {
       <T x={34} y={52}>
         A
       </T>
-      <path d="M24 73 C27 64 31 64 34 73 S41 82 44 73" strokeWidth={2.2} />
+      <path d="M24 73 C27 64 31 64 34 73 S41 82 44 73" strokeWidth={2.4} />
       {/* digital bus out */}
-      <line x1={120} y1={60} x2={142} y2={60} />
-      <path d="M128 67 L134 55" strokeWidth={2.2} />
-      <Terminal x={142} y={60} />
-      <T x={131} y={48}>
+      <line x1={120} y1={60} x2={144} y2={60} />
+      <path d="M129 67 L135 55" strokeWidth={2.4} />
+      <Terminal x={144} y={60} />
+      <T x={132} y={48}>
         D
       </T>
       <T x={88} y={53} size={15} weight={700} spacing={1.2}>
         ADC
       </T>
-      <path d="M70 80 H79 V75 H88 V70 H97 V65 H106" strokeWidth={2.2} />
+      <path d="M70 80 H79 V75 H88 V70 H97 V65 H106" strokeWidth={2.4} />
     </>
   );
 }
@@ -879,7 +879,7 @@ function Pld() {
       {/* three logic rows running right through the array */}
       <path d="M14 55 H146 M14 69 H146 M14 83 H146" />
       {/* vertical product-term lines */}
-      <g strokeWidth={2} opacity={0.8}>
+      <g strokeWidth={2.2} opacity={0.8}>
         <path d="M52 48 V90 M66 48 V90 M80 48 V90 M94 48 V90 M108 48 V90" />
       </g>
       {/* programmed cross-points */}
@@ -943,6 +943,7 @@ export const digitalSymbols: Record<string, ComponentType<SymbolInnerProps>> = r
 
 export function DigitalSymbol({ name, className, title }: DigitalSymbolProps) {
   const Inner = Object.prototype.hasOwnProperty.call(digitalSymbols, name) ? digitalSymbols[name] : undefined;
+  const fallbackLabel = name.length > 16 ? `${name.slice(0, 15)}…` : name;
   return (
     <svg
       viewBox="0 0 160 120"
@@ -963,8 +964,8 @@ export function DigitalSymbol({ name, className, title }: DigitalSymbolProps) {
       ) : (
         <g>
           <rect x={32} y={32} width={96} height={56} rx={8} strokeDasharray="5 6" opacity={0.65} />
-          <T x={80} y={64} size={11}>
-            {name}
+          <T x={80} y={64} size={10.5}>
+            {fallbackLabel}
           </T>
         </g>
       )}

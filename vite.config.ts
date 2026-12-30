@@ -9,13 +9,6 @@ export default defineConfig({
   build: {
     target: 'es2022',
     chunkSizeWarningLimit: 1800,
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          three: ['three'],
-          katex: ['katex'],
-        },
-      },
-    },
+
   },
 });

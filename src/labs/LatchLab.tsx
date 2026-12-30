@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Led, Readout, StatusPill } from '../components/lab/ui';
+import { Led, StatusPill } from '../components/lab/ui';
 import { cn } from '../lib/utils';
 import { useL } from '../i18n/LanguageContext';
 import type { LabProps } from './types';

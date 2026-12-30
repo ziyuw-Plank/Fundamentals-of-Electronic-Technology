@@ -553,7 +553,7 @@ const AMP_PRESETS = [
 export function BjtLab({ config }: LabProps = {}) {
   const L = useL();
 
-  const [mode, setMode] = useState<Mode>('curves');
+  const [mode, setMode] = useState<Mode>(() => (config?.mode === 'amp' ? 'amp' : 'curves'));
   const [vcc, setVcc] = useState(() => clamp(cnum(config, 'vcc', 12), 5, 20));
   const [vbb, setVbb] = useState(() => clamp(cnum(config, 'vbb', 2.5), 0, 5));
   const [rb, setRb] = useState(() => clamp(cnum(config, 'rb', 100), 10, 1000));
@@ -563,7 +563,7 @@ export function BjtLab({ config }: LabProps = {}) {
   const [rl, setRl] = useState(() => clamp(cnum(config, 'rl', 2), 0.5, 10));
   const [ieq, setIeq] = useState(() => clamp(cnum(config, 'ieq', 1), 0.2, 8));
   const [vin, setVin] = useState(() => clamp(cnum(config, 'vin', 10), 1, 30));
-  const [useQ, setUseQ] = useState(false);
+  const [useQ, setUseQ] = useState(() => config?.useQ === true);
 
   const reset = () => {
     setVcc(12);
@@ -1179,7 +1179,7 @@ export function BjtLab({ config }: LabProps = {}) {
 
               <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 px-1">
                 <LegendItem color="#ff8a60" label={`CH1 · vin = ${fx(vin, 1)} mVpk`} />
-                <LegendItem color="#2fd4c8" label={`CH2 · vCE = ${fx(vce, 2)} V + vo`} />
+                <LegendItem color="#2fd4c8" label={`CH2 · vCE = ${fx(vceq, 2)} V + vo`} />
                 <LegendItem color={C.signal} label={`vo,pk ≈ ${fx(peakActual, 3)} V`} />
               </div>
 
