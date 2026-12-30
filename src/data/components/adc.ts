@@ -85,7 +85,335 @@ const adc: ComponentDoc = {
     },
   ],
   ],
-  // __REST__
+  pins: [
+    {
+      name: 'CS′',
+      role: {
+        zh: '片选输入，低有效（引脚 1）；$CS′=0$ 时芯片被选中，才允许启动转换或读取数据，$CS′=1$ 时数据输出呈高阻。',
+        en: 'Chip select, active low (pin 1); the chip is selected only when $CS′=0$, allowing a conversion to start or data to be read; with $CS′=1$ the data outputs stay in high impedance.',
+        ja: 'チップセレクト、低アクティブ（ピン 1）。$CS′=0$ のときだけチップが選択され、変換の開始やデータの読み出しができます。$CS′=1$ ではデータ出力はハイインピーダンスになります。',
+        ko: '칩 선택, 액티브 로우(핀 1)입니다. $CS′=0$일 때만 칩이 선택되어 변환 시작이나 데이터 읽기가 가능하고, $CS′=1$이면 데이터 출력은 고임피던스가 됩니다.',
+      },
+    },
+    {
+      name: 'RD′',
+      role: {
+        zh: '读控制，低有效（引脚 2）；$CS′=0$ 且 $RD′=0$ 时打开三态输出缓冲器，把本次转换结果送到 $DB_7$–$DB_0$；读操作同时使 $INTR′$ 回到高电平。',
+        en: 'Read control, active low (pin 2); when $CS′=0$ and $RD′=0$ the tri-state buffers turn on and place the conversion result on $DB_7$–$DB_0$; a read also returns $INTR′$ high.',
+        ja: '読み出し制御、低アクティブ（ピン 2）。$CS′=0$ かつ $RD′=0$ のとき三状態バッファが開き、変換結果が $DB_7$〜$DB_0$ に出力されます。読み出しと同時に $INTR′$ は High に戻ります。',
+        ko: '읽기 제어, 액티브 로우(핀 2)입니다. $CS′=0$이고 $RD′=0$일 때 삼상 버퍼가 열려 변환 결과가 $DB_7$~$DB_0$에 실리고, 읽기와 함께 $INTR′$는 다시 하이로 돌아갑니다.',
+      },
+    },
+    {
+      name: 'WR′',
+      role: {
+        zh: '写/启动转换，低有效（引脚 3）；$CS′=0$ 时给 $WR′$ 一个低脉冲，其上升沿复位内部逐次逼近寄存器并开始一次新的转换。',
+        en: 'Write / start conversion, active low (pin 3); with $CS′=0$, a low pulse on $WR′$ resets the internal SAR on its rising edge and starts a new conversion.',
+        ja: '書き込み／変換開始、低アクティブ（ピン 3）。$CS′=0$ の状態で $WR′$ に低パルスを与えると、その立ち上がりで内部の逐次比較レジスタがリセットされ、新しい変換が始まります。',
+        ko: '쓰기/변환 시작, 액티브 로우(핀 3)입니다. $CS′=0$인 상태에서 $WR′$에 낮은 펄스를 주면 그 상승 에지에서 내부 축차 비교 레지스터가 초기화되고 새 변환이 시작됩니다.',
+      },
+    },
+    {
+      name: 'INTR′',
+      role: {
+        zh: '转换结束中断输出，低有效（引脚 19）；一次转换完成（数据已锁存）后变低，通知单片机“可以读了”；在 $RD′$ 有效或下一次启动后回到高电平。',
+        en: 'End-of-conversion interrupt, active low (pin 19); it goes low when a conversion finishes (data latched) to tell the processor “ready to read”, and returns high after $RD′$ is asserted or a new conversion starts.',
+        ja: '変換終了割り込み出力、低アクティブ（ピン 19）。変換が終わってデータがラッチされると Low になり、マイコンに「読み出し可能」を知らせます。$RD′$ が有効になるか次の変換を開始すると High に戻ります。',
+        ko: '변환 종료 인터럽트 출력, 액티브 로우(핀 19)입니다. 변환이 끝나 데이터가 래치되면 로우가 되어 프로세서에 ‘읽을 수 있음’을 알리고, $RD′$가 유효해지거나 다음 변환이 시작되면 하이로 돌아옵니다.',
+      },
+    },
+    {
+      name: 'VIN±',
+      role: {
+        zh: '差分模拟输入：$V_{IN+}$（引脚 6）与 $V_{IN-}$（引脚 7）；实际被转换的电压是两者之差，单端测量时把 $V_{IN-}$ 接模拟地（可加小偏置做零点调节），不要悬空。',
+        en: 'Differential analog inputs $V_{IN+}$ (pin 6) and $V_{IN-}$ (pin 7); the voltage actually converted is their difference, so for single-ended signals tie $V_{IN-}$ to analog ground (a small offset there trims zero) and never leave it floating.',
+        ja: '差動アナログ入力 $V_{IN+}$（ピン 6）と $V_{IN-}$（ピン 7）。実際に変換されるのは両者の差なので、単一端入力では $V_{IN-}$ をアナロググラウンドに接続します（小さなオフセットで零点調整も可能）。フロートのままにしないでください。',
+        ko: '차동 아날로그 입력 $V_{IN+}$(핀 6)과 $V_{IN-}$(핀 7)입니다. 실제로 변환되는 전압은 둘의 차이이므로 단일 입력에서는 $V_{IN-}$를 아날로그 접지에 연결하고(작은 오프셋으로 영점 조정 가능), 떠 있는 상태로 두지 마세요.',
+      },
+    },
+    {
+      name: 'VREF/2',
+      role: {
+        zh: '基准电压一半输入（引脚 9）；满量程输入范围等于 $2\\times V_{REF}/2$，所以 $V_{REF}/2=2.5$ V 对应 0–5 V 量程、1 LSB = $5/256\\approx 19.53$ mV；改变它即可改变量程，必须用低噪声稳定基准驱动。',
+        en: 'Half-reference input (pin 9); the full-scale input span equals $2\\times V_{REF}/2$, so $V_{REF}/2=2.5$ V gives a 0–5 V range with 1 LSB = $5/256\\approx 19.53$ mV; changing this voltage changes the range, and it must be driven by a clean, stable reference.',
+        ja: '基準電圧の半分を入れるピン（ピン 9）。フルスケール入力範囲は $2\\times V_{REF}/2$ なので、$V_{REF}/2=2.5$ V なら 0〜5 V、1 LSB は $5/256\\approx 19.53$ mV です。この電圧を変えると入力範囲が変わるため、低ノイズで安定した基準源で駆動する必要があります。',
+        ko: '기준 전압의 절반을 넣는 핀(핀 9)입니다. 풀스케일 입력 범위는 $2\\times V_{REF}/2$이므로 $V_{REF}/2=2.5$ V이면 0~5 V, 1 LSB는 $5/256\\approx 19.53$ mV입니다. 이 전압을 바꾸면 입력 범위가 달라지므로 잡음이 적고 안정된 기준원으로 구동해야 합니다.',
+      },
+    },
+    {
+      name: 'DB7–DB0',
+      role: {
+        zh: '8 位三态数字输出（引脚 11–18，DB7 为 MSB、DB0 为 LSB）；$CS′=0$、$RD′=0$ 时输出本次转换结果，其余时间呈高阻，可直接挂在 8 位数据总线上。',
+        en: '8-bit tri-state digital outputs (pins 11–18, DB7 is MSB and DB0 is LSB); they present the conversion result when $CS′=0$ and $RD′=0$ and stay in high impedance otherwise, so they can sit directly on an 8-bit data bus.',
+        ja: '8 ビット三状態ディジタル出力（ピン 11〜18、DB7 が MSB、DB0 が LSB）。$CS′=0$、$RD′=0$ のとき変換結果を出力し、それ以外はハイインピーダンスなので 8 ビットデータバスに直接つなげます。',
+        ko: '8비트 삼상 디지털 출력(핀 11~18, DB7이 MSB, DB0이 LSB)입니다. $CS′=0$, $RD′=0$일 때 변환 결과를 내보내고 그 밖에는 고임피던스이므로 8비트 데이터 버스에 바로 연결할 수 있습니다.',
+      },
+    },
+    {
+      name: 'VCC',
+      role: {
+        zh: '电源与地：$V_{CC}$ 接 +5 V（引脚 20），$AGND$（引脚 8）与 $DGND$（引脚 10）分开引出；两者应在芯片附近单点相连，并在 $V_{CC}$ 旁放 0.1 µF 去耦电容，避免数字回流污染模拟地。',
+        en: 'Power and ground: $V_{CC}$ is +5 V (pin 20), while $AGND$ (pin 8) and $DGND$ (pin 10) are brought out separately; join them at one point near the chip and place a 0.1 µF decoupling capacitor at $V_{CC}$ so digital return currents do not pollute the analog ground.',
+        ja: '電源とグラウンド：$V_{CC}$ は +5 V（ピン 20）、$AGND$（ピン 8）と $DGND$（ピン 10）は別々に出ています。チップの近くで 1 点接続し、$V_{CC}$ のそばに 0.1 µF のデカップリングコンデンサを置いて、ディジタルの還流電流がアナロググラウンドを汚さないようにします。',
+        ko: '전원과 접지: $V_{CC}$는 +5 V(핀 20)이고 $AGND$(핀 8)와 $DGND$(핀 10)가 따로 나옵니다. 칩 근처에서 한 점으로 연결하고 $V_{CC}$ 옆에 0.1 µF 디커플링 커패시터를 두어 디지털 귀환 전류가 아날로그 접지를 오염시키지 않게 하세요.',
+      },
+    },
+  ],
+  specs: [
+    {
+      label: { zh: '分辨率', en: 'Resolution', ja: '分解能', ko: '분해능' },
+      value: { zh: '8 位（$2^8=256$ 个量化级）；通用 ADC 常见 8–16 位，Σ-Δ 音频 ADC 可达 24 位', en: '8 bits (256 quantization levels); general-purpose ADCs commonly 8–16 bits, sigma-delta audio ADCs up to 24 bits', ja: '8 ビット（$2^8=256$ 段階）。汎用 ADC は 8〜16 ビットが一般的で、Σ-Δ 型オーディオ ADC は 24 ビットまであります', ko: '8비트($2^8=256$단계). 범용 ADC는 보통 8~16비트이며, 시그마-델타 오디오 ADC는 24비트까지 있습니다' },
+    },
+    {
+      label: { zh: '量化步进（1 LSB）', en: 'Quantization step (1 LSB)', ja: '量子化ステップ（1 LSB）', ko: '양자화 간격(1 LSB)' },
+      value: { zh: '5 V 量程时 $5\\ \\text{V}/256\\approx 19.53$ mV（ADC0804 口径）；按 $V_{FSR}/(2^8-1)$ 计算约 19.61 mV', en: 'At a 5 V span: $5\\ \\text{V}/256\\approx 19.53$ mV (ADC0804 convention); using $V_{FSR}/(2^8-1)$ it is about 19.61 mV', ja: '5 V レンジで $5\\ \\text{V}/256\\approx 19.53$ mV（ADC0804 の定義）。$V_{FSR}/(2^8-1)$ で計算すると約 19.61 mV', ko: '5 V 범위에서 $5\\ \\text{V}/256\\approx 19.53$ mV(ADC0804 기준), $V_{FSR}/(2^8-1)$로 계산하면 약 19.61 mV' },
+    },
+    {
+      label: { zh: '量化误差', en: 'Quantization error', ja: '量子化誤差', ko: '양자화 오차' },
+      value: { zh: '四舍五入量化最大 $\\pm\\tfrac12$ LSB；只舍不入小于 1 LSB；属于原理误差，不能靠校准消除', en: 'Up to $\\pm\\tfrac12$ LSB for rounding, below 1 LSB for truncation; a fundamental error that calibration cannot remove', ja: '四捨五入で最大 $\\pm\\tfrac12$ LSB、切り捨てで 1 LSB 未満。原理的な誤差でキャリブレーションでは消せません', ko: '반올림 시 최대 $\\pm\\tfrac12$ LSB, 버림 시 1 LSB 미만이며 보정으로 없앨 수 없는 원리적 오차입니다' },
+    },
+    {
+      label: { zh: '转换时间', en: 'Conversion time', ja: '変換時間', ko: '변환 시간' },
+      value: { zh: 'ADC0804 典型 100 µs（约 640 kHz 时钟，约 64 个时钟周期）；SAR 一般 10–100 µs，Flash 可小于 1 µs，双积分为 ms 级', en: 'ADC0804 typically 100 µs (about 640 kHz clock, roughly 64 clock cycles); SAR generally 10–100 µs, flash can be under 1 µs, dual-slope is in the millisecond range', ja: 'ADC0804 は典型 100 µs（約 640 kHz クロックで約 64 クロック周期）。SAR は一般に 10〜100 µs、フラッシュ型は 1 µs 未満も可能、双積分型は ms 級です', ko: 'ADC0804는 보통 100 µs(약 640 kHz 클록, 약 64클록 주기), SAR은 일반적으로 10~100 µs, 플래시는 1 µs 미만도 가능, 이중 적분은 ms급입니다' },
+    },
+    {
+      label: { zh: '模拟输入范围', en: 'Analog input range', ja: 'アナログ入力範囲', ko: '아날로그 입력 범위' },
+      value: { zh: '0 至 $2\\times(V_{REF}/2)$：$V_{REF}/2=2.5$ V 时 0–5 V；输入为 $V_{IN+}-V_{IN-}$，单 +5 V 供电，不能直接测负电压，超过量程会饱和到 FFH', en: '0 to $2\\times(V_{REF}/2)$: 0–5 V with $V_{REF}/2=2.5$ V; input is $V_{IN+}-V_{IN-}$ on a single +5 V supply, so it cannot measure negative voltages directly and clips to FFH beyond full scale', ja: '0 から $2\\times(V_{REF}/2)$ まで。$V_{REF}/2=2.5$ V なら 0〜5 V。入力は $V_{IN+}-V_{IN-}$ で、単一 +5 V 電源のため負電圧は直接測れず、範囲を超えると FFH で飽和します', ko: '0에서 $2\\times(V_{REF}/2)$까지이며 $V_{REF}/2=2.5$ V이면 0~5 V입니다. 입력은 $V_{IN+}-V_{IN-}$이고 단일 +5 V 전원이라 음전압을 직접 잴 수 없으며 범위를 넘으면 FFH로 포화됩니다' },
+    },
+    {
+      label: { zh: '时钟与总线接口', en: 'Clock and bus interface', ja: 'クロックとバスインターフェース', ko: '클록과 버스 인터페이스' },
+      value: { zh: 'CLK IN 与 CLK R 之间外接 R、C 可自激时钟（典型数百 kHz），也可输入外部时钟；8 位三态并行输出，由 $CS′$、$RD′$、$WR′$、$INTR′$ 四根线完成握手', en: 'An external R and C between CLK IN and CLK R set the self-clocking frequency (typically a few hundred kHz), or an external clock can be applied; 8-bit tri-state parallel output with a handshake on $CS′$, $RD′$, $WR′$, and $INTR′$', ja: 'CLK IN と CLK R の間に外付け R・C を入れると自励クロック（典型は数百 kHz）が得られ、外部クロック入力も可能です。8 ビット三状態パラレル出力で、$CS′$・$RD′$・$WR′$・$INTR′$ の 4 本でハンドシェイクします', ko: 'CLK IN과 CLK R 사이에 외부 R, C를 달면 자체 클록(보통 수백 kHz)이 만들어지고 외부 클록도 넣을 수 있습니다. 8비트 삼상 병렬 출력이며 $CS′$, $RD′$, $WR′$, $INTR′$ 네 선으로 핸드셰이크합니다' },
+    },
+  ],
+  formulas: [
+    {
+      title: { zh: '采样定理（奈奎斯特准则）', en: 'Sampling theorem (Nyquist criterion)', ja: 'サンプリング定理（ナイキスト条件）', ko: '샘플링 정리(나이퀴스트 조건)' },
+      tex: String.raw`f_s \ge 2 f_{\max}`,
+      note: {
+        zh: '为不失真恢复模拟信号，采样频率至少为信号最高频率的 2 倍；实际取 2.5–5 倍，并在采样前加抗混叠低通滤波器。例：20 kHz 音频理论上需 40 kHz，CD 用 44.1 kHz。',
+        en: 'To reconstruct a signal without distortion, sample at least twice its highest frequency; practical designs use 2.5–5× and add an anti-aliasing low-pass filter before the sampler. Example: 20 kHz audio needs 40 kHz in theory; CD uses 44.1 kHz.',
+        ja: '信号をひずみなく復元するには最高周波数の 2 倍以上のサンプリングが必要です。実際には 2.5〜5 倍をとり、サンプラーの前にアンチエイリアス用ローパスフィルタを入れます。例：20 kHz の音声は理論上 40 kHz、CD は 44.1 kHz。',
+        ko: '신호를 왜곡 없이 복원하려면 최고 주파수의 2배 이상으로 샘플링해야 합니다. 실무에서는 2.5~5배를 잡고 샘플러 앞에 에일리어싱 방지 저역통과 필터를 둡니다. 예: 20 kHz 오디오는 이론상 40 kHz, CD는 44.1 kHz.',
+      },
+    },
+    {
+      title: { zh: '分辨率与量化级 Δ', en: 'Resolution and step size Δ', ja: '分解能と量子化単位 Δ', ko: '분해능과 양자화 간격 Δ' },
+      tex: String.raw`\Delta = \frac{V_{FSR}}{2^n-1}\ \text{(rounding)} \qquad \Delta = \frac{V_{FSR}}{2^n}\ \text{(truncation)}`,
+      note: {
+        zh: '8 位 0–5 V：前者约 19.61 mV，后者约 19.53 mV；ADC0804 的量程为 $2\\times V_{REF}/2$，步进 $=(2\\times V_{REF}/2)/256$，$V_{REF}/2=2.5$ V 时约 19.53 mV。幻灯片对 3 位 0–1 V 的“四舍五入”取 $\\Delta=2/15$ V（电平 0, 2/15, …, 14/15 V），门限仍在 $\\Delta/2$ 处、最大误差仍为 $\\pm\\Delta/2$；一道题里只用一套定义。',
+        en: 'For 8 bits over 0–5 V the first gives about 19.61 mV and the second about 19.53 mV; the ADC0804 span is $2\\times V_{REF}/2$ with step $=(2\\times V_{REF}/2)/256$, which is about 19.53 mV at $V_{REF}/2=2.5$ V. The slides also use $\\Delta=2/15$ V for a 3-bit, 0–1 V rounding example (levels 0, 2/15, …, 14/15 V), still with thresholds at $\\Delta/2$ and maximum error $\\pm\\Delta/2$; use only one definition within a problem.',
+        ja: '8 ビット・0〜5 V では前者が約 19.61 mV、後者が約 19.53 mV です。ADC0804 の範囲は $2\\times V_{REF}/2$、ステップは $=(2\\times V_{REF}/2)/256$ で、$V_{REF}/2=2.5$ V のとき約 19.53 mV になります。スライドの 3 ビット・0〜1 V の四捨五入では $\\Delta=2/15$ V（レベル 0, 2/15, …, 14/15 V）を使いますが、しきい値は $\\Delta/2$、最大誤差は $\\pm\\Delta/2$ のままです。1 問の中では一方の定義だけを使います。',
+        ko: '8비트 0~5 V에서 앞의 식은 약 19.61 mV, 뒤의 식은 약 19.53 mV입니다. ADC0804의 범위는 $2\\times V_{REF}/2$이고 스텝은 $=(2\\times V_{REF}/2)/256$이므로 $V_{REF}/2=2.5$ V일 때 약 19.53 mV입니다. 슬라이드의 3비트 0~1 V 반올림 예에서는 $\\Delta=2/15$ V(레벨 0, 2/15, …, 14/15 V)를 쓰지만 문턱은 $\\Delta/2$, 최대 오차는 $\\pm\\Delta/2$로 같습니다. 한 문제 안에서는 한 정의만 쓰세요.',
+      },
+    },
+    {
+      title: { zh: '最大量化误差', en: 'Maximum quantization error', ja: '最大量子化誤差', ko: '최대 양자화 오차' },
+      tex: String.raw`|e|_{\max} = \frac{\Delta}{2}\ \text{(rounding)} \qquad |e| < \Delta\ \text{(truncation)}`,
+      note: {
+        zh: '量化误差是原理性误差，无法通过校准消除，只能靠增加位数（每多 1 位 Δ 约减半，理想 SNR 约提高 6 dB）或过采样/Σ-Δ 技术减小。',
+        en: 'Quantization error is fundamental: calibration cannot remove it, only more bits (each extra bit roughly halves Δ and adds about 6 dB of ideal SNR) or oversampling/sigma-delta techniques reduce it.',
+        ja: '量子化誤差は原理的な誤差で、キャリブレーションでは消せません。ビットを 1 つ増やすと Δ はほぼ半分になり理想 SNR は約 6 dB 向上します。過サンプリングや Σ-Δ 方式でも低減できます。',
+        ko: '양자화 오차는 원리적 오차라 보정으로 없앨 수 없고, 비트를 하나 늘리면 Δ가 거의 절반이 되어 이상 SNR이 약 6 dB 좋아집니다. 오버샘플링이나 시그마-델타 방식으로도 줄일 수 있습니다.',
+      },
+    },
+    {
+      title: { zh: 'Flash 比较器数 vs SAR 比较次数', en: 'Flash comparators vs SAR comparisons', ja: 'フラッシュ型の比較器数と SAR の比較回数', ko: '플래시 비교기 수와 SAR 비교 횟수' },
+      tex: String.raw`N_{\text{Flash}} = 2^n - 1 \qquad N_{\text{SAR}} = n`,
+      note: {
+        zh: '3 位 Flash 需 7 个比较器，8 位需 255 个；SAR 每转换 1 位比较 1 次，8 位只需 8 次比较，但每位常占用多个时钟周期（ADC0804 约 64 个时钟周期完成一次转换）。',
+        en: 'A 3-bit flash needs 7 comparators and an 8-bit flash needs 255; SAR makes one comparison per bit, so 8 bits need only 8 comparisons, though each bit may take several clock cycles (the ADC0804 takes about 64 clock cycles per conversion).',
+        ja: '3 ビットのフラッシュ型は比較器 7 個、8 ビットでは 255 個が必要です。SAR は 1 ビットにつき 1 回比較するので 8 ビットなら 8 回で済みますが、1 ビットに複数クロック周期かかることもあります（ADC0804 は 1 変換に約 64 クロック周期）。',
+        ko: '3비트 플래시는 비교기 7개, 8비트는 255개가 필요합니다. SAR은 비트당 한 번 비교하므로 8비트면 8번이면 되지만, 비트당 여러 클록 주기가 걸릴 수 있습니다(ADC0804는 변환당 약 64클록 주기).',
+      },
+    },
+    {
+      title: { zh: '双积分型转换关系', en: 'Dual-slope conversion relation', ja: '双積分型の変換関係', ko: '이중 적분형 변환 관계' },
+      tex: String.raw`\bar{V}_I = \frac{1}{T_1}\int_0^{T_1} v_I(t)\,dt,\qquad T_2 = \frac{T_1}{V_{REF}}\bar{V}_I,\qquad N = \frac{T_2}{T_C} = \frac{2^n}{V_{REF}}\bar{V}_I`,
+      note: {
+        zh: '第一次积分固定 $T_1=2^nT_C$，第二次积分时间 $T_2$ 正比于输入平均值；结果与 $R$、$C$、时钟周期无关，$T_1$ 取 20 ms 整数倍可抑制 50 Hz 工频干扰。注意 $T_2$ 随输入变化，所以转换时间不固定。',
+        en: 'The first integration lasts a fixed $T_1=2^nT_C$; the second interval $T_2$ is proportional to the average input, so the result is independent of $R$, $C$, and the clock period, and choosing $T_1$ as an integer multiple of 20 ms rejects 50 Hz mains interference. Note that $T_2$ varies with the input, so conversion time is not constant.',
+        ja: '1 回目の積分は固定の $T_1=2^nT_C$、2 回目の時間 $T_2$ は入力平均に比例するため、結果は $R$・$C$・クロック周期に依存しません。$T_1$ を 20 ms の整数倍にすると 50 Hz の商用電源妨害を抑えられます。$T_2$ は入力で変わるので変換時間は一定ではありません。',
+        ko: '첫 적분은 고정된 $T_1=2^nT_C$ 동안, 두 번째 시간 $T_2$는 입력 평균에 비례하므로 결과는 $R$, $C$, 클록 주기에 무관하며, $T_1$을 20 ms의 정수배로 잡으면 50 Hz 상용 전원 간섭을 억제합니다. $T_2$는 입력에 따라 달라지므로 변환 시간은 일정하지 않습니다.',
+      },
+    },
+  ],
+  applications: [
+    {
+      title: { zh: '单片机数据采集与传感器接口', en: 'Microcontroller data acquisition and sensor interfacing', ja: 'マイコンのデータ収集とセンサー接続', ko: '마이크로컨트롤러 데이터 수집과 센서 인터페이스' },
+      text: {
+        zh: '电位器、热敏电阻、光敏电阻、应变片和电池分压都是慢变电压，经运放缓冲和 RC 低通后送进 ADC，单片机按“启动—等 INTR′—读取”的节奏采样。例如 0–5 V、8 位系统中，2.5 V 输入对应代码 128（80H）；多路信号可用模拟开关或自带多路器的 ADC 轮流采集。',
+        en: 'Potentiometers, thermistors, photoresistors, strain gauges, and battery dividers all produce slowly varying voltages; buffer and RC-filter them, feed them into the ADC, and let the MCU sample with a start–wait-for-INTR′–read rhythm. In a 0–5 V, 8-bit system, a 2.5 V input gives code 128 (80H); multiple channels can be scanned with an analog multiplexer or a multi-channel ADC.',
+        ja: 'ボリューム、サーミスタ、フォトレジスタ、ひずみゲージ、電池の分圧はいずれもゆっくり変化する電圧で、オペアンプでバッファし RC ローパスを通して ADC へ入れ、マイコンは「開始→INTR′ 待ち→読み出し」の手順でサンプリングします。0〜5 V・8 ビットの系では 2.5 V 入力がコード 128（80H）に対応し、多チャンネルはアナログマルチプレクサや多入力 ADC で順に切り替えて測ります。',
+        ko: '가변저항, 서미스터, 포토레지스터, 스트레인 게이지, 배터리 분압은 모두 천천히 변하는 전압이므로 연산증폭기 버퍼와 RC 저역통과 필터를 거쳐 ADC에 넣고, 마이크로컨트롤러는 ‘시작 → INTR′ 대기 → 읽기’ 순서로 샘플링합니다. 0~5 V, 8비트 시스템에서 2.5 V 입력은 코드 128(80H)에 해당하며, 여러 채널은 아날로그 멀티플렉서나 다채널 ADC로 차례로 측정합니다.',
+      },
+    },
+    {
+      title: { zh: '数字万用表与数字电压表', en: 'Digital multimeters and digital voltmeters', ja: 'ディジタルマルチメータとディジタル電圧計', ko: '디지털 멀티미터와 디지털 전압계' },
+      text: {
+        zh: '台式万用表和面板表最经典的是双积分型 ADC：它对输入积分固定时间，天然平均掉高频噪声，取 $T_1$ 为 20 ms 整数倍还能把 50 Hz 工频干扰整周期抵消，配合高稳定基准可做到 3½–4½ 位甚至更高精度，代价是每秒只能读几次。',
+        en: 'Bench multimeters and panel meters classically use a dual-slope ADC: integrating over a fixed interval averages out high-frequency noise, making $T_1$ an integer multiple of 20 ms cancels whole cycles of 50 Hz mains interference, and a stable reference supports 3½–4½ digits or better — at the cost of only a few readings per second.',
+        ja: 'ベンチ型マルチメータやパネルメータの定番は双積分型 ADC です。一定時間積分することで高周波ノイズを自然に平均し、$T_1$ を 20 ms の整数倍にすれば 50 Hz の商用電源妨害を整数周期分キャンセルできます。安定した基準と組み合わせて 3½〜4½ 桁以上の精度が得られますが、1 秒に数回しか読めません。',
+        ko: '벤치 멀티미터와 패널 미터의 고전적 선택은 이중 적분형 ADC입니다. 일정 시간 적분해 고주파 잡음을 자연스럽게 평균하고, $T_1$을 20 ms의 정수배로 잡으면 50 Hz 상용 전원 간섭을 정수 주기만큼 상쇄하며, 안정된 기준과 함께 3½~4½자리 이상 정밀도를 얻을 수 있습니다. 대신 1초에 몇 번밖에 읽지 못합니다.',
+      },
+    },
+    {
+      title: { zh: '高速数据采集、数字示波器与视频/雷达', en: 'High-speed acquisition, digital oscilloscopes, video and radar', ja: '高速データ収集、ディジタルオシロスコープ、ビデオ・レーダー', ko: '고속 데이터 수집, 디지털 오실로스코프, 비디오·레이더' },
+      text: {
+        zh: 'Flash ADC 一次比较就出结果，转换时间可低至几十纳秒，适合数字示波器、雷达、视频和宽带通信；位数更高时常用流水线（pipelined）结构，由多级低位 Flash 子 ADC 加级间放大和数字校正组成，兼顾速度与 10–14 位分辨率。',
+        en: 'A flash ADC delivers its result in one comparison step with conversion times down to tens of nanoseconds, suiting digital oscilloscopes, radar, video, and wideband communications; for higher resolution, pipelined ADCs cascade several low-bit flash sub-ADCs with interstage amplifiers and digital correction to combine speed with 10–14 bits.',
+        ja: 'フラッシュ型 ADC は 1 回の比較で結果を出すため変換時間が数十 ns まで短くなり、ディジタルオシロスコープ、レーダー、ビデオ、広帯域通信に向きます。より高い分解能が必要なときは、下位ビット用のフラッシュ型サブ ADC を多段に並べ、段間アンプとディジタル補正を組み合わせたパイプライン型が使われ、速度と 10〜14 ビットの分解能を両立します。',
+        ko: '플래시 ADC는 한 번의 비교로 결과를 내 변환 시간이 수십 ns까지 짧아 디지털 오실로스코프, 레이더, 비디오, 광대역 통신에 적합합니다. 더 높은 분해능이 필요하면 저비트 플래시 하위 ADC 여러 단에 단간 증폭기와 디지털 보정을 결합한 파이프라인형이 쓰여 속도와 10~14비트 분해능을 함께 얻습니다.',
+      },
+    },
+    {
+      title: { zh: '音频、通信与电源/电机控制', en: 'Audio, communications, and power/motor control', ja: 'オーディオ、通信、電源・モータ制御', ko: '오디오, 통신, 전원·모터 제어' },
+      text: {
+        zh: '音频 ADC 把 20 Hz–20 kHz 麦克风或线路信号按 44.1/48 kHz 采样，常用 SAR 或 Σ-Δ 结构，后者靠过采样和噪声整形以 1 位比较器换来 16–24 位分辨率；在数字电源和电机控制中，SAR ADC 以 µs 级速度采样电流、母线电压，供控制环实时计算占空比。',
+        en: 'Audio ADCs sample 20 Hz–20 kHz microphone or line signals at 44.1/48 kHz, usually with SAR or sigma-delta cores; the latter trades a 1-bit comparator plus oversampling and noise shaping for 16–24-bit resolution. In digital power supplies and motor drives, SAR ADCs sample currents and bus voltages in microseconds so the control loop can update duty cycles in real time.',
+        ja: 'オーディオ ADC は 20 Hz〜20 kHz のマイクやライン信号を 44.1/48 kHz でサンプリングし、SAR 型や Σ-Δ 型がよく使われます。Σ-Δ 型は 1 ビット比較器に過サンプリングとノイズシェーピングを組み合わせ、16〜24 ビットの分解能を得ます。ディジタル電源やモータ制御では、SAR 型 ADC が電流やバス電圧を µs 級でサンプリングし、制御ループがデューティ比をリアルタイムに更新します。',
+        ko: '오디오 ADC는 20 Hz~20 kHz의 마이크나 라인 신호를 44.1/48 kHz로 샘플링하며 주로 SAR이나 시그마-델타 코어를 씁니다. 시그마-델타는 1비트 비교기에 오버샘플링과 잡음 성형을 더해 16~24비트 분해능을 얻습니다. 디지털 전원과 모터 제어에서는 SAR ADC가 전류와 버스 전압을 µs급으로 샘플링해 제어 루프가 듀티비를 실시간으로 계산하게 합니다.',
+      },
+    },
+  ],
+  pitfalls: [
+    {
+      title: { zh: '两套 Δ 定义混用', en: 'Mixing the two Δ conventions', ja: '2 通りの Δ の定義を混ぜる', ko: '두 가지 Δ 정의를 섞는다' },
+      text: {
+        zh: '5 V、8 位时用 $V_{FSR}/(2^n-1)$ 得 19.61 mV，用 $V_{FSR}/2^n$ 得 19.53 mV；误差也只有在前者配 $\\pm\\Delta/2$、后者配 $<\\Delta$ 时才自洽。做题先写出题目采用的 Δ 定义，再用同一个 Δ 算码值或误差，别把 19.5 mV 和 $\\pm\\Delta/2$ 硬拼在一起。',
+        en: 'For 5 V and 8 bits, $V_{FSR}/(2^n-1)$ gives 19.61 mV while $V_{FSR}/2^n$ gives 19.53 mV; the error is consistent only when the former is paired with $\\pm\\Delta/2$ and the latter with $<\\Delta$. Write down the Δ definition the problem uses first, then use that same Δ for codes and errors — do not mix 19.5 mV with $\\pm\\Delta/2$.',
+        ja: '5 V・8 ビットでは $V_{FSR}/(2^n-1)$ が 19.61 mV、$V_{FSR}/2^n$ が 19.53 mV で、前者は $\\pm\\Delta/2$、後者は $\\Delta$ 未満と組み合わせたときだけ誤差の話が整合します。問題が採用する $\\Delta$ の定義をまず書き、同じ $\\Delta$ でコードや誤差を計算しましょう。19.5 mV と $\\pm\\Delta/2$ を混ぜてはいけません。',
+        ko: '5 V, 8비트에서 $V_{FSR}/(2^n-1)$는 19.61 mV, $V_{FSR}/2^n$는 19.53 mV이며, 앞의 것은 $\\pm\\Delta/2$, 뒤의 것은 $\\Delta$ 미만과 짝지어야 오차 설명이 맞습니다. 문제가 쓰는 $\\Delta$ 정의를 먼저 적고 같은 $\\Delta$로 코드와 오차를 계산하세요. 19.5 mV와 $\\pm\\Delta/2$를 섞으면 안 됩니다.',
+      },
+    },
+    {
+      title: { zh: '以为 $f_s \\ge 2f_{\\max}$ 就万事大吉', en: 'Believing $f_s \\ge 2f_{\\max}$ is enough by itself', ja: '$f_s \\ge 2f_{\\max}$ なら十分だと思う', ko: '$f_s \\ge 2f_{\\max}$이면 충분하다고 생각한다' },
+      text: {
+        zh: '等于 2 倍只是理论下限，实际要取 2.5–5 倍，而且抗混叠滤波器必须放在采样开关之前；一旦发生混叠，高频分量已经折叠进基带，ADC 之后再用数字滤波也救不回来。例如 $f_s=8$ kHz 时 5 kHz 信号会变成 3 kHz 的假音调（$|5-8|=3$ kHz）。',
+        en: 'Exactly 2× is only the theoretical limit; use 2.5–5× in practice, and the anti-aliasing filter must sit before the sampling switch. Once aliasing happens, the high-frequency component is folded into the baseband and no digital filter after the ADC can remove it — for example, with $f_s=8$ kHz a 5 kHz tone becomes a false 3 kHz tone ($|5-8|=3$ kHz).',
+        ja: 'ちょうど 2 倍は理論上の下限にすぎず、実際は 2.5〜5 倍をとり、アンチエイリアスフィルタはサンプリングスイッチの前段に置く必要があります。いったんエイリアシングが起きると高周波成分は基底帯域に折り返され、ADC の後段のディジタルフィルタでは取り除けません。例えば $f_s=8$ kHz では 5 kHz の信号が 3 kHz の偽の音（$|5-8|=3$ kHz）になります。',
+        ko: '정확히 2배는 이론적 하한일 뿐이므로 실무에서는 2.5~5배를 잡아야 하고, 에일리어싱 방지 필터는 반드시 샘플링 스위치 앞에 두어야 합니다. 에일리어싱이 일단 생기면 고주파 성분이 기저대역으로 접혀 들어와 ADC 뒤의 디지털 필터로는 되돌릴 수 없습니다. 예를 들어 $f_s=8$ kHz에서 5 kHz 신호는 3 kHz의 가짜 음($|5-8|=3$ kHz)이 됩니다.',
+      },
+    },
+    {
+      title: { zh: '忽视输入范围、基准与负电压', en: 'Ignoring input range, the reference, and negative voltages', ja: '入力範囲・基準・負電圧を軽視する', ko: '입력 범위, 기준, 음전압을 무시한다' },
+      text: {
+        zh: 'ADC0804 单电源工作，输入只能在 0 到 $2\\times V_{REF}/2$ 之间；交流信号或负电压要先加直流偏置和电平搬移，$V_{IN-}$ 也不能悬空。$V_{REF}/2$ 接错或用电容随便滤波会让量程和比例系数出错，超过量程则直接饱和为 FFH，读数不再变化。',
+        en: 'The ADC0804 runs from a single supply, so its input must stay between 0 and $2\\times V_{REF}/2$; AC or negative signals need a DC bias and level shift, and $V_{IN-}$ must never float. A wrong $V_{REF}/2$ or careless capacitive loading corrupts the span and scale factor, while an over-range input simply saturates at FFH and stops responding.',
+        ja: 'ADC0804 は単一電源で動くため、入力は 0 から $2\\times V_{REF}/2$ の間に収める必要があります。交流信号や負電圧には直流バイアスとレベルシフトを与え、$V_{IN-}$ はフロートにしてはいけません。$V_{REF}/2$ の接続ミスや安易なコンデンサ取り付けは入力範囲と比例係数を狂わせ、範囲超過では FFH で飽和して値が変わらなくなります。',
+        ko: 'ADC0804는 단일 전원으로 동작하므로 입력은 0에서 $2\\times V_{REF}/2$ 사이여야 합니다. 교류 신호나 음전압에는 직류 바이어스와 레벨 이동이 필요하고 $V_{IN-}$는 떠 있으면 안 됩니다. $V_{REF}/2$를 잘못 연결하거나 커패시터를 함부로 달면 범위와 비례 계수가 틀어지고, 입력이 범위를 넘으면 FFH로 포화되어 값이 변하지 않습니다.',
+      },
+    },
+    {
+      title: { zh: '把三类 ADC 的特点和用途记反', en: 'Mixing up the three ADC architectures', ja: '3 方式の ADC の特徴と用途を取り違える', ko: '세 ADC 방식의 특징과 용도를 뒤바꾼다' },
+      text: {
+        zh: '最快的是 Flash（不是 SAR），最慢但最适合万用表的是双积分（按课程教材口径，不是 SAR），通用数据采集最常用的是 SAR；另外“位数越高越准”也不对，基准噪声、前端噪声和非线性会限制有效位数。记不清时回到三条线索：比较器数（$2^n-1$ vs $n$）、是否用平均值（双积分）、转换时间是否随输入变化（双积分/计数型会变）。',
+        en: 'Flash is the fastest (not SAR), dual-slope is the slowest yet the textbook favorite for multimeters (not SAR), and SAR is the everyday choice for data acquisition; nor does more bits automatically mean more accuracy, since reference noise, front-end noise, and nonlinearity limit the effective number of bits. When in doubt, use three clues: comparator count ($2^n-1$ vs $n$), whether the input is averaged (dual-slope), and whether conversion time depends on the input (dual-slope and counter types do).',
+        ja: '最速はフラッシュ型（SAR ではない）、最も遅いがマルチメータに最適なのは双積分型（教材の立場では SAR ではない）、汎用データ収集で最も多いのは SAR 型です。また「ビット数が多ければ必ず正確」も誤りで、基準ノイズ・前段ノイズ・非線形が実効ビット数を制限します。迷ったら、比較器の数（$2^n-1$ か $n$ か）、入力を平均するか（双積分型）、変換時間が入力で変わるか（双積分型・カウンタ型は変わる）の 3 点で見分けましょう。',
+        ko: '가장 빠른 것은 플래시(SAR 아님), 가장 느리지만 멀티미터에 가장 맞는 것은 이중 적분(교재 기준으로 SAR 아님), 범용 데이터 수집에서 가장 흔한 것은 SAR입니다. 또한 “비트 수가 높으면 더 정확하다”도 틀렸습니다. 기준 잡음, 앞단 잡음, 비선형이 유효 비트 수를 제한합니다. 헷갈리면 비교기 수($2^n-1$ 대 $n$), 입력을 평균하는지(이중 적분), 변환 시간이 입력에 따라 변하는지(이중 적분·카운터형은 변함) 세 가지 단서로 되돌아오세요.',
+      },
+    },
+  ],
+  examTips: {
+    zh: [
+      'ADC 四过程顺序：采样 → 保持 → 量化 → 编码；采样定理 $f_s \\ge 2f_{\\max}$，工程取 2.5–5 倍并加抗混叠低通。',
+      '并行比较型需 $2^n-1$ 个比较器，最快但单片一般 ≤8 位；逐次逼近型 $n$ 次比较，最常用；双积分型最慢、精度高、抗 50 Hz 工频干扰，是万用表/数字电压表最典型方案。',
+      '量化级：四舍五入 $\\Delta=V_{FSR}/(2^n-1)$，最大误差 $\\pm\\Delta/2$；只舍不入 $\\Delta=V_{FSR}/2^n$，最大误差 $<\\Delta$；8 位 0–5 V 的 1 LSB 约为 19.5–19.6 mV，先看清题目用哪套定义。',
+      'ADC0804 要点：$WR′$ 启动、$INTR′$ 变低表示转换结束、$RD′$ 读三态数据、$CS′$ 片选；量程 $=2\\times V_{REF}/2$（2.5 V 时 0–5 V），单 +5 V 供电。',
+    ],
+    en: [
+      'The four ADC steps, in order: sample → hold → quantize → encode; the sampling theorem is $f_s \\ge 2f_{\\max}$, and practical designs use 2.5–5× plus an anti-aliasing low-pass filter.',
+      'Flash needs $2^n-1$ comparators, is the fastest, and is usually limited to about 8 bits; SAR takes $n$ comparisons and is the most common; dual-slope is the slowest but precise and rejects 50 Hz mains — the textbook choice for multimeters and digital voltmeters.',
+      'Quantization step: rounding $\\Delta=V_{FSR}/(2^n-1)$ with maximum error $\\pm\\Delta/2$; truncation $\\Delta=V_{FSR}/2^n$ with maximum error $<\\Delta$; for 8 bits over 0–5 V, 1 LSB is about 19.5–19.6 mV. Check which convention the question uses first.',
+      'ADC0804 essentials: $WR′$ starts a conversion, $INTR′$ going low marks the end, $RD′$ reads the tri-state data, and $CS′$ selects the chip; span $=2\\times V_{REF}/2$ (0–5 V when VREF/2 = 2.5 V) on a single +5 V supply.',
+    ],
+    ja: [
+      'ADC の 4 過程は サンプル → ホールド → 量子化 → 符号化 の順。サンプリング定理は $f_s \\ge 2f_{\\max}$ で、実設計では 2.5〜5 倍とアンチエイリアス用ローパスフィルタを使います。',
+      '並列比較型は $2^n-1$ 個の比較器が必要で最速だが単体では 8 ビット以下が普通、逐次比較型は $n$ 回比較で最もよく使われ、双積分型は最も遅いが高精度で 50 Hz 商用電源妨害に強く、マルチメータやディジタル電圧計の典型です。',
+      '量子化単位は四捨五入で $\\Delta=V_{FSR}/(2^n-1)$、最大誤差 $\\pm\\Delta/2$、切り捨てで $\\Delta=V_{FSR}/2^n$、最大誤差 $<\\Delta$。8 ビット・0〜5 V の 1 LSB は約 19.5〜19.6 mV で、問題がどちらの定義かをまず確認します。',
+      'ADC0804 の要点：$WR′$ で変換開始、$INTR′$ が Low で終了、$RD′$ で三状態データを読み出し、$CS′$ はチップセレクト。入力範囲は $2\\times V_{REF}/2$（2.5 V のとき 0〜5 V）で単一 +5 V 電源です。',
+    ],
+    ko: [
+      'ADC 네 단계는 샘플링 → 유지 → 양자화 → 부호화 순서입니다. 샘플링 정리는 $f_s \\ge 2f_{\\max}$이고 실무에서는 2.5~5배와 에일리어싱 방지 저역통과 필터를 함께 씁니다.',
+      '병렬 비교형은 비교기가 $2^n-1$개 필요하고 가장 빠르지만 단품은 보통 8비트 이하이며, 축차 비교형은 $n$번 비교로 가장 흔히 쓰이고, 이중 적분형은 가장 느리지만 정밀도가 높고 50 Hz 상용 전원 간섭에 강해 멀티미터와 디지털 전압계의 전형입니다.',
+      '양자화 간격은 반올림에서 $\\Delta=V_{FSR}/(2^n-1)$, 최대 오차 $\\pm\\Delta/2$이고 버림에서 $\\Delta=V_{FSR}/2^n$, 최대 오차 $<\\Delta$입니다. 8비트 0~5 V의 1 LSB는 약 19.5~19.6 mV이므로 문제가 어느 정의를 쓰는지 먼저 확인하세요.',
+      'ADC0804 핵심: $WR′$로 변환 시작, $INTR′$가 로우가 되면 변환 종료, $RD′$로 삼상 데이터 읽기, $CS′$는 칩 선택입니다. 입력 범위는 $2\\times V_{REF}/2$(2.5 V일 때 0~5 V)이고 단일 +5 V 전원입니다.',
+    ],
+  },
+  quiz: [
+    {
+      question: {
+        zh: '某 8 位 ADC 的输入范围为 0–5 V，按 $\\Delta = V_{FSR}/(2^8-1)$ 定义量化级，其 1 LSB 最接近下列哪个值？',
+        en: 'An 8-bit ADC has a 0–5 V input range. With the quantization step defined as $\\Delta = V_{FSR}/(2^8-1)$, 1 LSB is closest to which value?',
+        ja: '8 ビット ADC の入力範囲が 0〜5 V で、量子化単位を $\\Delta = V_{FSR}/(2^8-1)$ と定義するとき、1 LSB に最も近い値はどれですか。',
+        ko: '8비트 ADC의 입력 범위가 0~5 V이고 양자화 간격을 $\\Delta = V_{FSR}/(2^8-1)$로 정의할 때, 1 LSB에 가장 가까운 값은 무엇일까요?',
+      },
+      options: {
+        zh: ['9.8 mV', '39.2 mV', '19.6 mV', '78.4 mV'],
+        en: ['9.8 mV', '39.2 mV', '19.6 mV', '78.4 mV'],
+        ja: ['9.8 mV', '39.2 mV', '19.6 mV', '78.4 mV'],
+        ko: ['9.8 mV', '39.2 mV', '19.6 mV', '78.4 mV'],
+      },
+      answer: 2,
+      explain: {
+        zh: '$\\Delta = 5/(2^8-1) = 5/255 \\approx 19.61$ mV，约为 19.6 mV。9.8 mV 相当于按 9 位（$5/511$）计算；39.2 mV 是误按 7 位（$5/127\\approx 39.4$ mV）或把结果乘 2；78.4 mV 又放大了 4 倍。只有题目改用 $\\Delta=V_{REF}/2^n$（如 ADC0804 的 5 V/256）时才会得到 19.53 mV。',
+        en: '$\\Delta = 5/(2^8-1) = 5/255 \\approx 19.61$ mV, about 19.6 mV. 9.8 mV corresponds to 9 bits ($5/511$); 39.2 mV comes from mistakenly using 7 bits ($5/127\\approx 39.4$ mV) or doubling; 78.4 mV is four times too large. Only if the problem uses $\\Delta=V_{REF}/2^n$ (like the ADC0804 span 5 V/256) do you get 19.53 mV.',
+        ja: '$\\Delta = 5/(2^8-1) = 5/255 \\approx 19.61$ mV で、約 19.6 mV です。9.8 mV は 9 ビット（$5/511$）で計算した値、39.2 mV は 7 ビット（$5/127\\approx 39.4$ mV）と誤るか 2 倍した値、78.4 mV は 4 倍にした値です。$\\Delta=V_{REF}/2^n$（ADC0804 の 5 V/256 など）を使う問題なら 19.53 mV になります。',
+        ko: '$\\Delta = 5/(2^8-1) = 5/255 \\approx 19.61$ mV로 약 19.6 mV입니다. 9.8 mV는 9비트($5/511$)로 계산한 값, 39.2 mV는 7비트($5/127\\approx 39.4$ mV)로 잘못 계산하거나 두 배 한 값, 78.4 mV는 네 배로 키운 값입니다. $\\Delta=V_{REF}/2^n$(ADC0804의 5 V/256 등)을 쓰는 문제라면 19.53 mV가 됩니다.',
+      },
+    },
+    {
+      question: {
+        zh: '3 位并行比较型（Flash）ADC 需要多少个比较器？在常见 ADC 中，转换速度最快的是哪一种？',
+        en: 'How many comparators does a 3-bit flash ADC need, and which ADC type is the fastest?',
+        ja: '3 ビットの並列比較型（フラッシュ型）ADC に必要な比較器の数と、最も変換が速い方式はどれですか。',
+        ko: '3비트 병렬 비교형(플래시) ADC에 필요한 비교기 수와, 가장 빠른 ADC 방식은 무엇일까요?',
+      },
+      options: {
+        zh: ['7 个；并行比较型（Flash）', '8 个；逐次逼近型（SAR）', '3 个；双积分型', '15 个；并行比较型（Flash）'],
+        en: ['7 comparators; flash (parallel)', '8 comparators; SAR', '3 comparators; dual-slope', '15 comparators; flash (parallel)'],
+        ja: ['7 個；並列比較型（フラッシュ型）', '8 個；逐次比較型（SAR）', '3 個；双積分型', '15 個；並列比較型（フラッシュ型）'],
+        ko: ['7개; 병렬 비교형(플래시)', '8개; 축차 비교형(SAR)', '3개; 이중 적분형', '15개; 병렬 비교형(플래시)'],
+      },
+      answer: 0,
+      explain: {
+        zh: '$n$ 位 Flash 需要 $2^n-1$ 个比较器，$2^3-1=7$；15 个是 4 位 Flash 的数目。Flash 所有比较器同时工作，转换时间只有一个比较器加编码器的延迟，速度最快；SAR 靠一个比较器做 $n$ 次迭代，双积分还要先积分再反积分，速度最慢。',
+        en: 'An $n$-bit flash needs $2^n-1$ comparators, so $2^3-1=7$; 15 would be a 4-bit flash. All flash comparators work simultaneously, so the conversion takes only one comparator plus encoder delay and is the fastest; SAR iterates $n$ times with one comparator, and dual-slope integrates up and back down, making it the slowest.',
+        ja: '$n$ ビットのフラッシュ型は $2^n-1$ 個の比較器が必要で、$2^3-1=7$ 個です。15 個は 4 ビットの場合です。フラッシュ型は全比較器が同時に動くので変換時間は比較器 1 段とエンコーダの遅延だけで最速、SAR は比較器 1 個で $n$ 回繰り返し、双積分型は積分と逆積分を行うため最も遅くなります。',
+        ko: '$n$비트 플래시는 비교기가 $2^n-1$개 필요하므로 $2^3-1=7$개이고, 15개는 4비트 플래시의 수입니다. 플래시는 모든 비교기가 동시에 동작해 변환 시간이 비교기 한 단과 인코더 지연뿐이라 가장 빠르고, SAR은 비교기 하나로 $n$번 반복하며, 이중 적분형은 적분 후 역적분을 해 가장 느립니다.',
+      },
+    },
+    {
+      question: {
+        zh: '按本课程教材的口径，数字万用表、精密数字电压表中最典型的 ADC 类型及其主要优点是？',
+        en: 'According to the course textbook, which ADC type is most typical in digital multimeters and precision digital voltmeters, and what is its main advantage?',
+        ja: 'この授業の教科書の立場で、ディジタルマルチメータや精密ディジタル電圧計に最も典型的な ADC の方式と、その主な利点はどれですか。',
+        ko: '이 과정 교재 기준으로 디지털 멀티미터와 정밀 디지털 전압계에 가장 전형적인 ADC 방식과 그 주된 장점은 무엇일까요?',
+      },
+      options: {
+        zh: ['并行比较型；转换最快', '逐次逼近型；转换时间与输入无关且精度最高', '计数型；转换时间固定为 $n$ 个时钟', '双积分型；对输入取平均值，精度高且抗 50 Hz 工频干扰'],
+        en: ['Flash; fastest conversion', 'SAR; conversion time is independent of the input and accuracy is highest', 'Counter type; conversion time is fixed at $n$ clocks', 'Dual-slope; it averages the input, giving high accuracy and strong 50 Hz mains rejection'],
+        ja: ['並列比較型；変換が最も速い', '逐次比較型；変換時間が入力に依存せず精度が最高', 'カウンタ型；変換時間が $n$ クロックで一定', '双積分型；入力を平均するので高精度で 50 Hz 商用電源妨害に強い'],
+        ko: ['병렬 비교형; 변환이 가장 빠르다', '축차 비교형; 변환 시간이 입력과 무관하고 정밀도가 가장 높다', '카운터형; 변환 시간이 $n$클록으로 고정된다', '이중 적분형; 입력을 평균하므로 정밀도가 높고 50 Hz 상용 전원 간섭에 강하다'],
+      },
+      answer: 3,
+      explain: {
+        zh: '教材强调双积分型在 $T_1$ 内对输入积分，结果正比于输入平均值，能抑制高频噪声和 50 Hz 工频干扰（取 $T_1$ 为 20 ms 整数倍），精度高、成本低，因此是万用表和数字电压表的典型方案，缺点是 ms 级、较慢。Flash 最快但分辨率一般 ≤8 位；SAR 最常用于一般数据采集，但每个码仍要逐位比较、并非最高精度；计数型转换时间随输入变化，不是固定 $n$ 个时钟。',
+        en: 'The textbook stresses that dual-slope integrates the input over $T_1$, so the result is proportional to the input average, rejecting high-frequency noise and 50 Hz mains interference (choose $T_1$ as an integer multiple of 20 ms); it is accurate and cheap, hence the classic multimeter and DVM choice, though slow (milliseconds). Flash is fastest but typically ≤8 bits; SAR is the everyday data-acquisition choice but still resolves bit by bit and is not the accuracy champion; counter-type conversion time varies with the input rather than being fixed at $n$ clocks.',
+        ja: '教科書は、双積分型が $T_1$ の間に積分するため結果が入力平均に比例し、高周波ノイズや 50 Hz 商用電源妨害を抑えられる（$T_1$ を 20 ms の整数倍にする）点を強調します。高精度で低コストなのでマルチメータやディジタル電圧計の典型ですが、ms 級で遅いのが欠点です。フラッシュ型は最速でも分解能は通常 8 ビット以下、SAR 型は一般データ収集で最も多いものの 1 ビットずつ比較するので精度王ではなく、カウンタ型は変換時間が入力で変わり $n$ クロック固定ではありません。',
+        ko: '교재는 이중 적분형이 $T_1$ 동안 입력을 적분해 결과가 입력 평균에 비례하고 고주파 잡음과 50 Hz 상용 전원 간섭을 억제한다는 점($T_1$을 20 ms의 정수배로 선택)을 강조합니다. 정밀도가 높고 값이 싸 멀티미터와 디지털 전압계의 전형이지만 ms급으로 느린 것이 단점입니다. 플래시는 가장 빠르지만 분해능이 보통 8비트 이하이고, SAR은 일반 데이터 수집에 가장 흔하지만 한 비트씩 비교하므로 정밀도 최고는 아니며, 카운터형은 변환 시간이 입력에 따라 달라져 $n$클록 고정이 아닙니다.',
+      },
+    },
+  ],
+  related: ['dac', 'comparator', 'opamp', 'memory'],
+  lab: { engine: 'adc' },
+  model3d: { kind: 'dip', label: 'ADC0804', pins: 20, bodyColor: '#1b1e24', accent: '#2a9d8f' },
+  sources: [
+    '数字电子技术 · 第10章 模数与数模转换器（10.2 A/D转换器）',
+    '数字电子技术 · 第10章 10.2.2–10.2.4 并行比较/逐次比较/双积分A/D转换器',
+    '数字电子技术 · 第10章 10.2.5–10.2.6 A/D转换器技术指标与集成A/D转换器',
+    '核心讲义 · 数电 六、半导体存储器与 A/D、D/A 转换（6.3 A/D 转换器）',
+    '核心讲义 · 数电 六、易忽略的判断题与选择题结论（双积分型与万用表）',
+  ],
 };
 
 export default adc;

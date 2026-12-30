@@ -1,5 +1,5 @@
 import { useEffect, useId, useState, type ReactNode } from 'react';
-import { Pause, Play, RotateCcw } from 'lucide-react';
+import { AlertTriangle, Pause, Play, RotateCcw } from 'lucide-react';
 import { Readout, Segmented, Slider, StatusPill, Toggle } from '../components/lab/ui';
 import { useL } from '../i18n/LanguageContext';
 import { clamp, cn, fmt } from '../lib/utils';
@@ -1162,6 +1162,53 @@ function RectTab({ config }: { config?: Record<string, unknown> }) {
             'ダイオードの耐圧は PIV より 20–30% 余裕を持たせて選びます。',
             '다이오드 정격전압은 PIV보다 20–30% 여유를 두고 선택합니다.',
           )}
+        </div>
+
+        <div className="rounded-2xl border border-signal/25 bg-signal-soft/45 px-4 py-3.5 text-[11.5px] leading-relaxed text-ink/70">
+          <div className="mb-1.5 flex items-center gap-1.5 font-semibold text-signal-dark">
+            <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+            {L('故障提示：二极管开路 / 短路', 'Fault note: open or shorted diode', '故障メモ：ダイオードの開放・短絡', '고장 참고: 다이오드 개방·단락')}
+          </div>
+          <ul className="space-y-1.5">
+            <li className="flex gap-2">
+              <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-signal" />
+              <span>
+                <strong className="font-semibold text-ink/85">{L('二极管开路：', 'Open diode: ', 'ダイオード開放：', '다이오드 개방: ')}</strong>
+                {mode === 'bridge'
+                  ? L(
+                      '桥式电路退化为半波整流，输出平均值约减半、纹波频率降为 f，带电容时纹波明显增大。',
+                      'a bridge degenerates into half-wave rectification — average output roughly halves, ripple frequency drops to f, and ripple grows sharply with a filter capacitor.',
+                      'ブリッジ回路は半波整流に劣化し、平均出力は約半分、リップル周波数は f に下がり、コンデンサ接続時はリップルが大きく増えます。',
+                      '브리지 회로가 반파 정류로 퇴화해 평균 출력은 약 절반, 리플 주파수는 f로 떨어지며, 커패시터가 있으면 리플이 크게 증가합니다.',
+                    )
+                  : L(
+                      '半波电路完全无输出（0 V），负载电流为零，电容也无法充电。',
+                      'a half-wave circuit delivers no output at all (0 V), load current is zero, and the capacitor never charges.',
+                      '半波回路は出力が完全にゼロ（0 V）になり、負荷電流も流れず、コンデンサも充電されません。',
+                      '반파 회로는 출력이 전혀 없고(0 V) 부하 전류도 0이며 커패시터도 충전되지 않습니다.',
+                    )}
+              </span>
+            </li>
+            <li className="flex gap-2">
+              <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-signal" />
+              <span>
+                <strong className="font-semibold text-ink/85">{L('二极管短路：', 'Shorted diode: ', 'ダイオード短絡：', '다이오드 단락: ')}</strong>
+                {mode === 'bridge'
+                  ? L(
+                      '每半个周期都有两只二极管把变压器次级直接短接，电流极大，会烧毁二极管或熔断保险丝，输出为零。',
+                      'on every half-cycle two diodes short the transformer secondary. The huge current destroys the diodes or blows the fuse, and the output collapses to zero.',
+                      '各半周期で2本のダイオードが二次側を直接短絡し、大電流でダイオードが焼損するかヒューズが溶断します。出力はゼロです。',
+                      '매 반주기마다 두 다이오드가 2차측을 직접 단락해 거대한 전류가 흘러 다이오드가 타거나 퓨즈가 끊기며 출력은 0이 됩니다.',
+                    )
+                  : L(
+                      '負半周也被导通，输出变成完整交流；电容被反向充电，滤波失效，负载可能因过压或反压损坏。',
+                      'the negative half-cycle now passes too, so the output becomes the full AC waveform; the capacitor is reverse-charged, filtering is lost, and the load may be damaged by overvoltage or reverse polarity.',
+                      '負半周期も導通して出力は全交流波形になり、コンデンサが逆充電されて平滑作用が失われ、負荷が過電圧や逆電圧で損傷する恐れがあります。',
+                      '음의 반주기까지 통과해 출력이 전체 교류 파형이 되고, 커패시터가 역충전되어 평활 작용이 사라지며 부하가 과전압이나 역전압으로 손상될 수 있습니다.',
+                    )}
+              </span>
+            </li>
+          </ul>
         </div>
       </div>
     </div>

@@ -780,7 +780,7 @@ function Memory() {
     <>
       <rect x={40} y={20} width={80} height={80} rx={6} />
       {/* 4 × 4 storage array */}
-      <g strokeWidth={2} opacity={0.65}>
+      <g strokeWidth={2.2} opacity={0.65}>
         <path d="M55 35 V85 M67.5 35 V85 M80 35 V85 M92.5 35 V85 M105 35 V85" />
         <path d="M55 35 H105 M55 47.5 H105 M55 60 H105 M55 72.5 H105 M55 85 H105" />
       </g>
@@ -879,7 +879,7 @@ function Pld() {
       {/* three logic rows running right through the array */}
       <path d="M14 55 H146 M14 69 H146 M14 83 H146" />
       {/* vertical product-term lines */}
-      <g strokeWidth={2.2} opacity={0.8}>
+      <g strokeWidth={2.4} opacity={0.7}>
         <path d="M52 48 V90 M66 48 V90 M80 48 V90 M94 48 V90 M108 48 V90" />
       </g>
       {/* programmed cross-points */}

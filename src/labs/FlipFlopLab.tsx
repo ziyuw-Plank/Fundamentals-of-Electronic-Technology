@@ -5,7 +5,7 @@ import { useL } from '../i18n/LanguageContext';
 import type { LabProps } from './types';
 
 type LFn = ReturnType<typeof useL>;
-type FFType = 'jk' | 'd' | 't';
+export type FFType = 'jk' | 'd' | 't';
 type Action = 'hold' | 'reset' | 'set' | 'toggle';
 
 interface FFInputs {
@@ -15,12 +15,12 @@ interface FFInputs {
   t: boolean;
 }
 
-interface EdgeRec extends FFInputs {
+export interface EdgeRec extends FFInputs {
   qBefore: boolean;
   qAfter: boolean;
 }
 
-interface FFState extends FFInputs {
+export interface FFState extends FFInputs {
   q: boolean;
   edges: EdgeRec[];
   auto: boolean;
@@ -30,7 +30,7 @@ interface FFState extends FFInputs {
 const MAX_EDGES = 16;
 const MONO = "'JetBrains Mono Variable', ui-monospace, monospace";
 
-function nextQ(type: FFType, s: FFInputs, q: boolean): boolean {
+export function nextQ(type: FFType, s: FFInputs, q: boolean): boolean {
   if (type === 'jk') {
     if (!s.j && !s.k) return q;
     if (!s.j && s.k) return false;
@@ -54,7 +54,7 @@ function actionOf(type: FFType, s: FFInputs, q: boolean): Action {
   return 'toggle';
 }
 
-function clockFF(type: FFType, p: FFState): FFState {
+export function clockFF(type: FFType, p: FFState): FFState {
   const qAfter = nextQ(type, p, p.q);
   const rec: EdgeRec = { j: p.j, k: p.k, d: p.d, t: p.t, qBefore: p.q, qAfter };
   return {

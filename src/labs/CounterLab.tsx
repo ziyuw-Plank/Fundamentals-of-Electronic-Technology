@@ -12,16 +12,16 @@ type LFn = ReturnType<typeof useL>;
 
 const MAX_HIST = 20;
 
-type CtrMode = 'clear' | 'load' | 'count' | 'hold';
+export type CtrMode = 'clear' | 'load' | 'count' | 'hold';
 
-interface CtrRec {
+export interface CtrRec {
   kind: 'clk' | 'clr';
   q: number;
   mode: CtrMode;
   rco: boolean;
 }
 
-interface CtrState {
+export interface CtrState {
   crN: boolean;
   ldN: boolean;
   ep: boolean;
@@ -35,7 +35,7 @@ interface CtrState {
 }
 
 /** Effective LD' (active-low load). In mod-6 experiment mode it is driven by (Q2·Q0)'. */
-function effLdN(s: Pick<CtrState, 'mod6' | 'ldN' | 'q'>): boolean {
+export function effLdN(s: Pick<CtrState, 'mod6' | 'ldN' | 'q'>): boolean {
   if (!s.mod6) return s.ldN;
   const q2 = (s.q >> 2) & 1;
   const q0 = s.q & 1;
@@ -43,7 +43,7 @@ function effLdN(s: Pick<CtrState, 'mod6' | 'ldN' | 'q'>): boolean {
 }
 
 /** Effective parallel data. Forced to 0000 in mod-6 experiment mode. */
-function effD(s: Pick<CtrState, 'mod6' | 'd'>): number {
+export function effD(s: Pick<CtrState, 'mod6' | 'd'>): number {
   return s.mod6 ? 0 : s.d;
 }
 
@@ -54,7 +54,7 @@ function modeOf(s: Pick<CtrState, 'crN' | 'mod6' | 'ldN' | 'q' | 'ep' | 'et'>): 
   return 'hold';
 }
 
-function computeNext(s: CtrState): { q: number; mode: CtrMode; rco: boolean } {
+export function computeNext(s: CtrState): { q: number; mode: CtrMode; rco: boolean } {
   const mode = modeOf(s);
   let q = s.q;
   if (!s.crN) {
@@ -68,7 +68,7 @@ function computeNext(s: CtrState): { q: number; mode: CtrMode; rco: boolean } {
 }
 
 /** Rising edge of CP. */
-function clockCtr(s: CtrState): CtrState {
+export function clockCtr(s: CtrState): CtrState {
   const n = computeNext(s);
   const rec: CtrRec = { kind: 'clk', q: n.q, mode: n.mode, rco: n.rco };
   return { ...s, q: n.q, history: [...s.history, rec].slice(-MAX_HIST) };

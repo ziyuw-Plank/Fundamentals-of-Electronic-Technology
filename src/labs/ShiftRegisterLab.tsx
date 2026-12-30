@@ -20,7 +20,7 @@ const AMBER = '#f5a623';
 const DIM_WIRE = '#3d586f';
 const MONO = "'JetBrains Mono Variable', ui-monospace, monospace";
 
-interface RegRec {
+export interface RegRec {
   kind: 'clk' | 'clr';
   mode: RecMode;
   s1: boolean;
@@ -31,7 +31,7 @@ interface RegRec {
   qAfter: number;
 }
 
-interface RegState {
+export interface RegState {
   s1: boolean;
   s0: boolean;
   sr: boolean;
@@ -72,7 +72,7 @@ function modeLabel(m: RecMode, l: LFn): string {
  *  S1 S0 = 00 : hold
  * CLR' = 0 is an asynchronous clear and overrides everything.
  */
-function clockReg(s: RegState): RegState {
+export function clockReg(s: RegState): RegState {
   const mode = modeBits(s.s1, s.s0);
   let qAfter = s.q;
   let recMode: RecMode = mode;

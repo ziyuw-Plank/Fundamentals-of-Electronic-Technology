@@ -640,7 +640,8 @@ export function BjtLab({ config }: LabProps = {}) {
   const qBad = useQ && q.region !== 'active';
   const manualBad = !useQ && vceqRaw < VCE_SAT - 1e-9;
   const biasBad = qBad || manualBad;
-  const clipped = biasBad || peakIdeal > headroom + 1e-9;
+  const clippedReal = peakIdeal > headroom + 1e-9;
+  const clipped = biasBad || clippedReal;
 
   const peakActual = useMemo(() => {
     let m = 0;
@@ -974,9 +975,38 @@ export function BjtLab({ config }: LabProps = {}) {
 
               <div className="flex min-w-0 flex-col gap-3">
                 <div className="grid grid-cols-2 gap-2.5">
-                  <Readout label={L('基极电流 IB', 'Base current IB', 'ベース電流 IB', '베이스 전류 IB')} value={fx(q.ib * 1000, 1)} unit="µA" tone="signal" hint="IB = (VBB − 0.7 V) / RB" />
-                  <Readout label={L('集电极电流 IC', 'Collector current IC', 'コレクタ電流 IC', '컬렉터 전류 IC')} value={fx(q.ic, 2)} unit="mA" tone="teal" hint="IC = β·IB·(1 + VCE/VA)" />
-                  <Readout label={L('管压降 VCE', 'Collector–emitter VCE', 'コレクタ–エミッタ間電圧 VCE', '컬렉터–이미터 전압 VCE')} value={fx(q.vce, 2)} unit="V" hint="VCE = VCC − IC·RC" />
+                  <Readout
+                    label={L('基极电流 IB', 'Base current IB', 'ベース電流 IB', '베이스 전류 IB')}
+                    value={fx(q.ib * 1000, 1)}
+                    unit="µA"
+                    tone="signal"
+                    hint={q.region === 'cutoff' ? L('VBB ≤ 0.7 V → IB = 0', 'VBB ≤ 0.7 V → IB = 0', 'VBB ≤ 0.7 V → IB = 0', 'VBB ≤ 0.7 V → IB = 0') : 'IB = (VBB − 0.7 V) / RB'}
+                  />
+                  <Readout
+                    label={L('集电极电流 IC', 'Collector current IC', 'コレクタ電流 IC', '컬렉터 전류 IC')}
+                    value={fx(q.ic, 2)}
+                    unit="mA"
+                    tone="teal"
+                    hint={
+                      q.region === 'saturation'
+                        ? 'IC = (VCC − 0.2 V) / RC'
+                        : q.region === 'cutoff'
+                          ? L('发射结未导通 → IC = 0', 'Base–emitter junction off → IC = 0', 'ベース–エミッタ接合オフ → IC = 0', '베이스–이미터 접합 꺼짐 → IC = 0')
+                          : 'IC = β·IB·(1 + VCE/VA)'
+                    }
+                  />
+                  <Readout
+                    label={L('管压降 VCE', 'Collector–emitter VCE', 'コレクタ–エミッタ間電圧 VCE', '컬렉터–이미터 전압 VCE')}
+                    value={fx(q.vce, 2)}
+                    unit="V"
+                    hint={
+                      q.region === 'saturation'
+                        ? 'VCE = VCE(sat) = 0.2 V'
+                        : q.region === 'cutoff'
+                          ? L('VCE = VCC（IC = 0，RC 上无压降）', 'VCE = VCC (IC = 0, no drop across RC)', 'VCE = VCC（IC = 0 で RC に電圧降下なし）', 'VCE = VCC(IC = 0, RC에 전압 강하 없음)')
+                          : 'VCE = VCC − IC·RC'
+                    }
+                  />
                   <Readout
                     label={L('β·IB（按放大区）', 'β·IB (active-region value)', 'β·IB（増幅領域の値）', 'β·IB(활성 영역 값)')}
                     value={fx(q.betaIb, 2)}
@@ -1128,7 +1158,7 @@ export function BjtLab({ config }: LabProps = {}) {
                     label={L('输出峰值（削波后）', 'Output peak (after clipping)', '出力ピーク（クリップ後）', '출력 피크(클리핑 후)')}
                     value={fx(peakActual, 3)}
                     unit="V"
-                    tone={clipped ? 'warn' : 'teal'}
+                    tone={clippedReal ? 'warn' : 'teal'}
                     hint={`${L('理想值', 'ideal', '理想値', '이상값')} ${fx(peakIdeal, 3)} V`}
                   />
                 </div>
@@ -1168,10 +1198,16 @@ export function BjtLab({ config }: LabProps = {}) {
                 <span
                   className={cn(
                     'rounded-full border px-2.5 py-1 font-mono text-[10px] font-bold',
-                    clipped ? 'border-[#98600b]/25 bg-[#fdf1d7] text-[#98600b]' : 'border-current/20 bg-current-soft text-current-dark',
+                    biasBad || clippedReal
+                      ? 'border-[#98600b]/25 bg-[#fdf1d7] text-[#98600b]'
+                      : 'border-current/20 bg-current-soft text-current-dark',
                   )}
                 >
-                  {clipped ? L('削波', 'Clipped', 'クリップ', '클리핑') : L('反相 180°', 'Anti-phase 180°', '逆相 180°', '역상 180°')}
+                  {biasBad
+                    ? L('偏置异常', 'Bias invalid', 'バイアス異常', '바이어스 이상')
+                    : clippedReal
+                      ? L('削波', 'Clipped', 'クリップ', '클리핑')
+                      : L('反相 180°', 'Anti-phase 180°', '逆相 180°', '역상 180°')}
                 </span>
               </div>
 

@@ -11,8 +11,8 @@ import {
   SearchX,
   X,
 } from 'lucide-react';
-import { components, courseCounts } from '../data/components';
-import type { Category, ComponentDoc, Course, Level } from '../types';
+import { components } from '../data/components';
+import { LANGS, type Category, type ComponentDoc, type Course, type Level } from '../types';
 import { useLang, useL } from '../i18n/LanguageContext';
 import { useProgress } from '../lib/progress';
 import { cn } from '../lib/utils';
@@ -96,6 +96,12 @@ const CATEGORY_COUNTS = CATEGORIES.reduce<Record<Category, number>>(
   },
   {} as Record<Category, number>,
 );
+
+const courseCounts = {
+  total: components.length,
+  analog: components.filter((doc) => doc.course === 'analog' || doc.course === 'both').length,
+  digital: components.filter((doc) => doc.course === 'digital' || doc.course === 'both').length,
+};
 
 function pad2(value: number): string {
   return String(value).padStart(2, '0');
@@ -382,9 +388,33 @@ export default function CatalogPage() {
                   {stat.suffix && <span className="font-mono text-[11px] font-medium text-ink/35">{stat.suffix}</span>}
                 </div>
                 <div className="mt-2.5 flex items-center gap-2 text-[11.5px] font-medium leading-tight text-ink/55">
-                  <span className={cn('h-1 w-4 shrink-0 rounded-full', stat.bar)} aria-hidden="true" />
+                  {stat.key === 'learned' ? (
+                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#1e7a43]" aria-hidden="true" />
+                  ) : (
+                    <span className={cn('h-1 w-4 shrink-0 rounded-full', stat.bar)} aria-hidden="true" />
+                  )}
                   <span>{stat.label}</span>
+                  {stat.key === 'learned' && (
+                    <span className="ml-auto font-mono text-[10px] font-semibold tabular-nums text-ink/35">
+                      {learnedPercent}%
+                    </span>
+                  )}
                 </div>
+                {stat.key === 'learned' && (
+                  <div
+                    className="mt-3 h-1.5 w-full max-w-[200px] overflow-hidden rounded-full bg-ink/10"
+                    role="progressbar"
+                    aria-valuemin={0}
+                    aria-valuemax={courseCounts.total}
+                    aria-valuenow={learnedCount}
+                    aria-label={t('common.learned')}
+                  >
+                    <span
+                      className="block h-full rounded-full bg-gradient-to-r from-signal to-volt transition-[width] duration-500"
+                      style={{ width: `${learnedPercent}%` }}
+                    />
+                  </div>
+                )}
               </div>
             ))}
           </div>
@@ -485,6 +515,15 @@ export default function CatalogPage() {
                   aria-hidden="true"
                 />
               </div>
+              <button
+                type="button"
+                onClick={clearAll}
+                disabled={!hasFilters}
+                className="inline-flex h-12 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl border border-ink/10 bg-white/75 px-4 text-xs font-semibold text-ink/65 transition-all hover:border-ink/25 hover:bg-white hover:text-ink disabled:pointer-events-none disabled:opacity-40"
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{t('catalog.clear')}</span>
+              </button>
             </div>
           </div>
 
@@ -640,53 +679,13 @@ export default function CatalogPage() {
         className="container-page mt-8 sm:mt-10"
         aria-label={l('元件列表', 'Component list', '素子一覧', '부품 목록')}
       >
-        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1" aria-live="polite" aria-atomic="true">
-              <span className="font-display text-[1.9rem] font-bold leading-none tracking-tight text-ink tabular-nums">
-                {results.length}
-              </span>
-              <span className="text-sm font-medium text-ink/55">{t('catalog.results')}</span>
-              {results.length !== courseCounts.total && (
-                <span className="font-mono text-[11px] text-ink/35">/ {courseCounts.total}</span>
-              )}
-            </div>
-            <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-ink/50">
-              <span className="inline-flex items-center gap-1.5">
-                <Globe className="h-3.5 w-3.5 text-current" aria-hidden="true" />
-                {t('catalog.localizedHint')}
-              </span>
-              <span className="hidden h-3.5 w-px bg-ink/15 sm:block" aria-hidden="true" />
-              <span className="inline-flex items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 font-medium text-ink/55">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-[#1e7a43]" aria-hidden="true" />
-                  {t('common.learned')}
-                </span>
-                <span
-                  className="relative h-1.5 w-24 overflow-hidden rounded-full bg-ink/10 sm:w-32"
-                  role="progressbar"
-                  aria-valuemin={0}
-                  aria-valuemax={courseCounts.total}
-                  aria-valuenow={learnedCount}
-                  aria-label={t('common.learned')}
-                >
-                  <span
-                    className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-signal to-volt transition-[width] duration-500"
-                    style={{ width: `${learnedPercent}%` }}
-                  />
-                </span>
-                <span className="font-mono text-[11px] font-semibold tabular-nums text-ink/55">
-                  {learnedCount}/{courseCounts.total}
-                </span>
-              </span>
-            </div>
-          </div>
-
-          {hasFilters && (
-            <button type="button" onClick={clearAll} className="btn-outline h-10 shrink-0 px-4 text-xs">
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              {t('catalog.clear')}
-            </button>
+        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1" aria-live="polite" aria-atomic="true">
+          <span className="font-display text-[1.9rem] font-bold leading-none tracking-tight text-ink tabular-nums">
+            {results.length}
+          </span>
+          <span className="text-sm font-medium text-ink/55">{t('catalog.results')}</span>
+          {results.length !== courseCounts.total && (
+            <span className="font-mono text-[11px] text-ink/35">/ {courseCounts.total}</span>
           )}
         </div>
 
@@ -746,6 +745,32 @@ export default function CatalogPage() {
             </button>
           </div>
         )}
+      </section>
+
+      {/* Bottom tip row */}
+      <section className="container-page mt-10 sm:mt-12">
+        <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-ink/10 bg-paper-50/60 px-4 py-4 text-center sm:flex-row sm:gap-4">
+          <span className="inline-flex items-center gap-2 text-xs font-medium text-ink/60">
+            <Globe className="h-4 w-4 shrink-0 text-current" aria-hidden="true" />
+            {t('catalog.localizedHint')}
+          </span>
+          <span className="hidden h-4 w-px bg-ink/15 sm:block" aria-hidden="true" />
+          <span className="flex flex-wrap items-center justify-center gap-1.5">
+            {LANGS.map((item) => (
+              <span
+                key={item.id}
+                className={cn(
+                  'inline-flex items-center rounded-full border px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors',
+                  lang === item.id
+                    ? 'border-ink bg-ink text-paper-50'
+                    : 'border-ink/10 bg-white/60 text-ink/50',
+                )}
+              >
+                {item.short}
+              </span>
+            ))}
+          </span>
+        </div>
       </section>
     </div>
   );

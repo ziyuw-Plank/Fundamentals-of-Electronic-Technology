@@ -97,7 +97,7 @@ function BitPill({
 /* SR latch: iterative NOR solver                                      */
 /* ------------------------------------------------------------------ */
 
-function solveNor(s: boolean, r: boolean, prevQ: boolean) {
+export function solveNor(s: boolean, r: boolean, prevQ: boolean) {
   let q = prevQ;
   let qn = !prevQ;
   for (let i = 0; i < 12; i++) {
@@ -110,7 +110,7 @@ function solveNor(s: boolean, r: boolean, prevQ: boolean) {
   return { q, qn };
 }
 
-interface SrState {
+export interface SrState {
   s: boolean;
   r: boolean;
   q: boolean;
@@ -118,7 +118,7 @@ interface SrState {
   raceSeq: number;
 }
 
-function nextSr(prev: SrState, s: boolean, r: boolean): SrState {
+export function nextSr(prev: SrState, s: boolean, r: boolean): SrState {
   // Forbidden: both NOR gates are forced low (Q = Q' = 0).
   if (s && r) return { s, r, q: false, racy: false, raceSeq: prev.raceSeq };
   const wasForbidden = prev.s && prev.r;

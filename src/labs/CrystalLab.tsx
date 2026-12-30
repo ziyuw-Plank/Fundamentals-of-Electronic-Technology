@@ -460,7 +460,7 @@ export default function CrystalLab(_props: LabProps) {
                 <Slider
                   label={L('动态电容 Cm', 'Motional capacitance Cm', '動的容量 Cm', '모션 커패시턴스 Cm')}
                   value={Cm}
-                  min={1}
+                  min={5}
                   max={100}
                   step={1}
                   unit="fF"
@@ -472,7 +472,7 @@ export default function CrystalLab(_props: LabProps) {
                   label={L('静态电容 C0', 'Static capacitance C0', '並列容量 C0', '정적 커패시턴스 C0')}
                   value={C0}
                   min={1}
-                  max={20}
+                  max={10}
                   step={0.5}
                   unit="pF"
                   digits={1}
@@ -482,7 +482,7 @@ export default function CrystalLab(_props: LabProps) {
                 <Slider
                   label={L('动态电阻 Rm', 'Motional resistance Rm', '動的抵抗 Rm', '모션 저항 Rm')}
                   value={Rm}
-                  min={1}
+                  min={10}
                   max={200}
                   step={1}
                   unit="Ω"
