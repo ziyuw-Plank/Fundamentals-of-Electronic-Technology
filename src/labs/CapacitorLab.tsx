@@ -361,8 +361,7 @@ export default function CapacitorLab(_props: LabProps) {
                       strokeDasharray="0.1 29.9"
                       opacity={dotOpacity}
                       style={{
-                        animation: `cap-flow ${flowDur}s linear infinite`,
-                        animationDirection: discharging ? 'reverse' : 'normal',
+                        animation: `cap-flow ${flowDur}s linear infinite ${discharging ? 'reverse' : 'normal'}`,
                       }}
                     />
                   )}
