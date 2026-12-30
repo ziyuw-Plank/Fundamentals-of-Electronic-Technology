@@ -22,6 +22,7 @@ import { useLang, useL } from '../i18n/LanguageContext';
 import { useProgress } from '../lib/progress';
 import { cn } from '../lib/utils';
 import { ComponentCard } from '../components/ui/ComponentCard';
+import { Reveal } from '../components/ui/Reveal';
 import { categoryDot } from '../components/ui/Badges';
 
 const CATEGORIES: Category[] = [
@@ -174,7 +175,7 @@ function pad2(value: number): string {
 }
 
 const CHIP_BASE =
-  'inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-all duration-200';
+  'inline-flex min-h-[38px] select-none items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all duration-200 ease-swift active:scale-[0.97]';
 
 function CourseSection({
   courseKey,
@@ -228,14 +229,15 @@ function CourseSection({
       aria-labelledby={`catalog-course-title-${courseKey}`}
       className="scroll-mt-[11rem]"
     >
-      {/* Course header: accent bar, track, title, count, one-line description */}
+      {/* Course header plate */}
       <header
         className={cn(
-          'relative overflow-hidden rounded-[1.75rem] border p-4 shadow-card sm:p-6',
+          'relative overflow-hidden rounded-[1.75rem] border p-5 shadow-card sm:p-7',
           theme.headerCard,
         )}
       >
         <div className={cn('absolute inset-x-0 top-0 h-1', theme.bar)} aria-hidden="true" />
+        <div className={cn('reg-marks pointer-events-none absolute inset-0 hidden sm:block', theme.kicker)} aria-hidden="true" />
         <div
           aria-hidden="true"
           className="paper-grid pointer-events-none absolute inset-0 opacity-40"
@@ -246,16 +248,16 @@ function CourseSection({
         />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-7 right-3 hidden select-none font-display text-[7.5rem] font-bold leading-none tracking-tighter text-ink/[0.04] sm:block"
+          className="pointer-events-none absolute -bottom-8 right-4 hidden select-none font-display text-[8.5rem] font-bold leading-none tracking-tighter text-ink/[0.045] sm:block"
         >
           {courseKey === 'analog' ? 'A' : 'D'}
         </span>
 
         <div className="relative flex items-start justify-between gap-3 sm:gap-6">
-          <div className="flex min-w-0 items-start gap-3 sm:gap-4">
+          <div className="flex min-w-0 items-start gap-3.5 sm:gap-4">
             <span
               className={cn(
-                'inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl sm:h-12 sm:w-12',
+                'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl sm:h-12 sm:w-12',
                 theme.iconBox,
               )}
             >
@@ -275,16 +277,16 @@ function CourseSection({
               </div>
               <h2
                 id={`catalog-course-title-${courseKey}`}
-                className="mt-1 text-balance font-display text-[1.5rem] font-bold leading-tight tracking-tight text-ink sm:text-[1.9rem]"
+                className="mt-1.5 text-balance font-display text-[1.4rem] font-bold leading-tight tracking-[-0.03em] text-ink sm:text-[2rem]"
               >
                 {t(`common.${courseKey}`)}
               </h2>
             </div>
           </div>
 
-          <div className="shrink-0 text-right">
+          <div className="shrink-0 rounded-2xl border border-ink/[0.08] bg-paper-50/85 px-2.5 py-2 text-right shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-sm sm:px-4 sm:py-2.5">
             <div className="flex items-baseline justify-end gap-1">
-              <span className="font-display text-[1.85rem] font-bold leading-none tracking-tight text-ink tabular-nums sm:text-[2.15rem]">
+              <span className="font-display text-[1.45rem] font-bold leading-none tracking-tight text-ink tabular-nums sm:text-[2rem]">
                 {pad2(displayed)}
               </span>
               {displayed !== total && (
@@ -294,7 +296,7 @@ function CourseSection({
               )}
               <span className="text-[11px] font-medium text-ink/50 sm:text-xs">{compWord(displayed)}</span>
             </div>
-            <div className="mt-1.5 font-mono text-[10px] font-medium tabular-nums text-ink/40">
+            <div className="mt-1 font-mono text-[10px] font-medium tabular-nums text-ink/40">
               {displayed === total
                 ? `${totalChapters} ${chapterWord(totalChapters)}`
                 : `${groups.length}/${totalChapters} ${chapterWord(totalChapters)}`}
@@ -302,24 +304,24 @@ function CourseSection({
           </div>
         </div>
 
-        <p className="relative mt-3 max-w-3xl text-pretty text-[13px] leading-relaxed text-ink/60 sm:ml-16 sm:mt-2.5 sm:text-sm">
+        <p className="relative mt-3.5 max-w-3xl text-pretty text-[13px] leading-relaxed text-ink/60 sm:ml-[4rem] sm:mt-2 sm:text-sm">
           {description}
         </p>
       </header>
 
       {/* Chapter groups */}
-      <div className="mt-6 space-y-8 sm:mt-7 sm:space-y-9">
+      <div className="mt-7 space-y-9 sm:mt-8 sm:space-y-10">
         {groups.map(({ chapter, docs: chapterDocs }) => (
           <section
             key={chapter.id}
             id={`catalog-chapter-${chapter.id}`}
             aria-labelledby={`catalog-chapter-title-${chapter.id}`}
-            className={cn('scroll-mt-[11rem] border-l-2 pl-3.5 sm:pl-5', theme.rail)}
+            className={cn('relative scroll-mt-[11rem] border-l-2 pl-3.5 sm:pl-5', theme.rail)}
           >
             <div className="mb-4 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 sm:mb-5">
               <span
                 className={cn(
-                  'inline-flex h-6 shrink-0 items-center rounded-md px-2 font-mono text-[10px] font-bold tracking-[0.08em] tabular-nums',
+                  'inline-flex h-6 shrink-0 items-center rounded-md px-2 font-mono text-[10px] font-bold tracking-[0.08em] tabular-nums shadow-[inset_0_1px_0_rgba(255,255,255,0.5)]',
                   theme.badge,
                 )}
               >
@@ -327,7 +329,7 @@ function CourseSection({
               </span>
               <h3
                 id={`catalog-chapter-title-${chapter.id}`}
-                className="min-w-0 font-display text-[1.02rem] font-bold leading-snug tracking-tight text-ink sm:text-[1.12rem]"
+                className="min-w-0 text-balance font-display text-[1.05rem] font-bold leading-snug tracking-[-0.015em] text-ink sm:text-[1.18rem]"
               >
                 {pick(chapter.title)}
               </h3>
@@ -337,11 +339,13 @@ function CourseSection({
               </span>
             </div>
 
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-              {chapterDocs.map((doc) => (
-                <ComponentCard key={doc.id} doc={doc} />
-              ))}
-            </div>
+            <Reveal variant="scale">
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+                {chapterDocs.map((doc) => (
+                  <ComponentCard key={doc.id} doc={doc} />
+                ))}
+              </div>
+            </Reveal>
           </section>
         ))}
       </div>
@@ -537,8 +541,9 @@ export default function CatalogPage() {
       icon: Layers,
       dotClass: 'bg-signal',
       activeClass:
-        'border-ink bg-ink text-paper-50 shadow-[0_10px_24px_-14px_rgba(12,26,38,0.85)]',
-      idleClass: 'border-ink/10 bg-paper-50 text-ink hover:-translate-y-0.5 hover:border-ink/30 hover:bg-white',
+        'border-ink bg-ink text-paper-50 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_12px_26px_-16px_rgba(12,26,38,0.9)]',
+      idleClass:
+        'border-ink/[0.09] bg-paper-50 text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] hover:-translate-y-0.5 hover:border-ink/25 hover:bg-paper-25 hover:shadow-card',
       countIdleClass: 'bg-ink/[0.06] text-ink/55 group-hover:bg-ink/10',
     },
     {
@@ -551,9 +556,9 @@ export default function CatalogPage() {
       icon: CircuitBoard,
       dotClass: 'bg-current',
       activeClass:
-        'border-current bg-gradient-to-br from-current to-current-dark text-white shadow-[0_10px_24px_-14px_rgba(11,125,121,0.95)]',
+        'border-current bg-gradient-to-br from-current to-current-dark text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_12px_26px_-16px_rgba(11,125,121,0.95)]',
       idleClass:
-        'border-ink/10 bg-paper-50 text-ink hover:-translate-y-0.5 hover:border-current/40 hover:bg-[#f2f9f8]',
+        'border-ink/[0.09] bg-paper-50 text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] hover:-translate-y-0.5 hover:border-current/40 hover:bg-[#f2f9f8] hover:shadow-card',
       countIdleClass: 'bg-current-soft text-current-dark',
     },
     {
@@ -566,9 +571,9 @@ export default function CatalogPage() {
       icon: Cpu,
       dotClass: 'bg-logic',
       activeClass:
-        'border-logic bg-gradient-to-br from-logic to-logic-dark text-white shadow-[0_10px_24px_-14px_rgba(61,91,217,0.95)]',
+        'border-logic bg-gradient-to-br from-logic to-logic-dark text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_12px_26px_-16px_rgba(61,91,217,0.95)]',
       idleClass:
-        'border-ink/10 bg-paper-50 text-ink hover:-translate-y-0.5 hover:border-logic/40 hover:bg-[#f3f5ff]',
+        'border-ink/[0.09] bg-paper-50 text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] hover:-translate-y-0.5 hover:border-logic/40 hover:bg-[#f3f5ff] hover:shadow-card',
       countIdleClass: 'bg-logic-soft text-logic-dark',
     },
   ];
@@ -626,12 +631,13 @@ export default function CatalogPage() {
   return (
     <div className="pb-8 sm:pb-12">
       {/* Intro band */}
-      <section className="container-page pt-6 sm:pt-8" aria-labelledby="catalog-title">
-        <div className="relative overflow-hidden rounded-[2rem] border border-ink/10 bg-paper-50 shadow-card">
+      <section className="container-page pt-5 sm:pt-7" aria-labelledby="catalog-title">
+        <div className="relative overflow-hidden rounded-[2rem] border border-ink/[0.09] bg-paper-50 shadow-card sm:rounded-[2.3rem]">
           <div
             className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-signal via-signal-light to-volt"
             aria-hidden="true"
           />
+          <div className="ruler pointer-events-none absolute right-8 top-4 hidden w-40 opacity-40 lg:block" aria-hidden="true" />
           <div
             className="paper-grid pointer-events-none absolute inset-0 opacity-60"
             style={{
@@ -640,21 +646,26 @@ export default function CatalogPage() {
             }}
             aria-hidden="true"
           />
+          <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-signal/[0.07] blur-3xl" aria-hidden="true" />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute right-6 top-4 hidden select-none font-display text-[10rem] font-bold leading-none tracking-tighter text-ink/[0.045] lg:block"
+            className="pointer-events-none absolute right-4 top-10 hidden select-none font-display text-[11rem] font-bold leading-none tracking-tighter text-ink/[0.05] lg:block"
           >
             {pad2(COURSE_TOTALS.all)}
           </span>
 
-          <div className="relative px-5 pb-8 pt-8 sm:px-10 sm:pb-10 sm:pt-11 lg:px-14 lg:pb-12 lg:pt-12">
+          <div className="relative px-5 pb-8 pt-9 sm:px-10 sm:pb-10 sm:pt-12 lg:px-14 lg:pb-12 lg:pt-14">
             <div className="flex items-center gap-3">
               <span className="eyebrow">
-                <span className="h-1.5 w-1.5 rounded-full bg-signal" aria-hidden="true" />
+                <span className="relative flex h-1.5 w-1.5" aria-hidden="true">
+                  <span className="absolute inline-flex h-full w-full animate-ping-soft rounded-full bg-signal" />
+                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-signal" />
+                </span>
                 {t('catalog.eyebrow')}
+                <span className="h-px w-8 bg-ink/15" aria-hidden="true" />
               </span>
-              <span className="hidden h-px flex-1 bg-ink/10 sm:block" aria-hidden="true" />
-              <span className="hidden items-center gap-1 sm:inline-flex" aria-hidden="true">
+              <span className="hidden h-px flex-1 bg-ink/[0.08] sm:block" aria-hidden="true" />
+              <span className="hidden items-center gap-1.5 sm:inline-flex" aria-hidden="true">
                 {CATEGORIES.map((cat) => (
                   <span key={cat} className={cn('h-1.5 w-4 rounded-full', categoryDot(cat))} />
                 ))}
@@ -663,28 +674,28 @@ export default function CatalogPage() {
 
             <h1
               id="catalog-title"
-              className="mt-5 max-w-4xl text-balance font-display text-[2.35rem] font-bold leading-[1.06] tracking-[-0.035em] text-ink sm:text-[3.1rem] lg:text-[3.65rem]"
+              className="mt-5 max-w-4xl text-balance font-display text-[2.2rem] font-bold leading-[1.04] tracking-[-0.04em] text-ink sm:text-[3.2rem] lg:text-[3.85rem]"
             >
               {t('catalog.title')}
             </h1>
-            <p className="mt-4 max-w-2xl text-pretty text-[15px] leading-relaxed text-ink/60 sm:text-base">
+            <p className="mt-4 max-w-2xl text-pretty text-[15px] leading-[1.8] text-ink/60 sm:text-base">
               {t('catalog.subtitle')}
             </p>
           </div>
 
-          <div className="relative grid grid-cols-2 border-t border-ink/10 sm:grid-cols-4">
+          <div className="relative grid grid-cols-2 border-t border-ink/[0.08] bg-paper-50/60 sm:grid-cols-4">
             {stats.map((stat, index) => (
               <div
                 key={stat.key}
                 className={cn(
                   'px-5 py-4 sm:px-8 sm:py-5',
-                  index % 2 === 1 && 'border-l border-ink/10',
-                  index >= 2 && 'border-t border-ink/10 sm:border-t-0',
-                  index > 0 && index % 2 === 0 && 'sm:border-l sm:border-ink/10',
+                  index % 2 === 1 && 'border-l border-ink/[0.08]',
+                  index >= 2 && 'border-t border-ink/[0.08] sm:border-t-0',
+                  index > 0 && index % 2 === 0 && 'sm:border-l sm:border-ink/[0.08]',
                 )}
               >
                 <div className="flex items-baseline gap-2">
-                  <span className="font-display text-[2rem] font-bold leading-none tracking-tight text-ink tabular-nums sm:text-[2.15rem]">
+                  <span className="font-display text-[2.1rem] font-bold leading-none tracking-[-0.03em] text-ink tabular-nums sm:text-[2.4rem]">
                     {pad2(stat.value)}
                   </span>
                   {stat.suffix && <span className="font-mono text-[11px] font-medium text-ink/35">{stat.suffix}</span>}
@@ -703,18 +714,21 @@ export default function CatalogPage() {
                   )}
                 </div>
                 {stat.key === 'learned' && (
-                  <div
-                    className="mt-3 h-1.5 w-full max-w-[200px] overflow-hidden rounded-full bg-ink/10"
-                    role="progressbar"
-                    aria-valuemin={0}
-                    aria-valuemax={COURSE_TOTALS.all}
-                    aria-valuenow={learnedCount}
-                    aria-label={t('common.learned')}
-                  >
-                    <span
-                      className="block h-full rounded-full bg-gradient-to-r from-signal to-volt transition-[width] duration-500"
-                      style={{ width: `${learnedPercent}%` }}
-                    />
+                  <div className="mt-3 max-w-[220px]">
+                    <div
+                      className="h-2 w-full overflow-hidden rounded-full bg-ink/10 shadow-[inset_0_1px_2px_rgba(12,26,38,0.15)]"
+                      role="progressbar"
+                      aria-valuemin={0}
+                      aria-valuemax={COURSE_TOTALS.all}
+                      aria-valuenow={learnedCount}
+                      aria-label={t('common.learned')}
+                    >
+                      <span
+                        className="block h-full rounded-full bg-gradient-to-r from-signal to-volt transition-[width] duration-500"
+                        style={{ width: `${learnedPercent}%` }}
+                      />
+                    </div>
+                    <div className="ruler mt-1 opacity-35" aria-hidden="true" />
                   </div>
                 )}
               </div>
@@ -724,7 +738,7 @@ export default function CatalogPage() {
       </section>
 
       {/* Course switcher — primary navigation, sticky below the site header */}
-      <div className="sticky top-16 z-40 mt-5 border-y border-ink/10 bg-paper/90 shadow-[0_14px_30px_-28px_rgba(12,26,38,0.5)] backdrop-blur-xl sm:mt-6">
+      <div className="sticky top-16 z-40 mt-5 border-y border-ink/[0.08] bg-paper/[0.88] shadow-[0_16px_30px_-28px_rgba(12,26,38,0.55)] backdrop-blur-xl sm:mt-6">
         <div className="container-page py-2 sm:py-2.5">
           <div
             className="grid grid-cols-3 gap-1.5 sm:gap-2"
@@ -743,7 +757,7 @@ export default function CatalogPage() {
                   aria-label={tab.fullLabel}
                   onClick={() => setCourse(tab.value)}
                   className={cn(
-                    'group relative flex min-h-[56px] min-w-0 flex-col items-start justify-center overflow-hidden rounded-2xl border px-2.5 py-2 text-left transition-all duration-200 sm:min-h-[64px] sm:px-4 sm:py-2.5',
+                    'group relative flex min-h-[58px] min-w-0 flex-col items-start justify-center overflow-hidden rounded-2xl border px-2.5 py-2 text-left transition-all duration-300 ease-expo sm:min-h-[66px] sm:px-4 sm:py-2.5',
                     active ? tab.activeClass : tab.idleClass,
                   )}
                 >
@@ -794,7 +808,7 @@ export default function CatalogPage() {
         className="container-page mt-5 sm:mt-6"
         aria-label={l('筛选与排序', 'Filter and sort', '絞り込みと並び替え', '필터 및 정렬')}
       >
-        <div className="rounded-[1.75rem] border border-ink/10 bg-paper-50 p-4 shadow-card sm:p-5">
+        <div className="rounded-[1.6rem] border border-ink/[0.09] bg-paper-50 p-3.5 shadow-card sm:p-4">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
             <form
               role="search"
@@ -835,7 +849,7 @@ export default function CatalogPage() {
                   '名前・別名・記号・ID で検索…',
                   '이름, 별칭, 기호, ID로 검색…',
                 )}
-                className="h-12 w-full rounded-2xl border border-ink/10 bg-white/75 pl-11 pr-12 text-[16px] font-medium text-ink shadow-[inset_0_1px_2px_rgba(12,26,38,0.04)] transition-colors placeholder:font-normal placeholder:text-ink/35 hover:border-ink/25 focus:border-signal/60 focus:bg-white sm:text-sm"
+                className="h-12 w-full rounded-xl border border-ink/10 bg-paper-25 pl-11 pr-12 text-[16px] font-medium text-ink shadow-[inset_0_1px_2px_rgba(12,26,38,0.05)] transition-all duration-200 placeholder:font-normal placeholder:text-ink/35 hover:border-ink/25 focus:border-signal/60 focus:bg-white focus:shadow-[0_0_0_4px_rgba(238,91,43,0.1)] sm:text-sm"
               />
               {searchText !== '' ? (
                 <button
@@ -865,14 +879,14 @@ export default function CatalogPage() {
                   {t('catalog.sortBy')}
                 </label>
                 <ArrowUpDown
-                  className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/40"
+                  className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink/40 sm:left-3.5 sm:h-4 sm:w-4"
                   aria-hidden="true"
                 />
                 <select
                   id="catalog-sort"
                   value={sort}
                   onChange={(event) => setFilter('sort', parseSort(event.target.value), 'order')}
-                  className="h-12 w-full cursor-pointer appearance-none rounded-2xl border border-ink/10 bg-white/75 pl-10 pr-8 text-[13px] font-semibold text-ink/80 transition-colors hover:border-ink/25 focus:border-signal/60"
+                  className="h-12 w-full cursor-pointer appearance-none rounded-xl border border-ink/10 bg-paper-25 pl-9 pr-7 text-[12.5px] font-semibold text-ink/80 shadow-[inset_0_1px_2px_rgba(12,26,38,0.05)] transition-all duration-200 hover:border-ink/25 focus:border-signal/60 sm:pl-10 sm:pr-8 sm:text-[13px]"
                 >
                   <option value="order">{t('catalog.sortOrder')}</option>
                   <option value="name">{t('catalog.sortName')}</option>
@@ -890,12 +904,12 @@ export default function CatalogPage() {
                 aria-controls="catalog-filter-panel"
                 onClick={() => setFiltersOpen((open) => !open)}
                 className={cn(
-                  'inline-flex h-12 shrink-0 items-center justify-center gap-1.5 rounded-2xl border px-3.5 text-xs font-semibold transition-all sm:px-4',
+                  'inline-flex h-12 shrink-0 items-center justify-center gap-1.5 rounded-xl border px-3.5 text-xs font-semibold transition-all duration-200 ease-swift active:scale-[0.98] sm:px-4',
                   filtersOpen
-                    ? 'border-ink bg-ink text-paper-50 shadow-[0_8px_20px_-12px_rgba(12,26,38,0.8)]'
+                    ? 'border-ink bg-ink text-paper-50 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_10px_20px_-12px_rgba(12,26,38,0.8)]'
                     : activeSecondaryCount > 0
-                      ? 'border-signal/40 bg-signal-soft/70 text-signal-dark hover:border-signal'
-                      : 'border-ink/10 bg-white/75 text-ink/70 hover:border-ink/25 hover:bg-white hover:text-ink',
+                      ? 'border-signal/40 bg-signal-soft/70 text-signal-dark shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] hover:border-signal'
+                      : 'border-ink/10 bg-paper-25 text-ink/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] hover:border-ink/25 hover:bg-white hover:text-ink',
                 )}
               >
                 <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
@@ -922,7 +936,7 @@ export default function CatalogPage() {
                 disabled={!hasFilters}
                 aria-label={t('catalog.clear')}
                 title={t('catalog.clear')}
-                className="inline-flex h-12 w-12 shrink-0 items-center justify-center gap-1.5 rounded-2xl border border-ink/10 bg-white/75 text-xs font-semibold text-ink/65 transition-all hover:border-ink/25 hover:bg-white hover:text-ink disabled:pointer-events-none disabled:opacity-40 sm:w-auto sm:px-4"
+                className="inline-flex h-12 w-12 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-ink/10 bg-paper-25 text-xs font-semibold text-ink/65 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] transition-all duration-200 hover:border-ink/25 hover:bg-white hover:text-ink disabled:pointer-events-none disabled:opacity-40 sm:w-auto sm:px-4"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span className="hidden sm:inline">{t('catalog.clear')}</span>
@@ -956,8 +970,8 @@ export default function CatalogPage() {
                     className={cn(
                       CHIP_BASE,
                       category === 'all'
-                        ? 'border-ink bg-ink text-paper-50 shadow-sm'
-                        : 'border-ink/10 bg-white/60 text-ink/70 hover:border-ink/25 hover:bg-white hover:text-ink',
+                        ? 'border-ink bg-ink text-paper-50 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_6px_14px_-8px_rgba(12,26,38,0.8)]'
+                        : 'border-ink/10 bg-paper-25 text-ink/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] hover:border-ink/25 hover:bg-white hover:text-ink',
                     )}
                   >
                     <LayoutGrid className="h-3 w-3" aria-hidden="true" />
@@ -984,8 +998,8 @@ export default function CatalogPage() {
                         className={cn(
                           CHIP_BASE,
                           active
-                            ? 'border-ink bg-ink text-paper-50 shadow-sm'
-                            : 'border-ink/10 bg-white/60 text-ink/70 hover:border-ink/25 hover:bg-white hover:text-ink',
+                            ? 'border-ink bg-ink text-paper-50 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_6px_14px_-8px_rgba(12,26,38,0.8)]'
+                            : 'border-ink/10 bg-paper-25 text-ink/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] hover:border-ink/25 hover:bg-white hover:text-ink',
                           !active && count === 0 && 'opacity-55',
                         )}
                       >
@@ -1033,8 +1047,8 @@ export default function CatalogPage() {
                         className={cn(
                           CHIP_BASE,
                           active
-                            ? 'border-signal-dark bg-signal-dark text-white shadow-[0_6px_16px_-8px_rgba(200,64,22,0.9)]'
-                            : 'border-ink/10 bg-white/60 text-ink/70 hover:border-ink/25 hover:bg-white hover:text-ink',
+                            ? 'border-signal-dark bg-signal-dark text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_8px_16px_-8px_rgba(200,64,22,0.9)]'
+                            : 'border-ink/10 bg-paper-25 text-ink/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] hover:border-ink/25 hover:bg-white hover:text-ink',
                         )}
                       >
                         {option.label}
@@ -1053,14 +1067,17 @@ export default function CatalogPage() {
         className="container-page mt-7 sm:mt-9"
         aria-label={l('元件列表', 'Component list', '素子一覧', '부품 목록')}
       >
-        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1" aria-live="polite" aria-atomic="true">
-          <span className="font-display text-[1.9rem] font-bold leading-none tracking-tight text-ink tabular-nums">
-            {results.length}
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1" aria-live="polite" aria-atomic="true">
+          <span className="inline-flex items-center gap-2.5">
+            <span className="font-display text-[2.1rem] font-bold leading-none tracking-[-0.03em] text-ink tabular-nums">
+              {results.length}
+            </span>
+            <span className="text-sm font-medium text-ink/55">{t('catalog.results')}</span>
+            {results.length !== COURSE_TOTALS.all && (
+              <span className="font-mono text-[11px] text-ink/35">/ {COURSE_TOTALS.all}</span>
+            )}
           </span>
-          <span className="text-sm font-medium text-ink/55">{t('catalog.results')}</span>
-          {results.length !== COURSE_TOTALS.all && (
-            <span className="font-mono text-[11px] text-ink/35">/ {COURSE_TOTALS.all}</span>
-          )}
+          <span className="hidden h-px flex-1 bg-ink/[0.08] sm:block" aria-hidden="true" />
         </div>
 
         {activeTokens.length > 0 && (
@@ -1080,7 +1097,7 @@ export default function CatalogPage() {
                   `フィルターを解除：${token.label}`,
                   `필터 제거: ${token.label}`,
                 )}
-                className="group inline-flex min-h-[34px] max-w-full items-center gap-1.5 rounded-full border border-ink/10 bg-paper-50 py-1 pl-2.5 pr-1.5 text-xs font-medium text-ink/70 transition-colors hover:border-ink/25 hover:bg-white hover:text-ink"
+                className="group inline-flex min-h-[36px] max-w-full items-center gap-1.5 rounded-full border border-ink/10 bg-paper-50 py-1 pl-3 pr-1.5 text-xs font-medium text-ink/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] transition-all duration-200 hover:border-ink/25 hover:bg-white hover:text-ink"
               >
                 {token.icon}
                 <span className="max-w-[11rem] truncate">{token.label}</span>
@@ -1093,7 +1110,7 @@ export default function CatalogPage() {
         )}
 
         {results.length > 0 ? (
-          <div className="mt-6 space-y-12 sm:mt-7 sm:space-y-16">
+          <div className="mt-8 space-y-14 sm:space-y-20">
             {sections.map((section) => (
               <CourseSection
                 key={section.key}
@@ -1105,8 +1122,8 @@ export default function CatalogPage() {
             ))}
           </div>
         ) : (
-          <div className="mt-6 flex flex-col items-center justify-center rounded-[2rem] border border-dashed border-ink/15 bg-paper-50/70 px-6 py-16 text-center sm:py-20">
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-signal/20 bg-signal-soft text-signal-dark">
+          <div className="dot-grid-fine relative mt-6 flex flex-col items-center justify-center overflow-hidden rounded-[2rem] border border-dashed border-ink/15 bg-paper-50/80 px-6 py-16 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] sm:py-20">
+            <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-signal/20 bg-signal-soft text-signal-dark shadow-card">
               <SearchX className="h-7 w-7" aria-hidden="true" />
             </div>
             <h2 className="mt-5 text-balance font-display text-2xl font-bold text-ink">{t('catalog.emptyTitle')}</h2>
@@ -1129,7 +1146,7 @@ export default function CatalogPage() {
 
       {/* Bottom tip row */}
       <section className="container-page mt-10 sm:mt-12">
-        <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-ink/10 bg-paper-50/60 px-4 py-4 text-center sm:flex-row sm:gap-4">
+        <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-ink/[0.09] bg-paper-50/70 px-4 py-4 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] sm:flex-row sm:gap-4">
           <span className="inline-flex items-center gap-2 text-xs font-medium text-ink/60">
             <Globe className="h-4 w-4 shrink-0 text-current" aria-hidden="true" />
             {t('catalog.localizedHint')}

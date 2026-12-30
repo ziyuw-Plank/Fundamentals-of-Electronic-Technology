@@ -76,7 +76,7 @@ function HeroArt() {
       <div className="absolute right-0 top-10 h-44 w-44 rounded-full bg-current/15 blur-3xl" />
 
       {/* Waveform board */}
-      <div className="absolute right-0 top-0 w-[82%] rotate-[1.5deg] overflow-hidden rounded-3xl border border-white/10 bg-ink p-4 shadow-lift">
+      <div className="absolute right-0 top-0 w-[82%] rotate-[1.5deg] overflow-hidden rounded-3xl border border-white/10 bg-ink p-4 shadow-bezel ring-1 ring-ink/10">
         <div className="flex items-center justify-between">
           <span className="font-mono text-[9px] font-bold uppercase tracking-[0.22em] text-paper/45">01 · f(t)</span>
           <span className="flex items-center gap-1.5">
@@ -126,7 +126,8 @@ function HeroArt() {
             ))}
           </svg>
         </div>
-        <div className="mt-3 grid grid-cols-3 gap-2 font-mono text-[10px] font-semibold">
+        <div className="ruler ruler-light mt-2.5 opacity-30" aria-hidden="true" />
+        <div className="mt-2 grid grid-cols-3 gap-2 font-mono text-[10px] font-semibold">
           {['0 1 0 1 0 1 0 1', 'Σm(0,1,2,5,6,7)', 'A·D → cₙ'].map((s) => (
             <span
               key={s}
@@ -227,31 +228,36 @@ export default function BasicsPage() {
   return (
     <div className="pb-16 sm:pb-20">
       {/* Hero */}
-      <section className="relative overflow-hidden border-b border-ink/10">
+      <section className="relative overflow-hidden border-b border-ink/[0.08]">
         <div className="pointer-events-none absolute inset-0" aria-hidden="true">
           <div className="paper-grid absolute inset-0 opacity-60" />
           <div className="absolute -left-24 top-[-7rem] h-80 w-80 rounded-full bg-signal/10 blur-3xl" />
           <div className="absolute right-[6%] top-8 h-80 w-80 rounded-full bg-current/10 blur-3xl" />
           <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-paper to-transparent" />
         </div>
+        <div className="ruler pointer-events-none absolute inset-x-0 bottom-0 opacity-30" aria-hidden="true" />
 
-        <div className="container-page relative grid items-center gap-8 py-10 sm:py-12 lg:grid-cols-[1.15fr_0.85fr] lg:py-14">
-          <div>
+        <div className="container-page relative grid items-center gap-8 pb-12 pt-10 sm:pb-14 sm:pt-12 lg:grid-cols-[1.12fr_0.88fr] lg:pb-16 lg:pt-16">
+          <div className="min-w-0">
             <span className="eyebrow">
-              <span className="h-px w-5 bg-current opacity-60" />
+              <span className="relative flex h-1.5 w-1.5" aria-hidden="true">
+                <span className="absolute inline-flex h-full w-full animate-ping-soft rounded-full bg-signal" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-signal" />
+              </span>
               {t('basics.eyebrow')}
+              <span className="h-px w-8 bg-ink/15" aria-hidden="true" />
             </span>
-            <h1 className="mt-4 max-w-3xl text-balance font-display text-[2rem] font-bold leading-[1.14] tracking-tight text-ink sm:text-[2.6rem] xl:text-[3.15rem]">
+            <h1 className="mt-5 max-w-3xl text-balance font-display text-[2.15rem] font-bold leading-[1.08] tracking-[-0.035em] text-ink sm:text-[2.75rem] xl:text-[3.3rem]">
               {t('basics.title')}
             </h1>
-            <p className="mt-4 max-w-2xl text-pretty text-[14.5px] leading-relaxed text-ink/65 sm:text-base">
+            <p className="mt-4 max-w-2xl text-pretty text-[14.5px] leading-[1.8] text-ink/65 sm:text-base">
               {t('basics.subtitle')}
             </p>
             <div className="mt-6 flex flex-wrap gap-2">
               {highlights.map((h) => (
                 <span
                   key={h.label}
-                  className="inline-flex items-center gap-2 rounded-full border border-ink/10 bg-white/65 px-3 py-1.5 text-[12px] font-semibold text-ink/65 backdrop-blur-sm"
+                  className="inline-flex items-center gap-2 rounded-full border border-ink/10 bg-paper-50/80 px-3.5 py-1.5 text-[12px] font-semibold text-ink/65 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_1px_2px_rgba(12,26,38,0.04)] backdrop-blur-sm"
                 >
                   <span className={cn('h-1.5 w-1.5 rounded-full', h.dot)} aria-hidden="true" />
                   {h.label}
@@ -265,77 +271,91 @@ export default function BasicsPage() {
       </section>
 
       {/* Tabs + tools */}
-      <div className="container-page relative pt-7 sm:pt-9">
+      <div className="container-page relative pt-9 sm:pt-12">
         <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
           <div>
             <span className="eyebrow">
               <span className="h-px w-5 bg-current opacity-60" />
               {L('工具箱 · Workbench', 'Workbench', 'ワークベンチ', '작업대')}
             </span>
-            <h2 className="mt-2 font-display text-xl font-bold tracking-tight text-ink sm:text-2xl">
+            <h2 className="mt-2.5 text-balance font-display text-[1.6rem] font-bold tracking-[-0.025em] text-ink sm:text-[2rem]">
               {L('选一个工具，马上动手', 'Pick a tool and start exploring', 'ツールを選んで、すぐに試そう', '도구를 골라 바로 시작하세요')}
             </h2>
           </div>
-          <span className="text-[11.5px] leading-relaxed text-ink/45">
+          <span className="max-w-xs text-[11.5px] leading-relaxed text-ink/45 sm:text-right">
             {L('切换标签时，各工具里的设置会保留。', 'Your settings stay put while you switch tabs.', 'タブを切り替えても各ツールの設定は保持されます。', '탭을 바꿔도 각 도구의 설정은 유지됩니다.')}
           </span>
         </div>
 
-        <div
-          role="tablist"
-          aria-label={L('数制工坊工具', 'Logic Lab tools', '論理ラボのツール', '논리 랩 도구')}
-          className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4"
-        >
-          {TABS.map((def, index) => {
-            const Icon = def.icon;
-            const active = tab === def.id;
-            return (
-              <button
-                key={def.id}
-                ref={(el) => {
-                  tabRefs.current[index] = el;
-                }}
-                type="button"
-                role="tab"
-                id={`basics-tab-${def.id}`}
-                aria-selected={active}
-                aria-controls={`basics-panel-${def.id}`}
-                tabIndex={active ? 0 : -1}
-                onClick={() => setTab(def.id)}
-                onKeyDown={(e) => onTabKeyDown(e, index)}
-                className={cn(
-                  'group relative flex items-center gap-3 overflow-hidden rounded-2xl border px-3 py-3 text-left transition-all duration-200 sm:px-4 sm:py-3.5',
-                  active
-                    ? 'border-ink bg-ink text-paper-50 shadow-[0_18px_34px_-20px_rgba(12,26,38,0.85)]'
-                    : 'border-ink/10 bg-white/60 text-ink/70 hover:-translate-y-0.5 hover:border-ink/25 hover:bg-white/90 hover:text-ink hover:shadow-card',
-                )}
-              >
-                <span
+        <div className="mt-5 rounded-[1.75rem] border border-ink/[0.09] bg-paper-50/70 p-2 shadow-card backdrop-blur-sm sm:p-2.5">
+          <div
+            role="tablist"
+            aria-label={L('数制工坊工具', 'Logic Lab tools', '論理ラボのツール', '논리 랩 도구')}
+            className="grid grid-cols-2 gap-2 sm:gap-2.5 lg:grid-cols-4"
+          >
+            {TABS.map((def, index) => {
+              const Icon = def.icon;
+              const active = tab === def.id;
+              return (
+                <button
+                  key={def.id}
+                  ref={(el) => {
+                    tabRefs.current[index] = el;
+                  }}
+                  type="button"
+                  role="tab"
+                  id={`basics-tab-${def.id}`}
+                  aria-selected={active}
+                  aria-controls={`basics-panel-${def.id}`}
+                  tabIndex={active ? 0 : -1}
+                  onClick={() => setTab(def.id)}
+                  onKeyDown={(e) => onTabKeyDown(e, index)}
                   className={cn(
-                    'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-colors sm:h-11 sm:w-11',
-                    active ? def.activeBadge : def.badge,
+                    'group relative flex min-h-[64px] items-center gap-2.5 overflow-hidden rounded-2xl border px-2.5 py-3 text-left transition-all duration-300 ease-expo active:scale-[0.99] sm:min-h-[68px] sm:gap-3 sm:px-4 sm:py-3.5',
+                    active
+                      ? '-translate-y-0.5 border-ink bg-ink text-paper-50 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_20px_34px_-22px_rgba(12,26,38,0.9)]'
+                      : 'border-ink/[0.08] bg-paper-25 text-ink/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_1px_2px_rgba(12,26,38,0.04)] hover:-translate-y-0.5 hover:border-ink/20 hover:bg-white hover:text-ink hover:shadow-card',
                   )}
                 >
-                  <Icon className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className={cn('block font-mono text-[9.5px] font-bold uppercase tracking-[0.14em]', active ? 'text-paper/50' : 'text-ink/40')}>
-                    0{index + 1} · {L(def.tag[0], def.tag[1], def.tag[2], def.tag[3])}
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'pointer-events-none absolute -right-1 -top-3 select-none font-display text-[54px] font-bold leading-none tracking-tighter transition-colors',
+                      active ? 'text-white/[0.07]' : 'text-ink/[0.045] group-hover:text-ink/[0.07]',
+                    )}
+                  >
+                    {String(index + 1).padStart(2, '0')}
                   </span>
-                  <span className="mt-0.5 block truncate font-display text-[14px] font-bold tracking-tight sm:text-[15.5px]">
-                    {t(def.titleKey)}
+                  <span
+                    className={cn(
+                      'relative flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border shadow-[inset_0_1px_0_rgba(255,255,255,0.3)] transition-transform duration-500 ease-spring group-hover:-rotate-3 sm:h-11 sm:w-11',
+                      active ? def.activeBadge : def.badge,
+                    )}
+                  >
+                    <Icon className="h-5 w-5" aria-hidden="true" />
                   </span>
-                </span>
-                <span
-                  className={cn(
-                    'hidden h-1.5 w-1.5 shrink-0 rounded-full transition-opacity sm:block',
-                    active ? 'bg-signal opacity-100' : cn(def.dot, 'opacity-0 group-hover:opacity-60'),
-                  )}
-                  aria-hidden="true"
-                />
-              </button>
-            );
-          })}
+                  <span className="relative min-w-0 flex-1">
+                    <span className={cn('flex items-center gap-1.5 font-mono text-[9.5px] font-bold uppercase tracking-[0.12em]', active ? 'text-paper/55' : 'text-ink/40')}>
+                      <span className={cn('h-1 w-1 shrink-0 rounded-full', active ? 'bg-signal-light' : def.dot)} aria-hidden="true" />
+                      <span className="sm:hidden">0{index + 1}</span>
+                      <span className="hidden truncate sm:inline">0{index + 1} · {L(def.tag[0], def.tag[1], def.tag[2], def.tag[3])}</span>
+                    </span>
+                    <span className="mt-1 block font-display text-[13px] font-bold leading-[1.25] tracking-[-0.01em] sm:truncate sm:text-[15.5px]">
+                      {t(def.titleKey)}
+                    </span>
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'absolute inset-x-0 bottom-0 h-[3px] origin-left transition-transform duration-500 ease-expo',
+                      active ? cn('scale-x-100', def.dot) : 'scale-x-0 group-hover:scale-x-50',
+                      !active && def.dot,
+                    )}
+                  />
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div className="mt-6 sm:mt-8">
@@ -344,6 +364,7 @@ export default function BasicsPage() {
             id="basics-panel-convert"
             aria-labelledby="basics-tab-convert"
             hidden={tab !== 'convert'}
+            className="animate-rise"
           >
             <ConvertLab />
           </div>
@@ -352,6 +373,7 @@ export default function BasicsPage() {
             id="basics-panel-kmap"
             aria-labelledby="basics-tab-kmap"
             hidden={tab !== 'kmap'}
+            className="animate-rise"
           >
             <KmapStudio />
           </div>
@@ -360,6 +382,7 @@ export default function BasicsPage() {
             id="basics-panel-function"
             aria-labelledby="basics-tab-function"
             hidden={tab !== 'function'}
+            className="animate-rise"
           >
             <FunctionLab />
           </div>
@@ -368,21 +391,24 @@ export default function BasicsPage() {
             id="basics-panel-wave"
             aria-labelledby="basics-tab-wave"
             hidden={tab !== 'wave'}
+            className="animate-rise"
           >
             <WaveSpectrumLab />
           </div>
         </div>
 
         {/* Next-step callout */}
-        <section className="relative mt-10 overflow-hidden rounded-3xl border border-white/10 bg-ink text-paper-50 shadow-lift sm:mt-12">
-          <div className="blueprint pointer-events-none absolute inset-0 opacity-70" aria-hidden="true" />
-          <div className="relative flex flex-col gap-6 px-5 py-6 sm:px-8 sm:py-8 lg:flex-row lg:items-center lg:justify-between">
+        <section className="relative mt-12 overflow-hidden rounded-[1.9rem] border border-white/10 bg-ink text-paper-50 shadow-bezel ring-1 ring-ink/10 sm:mt-16 sm:rounded-[2.2rem]">
+          <div className="blueprint pointer-events-none absolute inset-0 opacity-80" aria-hidden="true" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent" aria-hidden="true" />
+          <div className="reg-marks pointer-events-none absolute inset-0 hidden text-paper sm:block" aria-hidden="true" />
+          <div className="relative flex flex-col gap-7 px-5 py-7 sm:px-9 sm:py-9 lg:flex-row lg:items-center lg:justify-between lg:px-12 lg:py-11">
             <div className="max-w-2xl">
               <span className="eyebrow-light">
                 <Sparkles className="h-3.5 w-3.5 text-signal-light" aria-hidden="true" />
                 {L('下一步 · Keep going', 'Next step', '次のステップ', '다음 단계')}
               </span>
-              <h2 className="mt-3 text-balance font-display text-2xl font-bold leading-tight tracking-tight sm:text-[1.75rem]">
+              <h2 className="mt-3 text-balance font-display text-[1.65rem] font-bold leading-[1.12] tracking-[-0.025em] sm:text-[2rem]">
                 {L(
                   '把这四个工具带进组合逻辑与触发器',
                   'Carry these four tools into combinational logic and flip-flops',
@@ -400,10 +426,10 @@ export default function BasicsPage() {
               </p>
             </div>
             <div className="flex shrink-0 flex-wrap items-center gap-3">
-              <Link to="/learn" className="btn-primary">
+              <Link to="/learn" className="btn-primary group">
                 <BookOpen className="h-4 w-4" aria-hidden="true" />
                 {L('沿课程地图学习', 'Follow the curriculum', 'カリキュラムに沿って学ぶ', '커리큘럼 따라 학습')}
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4 transition-transform duration-300 ease-expo group-hover:translate-x-1" aria-hidden="true" />
               </Link>
               <Link to="/catalog" className="btn-light-outline">
                 {L('浏览逻辑器件', 'Browse logic parts', '論理素子を見る', '논리 부품 보기')}

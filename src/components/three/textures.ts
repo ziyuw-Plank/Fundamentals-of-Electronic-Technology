@@ -210,8 +210,9 @@ export function makeDipLabelTexture(
       ctx.stroke();
 
       // Pin-1 marker at bottom-left in top view (world: −X, +Z, bottom row).
-      const mx = W * 0.032;
-      const ms = Math.max(14, H * 0.085);
+      // Keep it legible on long packages whose canvas height is small.
+      const mx = W * 0.03;
+      const ms = Math.max(16, H * 0.085, W * 0.026);
       const my = H * 0.925 - ms;
       ctx.fillStyle = withAlpha(accent, 0.95);
       ctx.beginPath();

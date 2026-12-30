@@ -1067,7 +1067,8 @@ function buildDip(ctx: BuildCtx, model: Model3D, plan: PinPlan): BuilderResult {
   const n = plan.count;
   const half = n / 2;
   const pitch = 0.5;
-  const W = n >= 24 ? 1.95 : 1.55;
+  // DIP-24/28 use the classic 600 mil wide body; smaller packages are 300 mil.
+  const W = n >= 24 ? 2.6 : 1.55;
   const H = 0.4;
   const shoulder = 0.2;
   const drop = 0.72;
@@ -1153,7 +1154,12 @@ function buildDip(ctx: BuildCtx, model: Model3D, plan: PinPlan): BuilderResult {
   const animate = undefined;
   // Nearly top-down, aligned with the package long axis so the notch, pin-1
   // marker, row numbering and printed part number are all upright and legible.
-  return { cameraDir: v3(0.02, 0.9, 0.62), floorY, fitScale: 0.84, animate };
+  // The elevation is steep enough (~68°) that the far row of legs peeks out
+  // above the body instead of being hidden behind it.
+  // fitScale grows with package length so the long DIP-20/24/28 bodies keep a
+  // safe margin inside the narrow portrait hero panel on mobile and desktop.
+  const fitScale = n <= 8 ? 0.84 : n <= 14 ? 0.85 : n <= 16 ? 0.88 : n <= 20 ? 0.91 : 0.92;
+  return { cameraDir: v3(0.02, 1.55, 0.62), floorY, fitScale, animate };
 }
 
 
@@ -1604,13 +1610,20 @@ function buildModule(ctx: BuildCtx, model: Model3D, plan: PinPlan): BuilderResul
   for (let i = 0; i < n; i++) {
     const pad = pads[i];
     const post = add(ctx.group, postGeo, gold, { pos: [pad.x, (topY + floorY) / 2, pad.z] });
-    const anchorZ = Math.sign(pad.z) * (D / 2 + 0.34);
-    const rig = ctx.addPin(v3(pad.x, floorY + 0.15, anchorZ), v3(pad.x, floorY + 0.22, pad.z), 0.56);
+    // Keep the floating labels at board level just outside the front/back
+    // edges; anchoring them at floor level made the far row project onto the
+    // PCB and hide the silkscreen and IC. Adjacent labels alternate between
+    // an inner and outer row so long header names (nCONFIG, VCCIO, …) never
+    // collide on narrow screens.
+    const rowIndex = i < half ? i : i - half;
+    const anchorZ = Math.sign(pad.z) * (D / 2 + 0.34 + (rowIndex % 2) * 0.42);
+    const rig = ctx.addPin(v3(pad.x, topY + 0.16, anchorZ), v3(pad.x, floorY + 0.22, pad.z), 0.56);
     rig.add(post);
     ctx.addHit(i, hitGeo, pad.x, floorY + 0.5, pad.z);
   }
 
-  return { cameraDir: v3(0.34, 0.82, 0.7), floorY };
+  // Compensate for the extra label depth so the board keeps its size.
+  return { cameraDir: v3(0.34, 0.82, 0.7), floorY, fitScale: 0.89 };
 }
 
 /* ------------------------------------------------------------------ */

@@ -1,12 +1,13 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { HashRouter, Route, Routes, useLocation } from 'react-router-dom';
-import { LanguageProvider } from './i18n/LanguageContext';
+import { LanguageProvider, useLang } from './i18n/LanguageContext';
 import { ProgressProvider } from './lib/progress';
 import { SearchProvider, useSearch } from './components/layout/SearchContext';
 import Header from './components/layout/Header';
 import Footer from './components/layout/Footer';
 import SearchDialog from './components/layout/SearchDialog';
 import HomePage from './pages/HomePage';
+import { getComponent } from './data/components';
 
 const CatalogPage = lazy(() => import('./pages/CatalogPage'));
 const ComponentPage = lazy(() => import('./pages/ComponentPage'));
@@ -28,6 +29,26 @@ function ScrollToTop() {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [pathname]);
+  return null;
+}
+
+function DocumentTitle() {
+  const { pathname } = useLocation();
+  const { lang, t, pick } = useLang();
+  useEffect(() => {
+    const brand = t('brand.name');
+    let title = brand;
+    const comp = pathname.match(/^\/component\/([^/]+)/);
+    if (comp) {
+      const doc = getComponent(decodeURIComponent(comp[1]));
+      title = doc ? `${pick(doc.name)} · ${brand}` : `404 · ${brand}`;
+    } else if (pathname === '/catalog') title = `${t('nav.catalog')} · ${brand}`;
+    else if (pathname === '/learn') title = `${t('nav.learn')} · ${brand}`;
+    else if (pathname === '/basics') title = `${t('nav.basics')} · ${brand}`;
+    else if (pathname !== '/') title = `404 · ${brand}`;
+    else title = `${brand} · Fundamentals of Electronic Technology`;
+    document.title = title;
+  }, [pathname, lang, t, pick]);
   return null;
 }
 
@@ -53,6 +74,7 @@ export default function App() {
         <HashRouter>
           <SearchProvider>
             <ScrollToTop />
+            <DocumentTitle />
             <SearchHotkey />
             <div className="flex min-h-screen flex-col">
               <Header />

@@ -1211,10 +1211,9 @@ function SpecialDiodeCircuit({ kind }: { kind: string }) {
         <ResV x={450} y={192} h={48} label="R_L" />
         <W d="M450 216 V246 H95 V198" />
         <Flow d="M112 116 H215 M362 116 H450" />
-        <Lbl x={285} y={78} c={ACCENT} bold>肖特基 D_S</Lbl>
-        <Chip x={296} y={46} label="V_F ≈ 0.3 V" tone="acc" w={110} />
-        <Lbl x={300} y={272} c={MUTED} size={10.5} sans>多数载流子导电 · 反向恢复几乎为零</Lbl>
-        <Badge x={452} y={272} text="快恢复 · 低压降整流" w={172} tone="teal" />
+        <Chip x={285} y={44} label="肖特基：V_F ≈ 0.3 V" tone="acc" w={148} />
+        <Lbl x={178} y={270} c={MUTED} size={10.5} sans>多数载流子导电 · 反向恢复几乎为零</Lbl>
+        <Badge x={458} y={270} text="快恢复 · 低压降整流" w={156} tone="teal" />
       </Shell>
     );
   }
@@ -1277,10 +1276,10 @@ function SpecialDiodeCircuit({ kind }: { kind: string }) {
       <W d="M270.2 180 V250 H95 V169" />
       <Sym name="varactor" x={v[0]} y={v[1]} s={s} />
       <Flow d="M110 92 H160" t />
-      <Lbl x={330} y={140} c={ACCENT} bold>D_V 变容二极管</Lbl>
-      <Lbl x={330} y={214} c={MUTED} size={10}>反偏：相当于压控电容</Lbl>
-      <Chip x={444} y={124} label="V_R ↑ → C_j ↓" tone="teal" w={128} />
-      <Lbl x={464} y={148} c={MUTED} size={10} anchor="end">用 V_R 调容量，再调频率</Lbl>
+      <Lbl x={296} y={146} c={ACCENT} bold anchor="end">D_V 变容二极管</Lbl>
+      <Lbl x={296} y={164} c={MUTED} size={10} anchor="end">反偏：相当于压控电容</Lbl>
+      <Chip x={462} y={124} label="V_R ↑ → C_j ↓" tone="teal" w={136} />
+      <Lbl x={500} y={150} c={MUTED} size={10} anchor="end">用 V_R 调容量，再调频率</Lbl>
       <Badge x={280} y={282} text="LC 谐振：f₀ = 1 / (2π√(L·C_j))" w={250} tone="ink" />
     </Shell>
   );

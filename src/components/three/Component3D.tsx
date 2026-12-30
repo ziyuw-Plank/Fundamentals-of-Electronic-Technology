@@ -25,7 +25,7 @@ export interface Component3DProps {
 const LABEL_BASE =
   'inline-flex cursor-pointer select-none items-center justify-center whitespace-nowrap rounded-full border font-mono font-bold leading-none shadow-[0_2px_10px_rgba(0,0,0,0.45)] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/80';
 const LABEL_NORMAL = 'h-[21px] min-w-[23px] px-[7px] text-[11px] tracking-tight';
-const LABEL_COMPACT = 'h-[17px] min-w-[19px] px-[5px] text-[9.5px] tracking-tight';
+const LABEL_COMPACT = 'h-[16px] min-w-[16px] px-[3px] text-[8.5px] tracking-tight';
 const LABEL_IDLE =
   'border-white/25 bg-[#07131f]/85 text-paper/90 hover:border-signal/70 hover:bg-[#2a160d]/95 hover:text-signal-light';
 const LABEL_HOVER =

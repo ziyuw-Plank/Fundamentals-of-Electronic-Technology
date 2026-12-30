@@ -46,7 +46,7 @@ export function MathText({ text, className }: MathTextProps) {
         part.type === 'math' ? (
           <span
             key={i}
-            className="mx-0.5 inline-block align-baseline"
+            className="mx-0.5 inline-block max-w-full align-baseline"
             dangerouslySetInnerHTML={{ __html: renderKatex(part.value, false) }}
           />
         ) : (

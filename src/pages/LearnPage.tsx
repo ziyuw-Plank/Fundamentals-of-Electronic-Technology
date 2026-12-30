@@ -60,7 +60,7 @@ interface Theme {
 
 const THEME: Record<Track, Theme> = {
   analog: {
-    pillActive: 'border-current bg-current text-white shadow-[0_8px_20px_-10px_rgba(11,125,121,0.85)]',
+    pillActive: 'border-current bg-current text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_10px_20px_-10px_rgba(11,125,121,0.85)]',
     heroCard: 'border-current/20 bg-gradient-to-br from-[#dff1ee] via-paper-50 to-paper-50',
     iconBox: 'bg-current text-white shadow-[0_12px_26px_-12px_rgba(11,125,121,0.85)]',
     text: 'text-current-dark',
@@ -69,13 +69,13 @@ const THEME: Record<Track, Theme> = {
     chip: 'border-current/20 bg-current-soft/80 text-current-dark',
     headerBg: 'bg-gradient-to-br from-[#e3f3f0] via-paper-50 to-paper-50',
     checkBox: 'bg-current-soft text-current-dark',
-    railActive: 'bg-current-soft text-current-dark shadow-sm',
+    railActive: 'bg-current-soft text-current-dark shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_2px_6px_-2px_rgba(11,125,121,0.25)]',
     highlight: 'border-current ring-4 ring-current/30 ring-offset-2 ring-offset-paper shadow-lift',
     notice: 'border-current/25 bg-current-soft/60 text-current-dark',
     ring: 'stroke-current',
   },
   digital: {
-    pillActive: 'border-logic bg-logic text-white shadow-[0_8px_20px_-10px_rgba(61,91,217,0.85)]',
+    pillActive: 'border-logic bg-logic text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_10px_20px_-10px_rgba(61,91,217,0.85)]',
     heroCard: 'border-logic/20 bg-gradient-to-br from-[#e6eafe] via-paper-50 to-paper-50',
     iconBox: 'bg-logic text-white shadow-[0_12px_26px_-12px_rgba(61,91,217,0.85)]',
     text: 'text-logic-dark',
@@ -84,7 +84,7 @@ const THEME: Record<Track, Theme> = {
     chip: 'border-logic/20 bg-logic-soft/80 text-logic-dark',
     headerBg: 'bg-gradient-to-br from-[#eaedfe] via-paper-50 to-paper-50',
     checkBox: 'bg-logic-soft text-logic-dark',
-    railActive: 'bg-logic-soft text-logic-dark shadow-sm',
+    railActive: 'bg-logic-soft text-logic-dark shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_2px_6px_-2px_rgba(61,91,217,0.25)]',
     highlight: 'border-logic ring-4 ring-logic/30 ring-offset-2 ring-offset-paper shadow-lift',
     notice: 'border-logic/25 bg-logic-soft/60 text-logic-dark',
     ring: 'stroke-logic',
@@ -192,13 +192,14 @@ function ChapterCard({
 
       <header
         className={cn(
-          'relative overflow-hidden border-b border-ink/10 px-5 pb-5 pt-5 sm:px-7 sm:pb-6 sm:pt-6',
+          'relative overflow-hidden border-b border-ink/[0.08] px-5 pb-5 pt-5 sm:px-7 sm:pb-6 sm:pt-6',
           theme.headerBg,
         )}
       >
+        <span className={cn('reg-marks pointer-events-none absolute inset-0 hidden opacity-30 sm:block', theme.text)} aria-hidden="true" />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute -top-5 right-2 select-none font-display text-[104px] font-bold leading-none tracking-tighter text-ink/[0.045]"
+          className="pointer-events-none absolute -top-5 right-2 select-none font-display text-[112px] font-bold leading-none tracking-tighter text-ink/[0.05]"
         >
           {num}
         </span>
@@ -206,7 +207,7 @@ function ChapterCard({
         <div className="relative flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-5">
           <div
             className={cn(
-              'flex h-[66px] w-[66px] shrink-0 flex-col items-center justify-center rounded-2xl',
+              'relative flex h-[66px] w-[66px] shrink-0 flex-col items-center justify-center rounded-2xl ring-1 ring-inset ring-white/25',
               theme.iconBox,
             )}
           >
@@ -232,13 +233,16 @@ function ChapterCard({
         </div>
 
         <div className="relative mt-5 flex items-center gap-3">
-          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-ink/[0.08]">
-            <div
-              className={cn('h-full rounded-full transition-all duration-700', theme.bar)}
-              style={{ width: `${pct}%` }}
-            />
+          <div className="min-w-0 flex-1">
+            <div className="h-2 overflow-hidden rounded-full bg-ink/[0.08] shadow-[inset_0_1px_2px_rgba(12,26,38,0.12)]">
+              <div
+                className={cn('h-full rounded-full transition-all duration-700 ease-expo', theme.bar)}
+                style={{ width: `${pct}%` }}
+              />
+            </div>
+            <div className="ruler mt-1 opacity-30" aria-hidden="true" />
           </div>
-          <span className="shrink-0 font-mono text-[11px] font-semibold tabular-nums text-ink/55">
+          <span className="shrink-0 rounded-full border border-ink/[0.08] bg-paper-25 px-2.5 py-1 font-mono text-[10.5px] font-semibold tabular-nums text-ink/55 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]">
             {learned}/{docs.length} {t('common.learned')}
           </span>
         </div>
@@ -265,13 +269,13 @@ function ChapterCard({
         </section>
 
         {formulas.length > 0 && (
-          <section className="rounded-2xl border border-ink/10 bg-paper-100/70 p-4 sm:p-5">
+          <section className="dot-grid-fine rounded-2xl border border-ink/[0.08] bg-paper-100/70 p-4 sm:p-5">
             <SubHeading icon={Sigma} text={t('learn.formulas')} count={formulas.length} track={track} />
             <div className="mt-3.5 flex flex-wrap gap-2.5">
               {formulas.map((formula, i) => (
                 <div
                   key={i}
-                  className="flex min-w-0 max-w-full flex-col gap-1 rounded-xl border border-ink/10 bg-paper-50 px-3.5 py-2.5 shadow-sm"
+                  className="flex min-w-0 max-w-full flex-col gap-1 rounded-xl border border-ink/[0.09] bg-paper-25 px-3.5 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_2px_6px_-4px_rgba(12,26,38,0.2)]"
                 >
                   <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-ink/45">
                     {pick(formula.label)}
@@ -355,12 +359,13 @@ function TrackSection({
 
   const rail = (
     <aside className="order-first min-w-0 lg:order-none">
-      <div className="min-w-0 rounded-2xl border border-ink/10 bg-paper-50/95 p-2 shadow-card backdrop-blur lg:sticky lg:top-24 lg:p-3">
-        <div className="mb-1.5 hidden items-center justify-between px-1.5 pt-1 lg:flex">
-          <span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-ink/45">
+      <div className="min-w-0 rounded-2xl border border-ink/[0.09] bg-paper-50/95 p-2 shadow-card backdrop-blur lg:sticky lg:top-24 lg:p-3">
+        <div className="mb-2 hidden items-center justify-between gap-2 border-b border-ink/[0.07] px-1.5 pb-2.5 pt-1 lg:flex">
+          <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-ink/45">
+            <span className={cn('h-1.5 w-1.5 rounded-full', theme.dot)} aria-hidden="true" />
             {railTitle}
           </span>
-          <span className={cn('font-mono text-[10px] font-bold tabular-nums', theme.text)}>
+          <span className={cn('rounded-md border border-ink/[0.08] bg-paper-25 px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]', theme.text)}>
             {String(list.length).padStart(2, '0')}
           </span>
         </div>
@@ -379,7 +384,7 @@ function TrackSection({
                 onClick={() => onJump(ch.id)}
                 aria-current={isActive ? 'true' : undefined}
                 className={cn(
-                  'group flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border px-3 py-2 text-left text-[12px] font-medium transition-all lg:w-full lg:items-start lg:whitespace-normal lg:px-2.5 lg:py-2',
+                  'group flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border px-3 py-2 text-left text-[12px] font-medium transition-all duration-200 lg:w-full lg:items-start lg:whitespace-normal lg:px-2.5 lg:py-2.5',
                   isActive
                     ? cn('border-transparent font-semibold', theme.railActive)
                     : 'border-ink/10 bg-paper-50 text-ink/65 hover:border-ink/25 hover:text-ink lg:border-transparent lg:bg-transparent lg:hover:bg-ink/[0.045]',
@@ -406,7 +411,8 @@ function TrackSection({
   return (
     <section id={`track-${track}`} className="scroll-mt-24">
       {/* Track summary banner */}
-      <div className={cn('relative overflow-hidden rounded-[2rem] border p-6 sm:p-8', theme.heroCard)}>
+      <div className={cn('relative overflow-hidden rounded-[2rem] border p-6 shadow-card sm:p-8', theme.heroCard)}>
+        <span className={cn('absolute inset-x-0 top-0 h-1', theme.bar)} aria-hidden="true" />
         <div
           aria-hidden="true"
           className={cn(
@@ -414,12 +420,14 @@ function TrackSection({
             theme.dot,
           )}
         />
+        <span className={cn('reg-marks pointer-events-none absolute inset-0 hidden opacity-40 sm:block', theme.text)} aria-hidden="true" />
+        <div className="ruler pointer-events-none absolute right-6 top-3 hidden w-32 opacity-40 lg:block" aria-hidden="true" />
         <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="min-w-0 max-w-2xl">
             <div className="flex flex-wrap items-center gap-3">
               <span
                 className={cn(
-                  'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl',
+                  'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ring-1 ring-inset ring-white/25',
                   theme.iconBox,
                 )}
               >
@@ -429,24 +437,25 @@ function TrackSection({
                 {track === 'analog' ? 'Track A' : 'Track D'} · {list.length} {t('common.chapters')}
               </span>
             </div>
-            <h2 className="mt-4 text-balance font-display text-3xl font-bold leading-tight tracking-tight text-ink sm:text-[2.3rem]">
+            <h2 className="mt-4 text-balance font-display text-[1.9rem] font-bold leading-tight tracking-[-0.03em] text-ink sm:text-[2.4rem]">
               {title}
             </h2>
-            <p className="mt-2.5 text-pretty text-sm leading-relaxed text-ink/60">{desc}</p>
+            <p className="mt-2.5 max-w-xl text-pretty text-sm leading-[1.8] text-ink/60">{desc}</p>
           </div>
 
-          <div className="flex shrink-0 items-center gap-5 rounded-2xl border border-ink/10 bg-paper-50/85 px-5 py-4 shadow-card backdrop-blur">
+          <div className="flex shrink-0 items-center gap-5 rounded-2xl border border-ink/[0.09] bg-paper-50/90 px-5 py-4 shadow-card backdrop-blur">
             <div className="relative h-[76px] w-[76px] shrink-0">
               <ProgressRing pct={pct} track={track} />
-              <span className="absolute inset-0 flex items-center justify-center font-display text-[19px] font-bold text-ink">
+              <span className="absolute inset-0 flex items-center justify-center font-display text-[19px] font-bold tabular-nums text-ink">
                 {pct}%
               </span>
             </div>
             <div>
-              <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-ink/45">
+              <div className="flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-ink/45">
+                <span className={cn('h-1.5 w-1.5 rounded-full', theme.dot)} aria-hidden="true" />
                 {L('已掌握进度', 'Mastery', '学習の進み具合', '학습 진행률')}
               </div>
-              <div className="mt-1 font-display text-[26px] font-bold leading-none text-ink">
+              <div className="mt-1.5 font-display text-[28px] font-bold leading-none tabular-nums text-ink">
                 {learnedCount}
                 <span className="text-base font-medium text-ink/40"> / {linkedIds.length}</span>
               </div>
@@ -702,48 +711,59 @@ export default function LearnPage() {
     <div className="pb-6">
       {/* HEADER BAND */}
       <section className="container-page pt-5 sm:pt-7">
-        <div className="blueprint relative overflow-hidden rounded-[2rem] text-paper-50 shadow-lift">
+        <div className="blueprint relative overflow-hidden rounded-[1.9rem] text-paper-50 shadow-bezel ring-1 ring-ink/10 sm:rounded-[2.2rem]">
           <div className="pointer-events-none absolute -left-20 top-4 h-72 w-72 rounded-full bg-current/35 blur-3xl" />
           <div className="pointer-events-none absolute -right-16 -top-20 h-80 w-80 rounded-full bg-logic/35 blur-3xl" />
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent" />
+          <div className="reg-marks pointer-events-none absolute inset-0 hidden text-paper sm:block" aria-hidden="true" />
+          <div className="ruler ruler-light pointer-events-none absolute inset-x-8 top-3 hidden opacity-40 lg:block" aria-hidden="true" />
 
-          <div className="relative grid gap-8 px-5 pb-8 pt-9 sm:px-8 sm:pb-10 sm:pt-12 lg:grid-cols-[1.15fr_0.85fr] lg:items-end lg:px-12 lg:pb-12 lg:pt-14">
+          <div className="relative grid gap-8 px-5 pb-8 pt-10 sm:px-8 sm:pb-10 sm:pt-12 lg:grid-cols-[1.15fr_0.85fr] lg:items-end lg:px-12 lg:pb-12 lg:pt-16">
             <div>
               <span className="inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-paper/75 backdrop-blur">
                 <Compass className="h-3.5 w-3.5 text-signal-light" />
                 {t('learn.eyebrow')}
               </span>
-              <h1 className="mt-5 max-w-2xl text-balance font-display text-[2rem] font-bold leading-[1.08] tracking-tight text-paper-50 sm:text-[2.6rem] lg:text-[3.1rem]">
+              <h1 className="mt-5 max-w-2xl text-balance font-display text-[2.15rem] font-bold leading-[1.04] tracking-[-0.035em] text-paper-50 sm:text-[2.8rem] lg:text-[3.3rem]">
                 {t('learn.title')}
               </h1>
-              <p className="mt-4 max-w-xl text-pretty text-[14.5px] leading-relaxed text-paper/65">
+              <p className="mt-4 max-w-xl text-pretty text-[14.5px] leading-[1.8] text-paper/65">
                 {t('learn.subtitle')}
               </p>
             </div>
 
-            <div className="grid grid-cols-3 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10">
-              <div className="bg-[#0b1824]/85 px-3.5 py-4 backdrop-blur sm:px-4 sm:py-5">
-                <div className="font-display text-[28px] font-bold leading-none text-paper-50 sm:text-[32px]">
-                  {String(chapters.length).padStart(2, '0')}
+            <div className="grid grid-cols-3 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 shadow-bezel">
+              <div className="bg-[#0a1826]/90 px-3.5 py-4 backdrop-blur sm:px-4 sm:py-5">
+                <div className="flex items-center gap-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-signal-light shadow-[0_0_6px_rgba(255,122,77,0.8)]" aria-hidden="true" />
+                  <span className="font-display text-[28px] font-bold leading-none text-paper-50 sm:text-[32px]">
+                    {String(chapters.length).padStart(2, '0')}
+                  </span>
                 </div>
-                <div className="mt-2 font-mono text-[9.5px] font-semibold uppercase tracking-[0.14em] text-paper/45 sm:text-[10px]">
+                <div className="mt-2.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.14em] text-paper/45 sm:text-[10px]">
                   {L('章节', 'Chapters', '章', '챕터')}
                 </div>
               </div>
-              <div className="bg-[#0b1824]/85 px-3.5 py-4 backdrop-blur sm:px-4 sm:py-5">
-                <div className="font-display text-[28px] font-bold leading-none text-paper-50 sm:text-[32px]">
-                  {String(totalLinked).padStart(2, '0')}
+              <div className="bg-[#0a1826]/90 px-3.5 py-4 backdrop-blur sm:px-4 sm:py-5">
+                <div className="flex items-center gap-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-current-light shadow-[0_0_6px_rgba(22,163,157,0.8)]" aria-hidden="true" />
+                  <span className="font-display text-[28px] font-bold leading-none text-paper-50 sm:text-[32px]">
+                    {String(totalLinked).padStart(2, '0')}
+                  </span>
                 </div>
-                <div className="mt-2 font-mono text-[9.5px] font-semibold uppercase tracking-[0.14em] text-paper/45 sm:text-[10px]">
+                <div className="mt-2.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.14em] text-paper/45 sm:text-[10px]">
                   {L('关联元件', 'Linked parts', '関連素子', '연결 부품')}
                 </div>
               </div>
-              <div className="bg-[#0b1824]/85 px-3.5 py-4 backdrop-blur sm:px-4 sm:py-5">
-                <div className="font-display text-[28px] font-bold leading-none text-paper-50 sm:text-[32px]">
-                  {overallPct}
-                  <span className="text-base font-semibold text-paper/50">%</span>
+              <div className="bg-[#0a1826]/90 px-3.5 py-4 backdrop-blur sm:px-4 sm:py-5">
+                <div className="flex items-center gap-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-logic-light shadow-[0_0_6px_rgba(108,134,242,0.8)]" aria-hidden="true" />
+                  <span className="font-display text-[28px] font-bold leading-none text-paper-50 sm:text-[32px]">
+                    {overallPct}
+                    <span className="text-base font-semibold text-paper/50">%</span>
+                  </span>
                 </div>
-                <div className="mt-2 font-mono text-[9.5px] font-semibold uppercase leading-snug tracking-[0.12em] text-paper/45 sm:text-[10px]">
+                <div className="mt-2.5 font-mono text-[9.5px] font-semibold uppercase leading-snug tracking-[0.12em] text-paper/45 sm:text-[10px]">
                   {learnedLinked}/{totalLinked} {L('已掌握', 'learned', '学習済み', '학습 완료')}
                 </div>
               </div>
@@ -754,13 +774,13 @@ export default function LearnPage() {
 
       {/* TRACK FILTER PILLS */}
       <section className="container-page pt-5">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-4 rounded-2xl border border-ink/[0.09] bg-paper-50 p-3 shadow-card sm:p-3.5 lg:flex-row lg:items-center lg:justify-between">
           <div
             className="flex flex-wrap items-center gap-2"
             role="group"
             aria-label={L('按方向筛选', 'Filter by track', 'トラックで絞り込み', '트랙 필터')}
           >
-            <span className="mr-1 hidden items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-ink/40 sm:inline-flex">
+            <span className="mr-1 hidden items-center gap-1.5 px-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-ink/40 sm:inline-flex">
               <Layers className="h-3.5 w-3.5" />
               {L('按方向筛选', 'Filter by track', 'トラックで絞り込み', '트랙 필터')}
             </span>
@@ -773,10 +793,10 @@ export default function LearnPage() {
                   onClick={() => setTrack(f.id)}
                   aria-pressed={active}
                   className={cn(
-                    'inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-[13px] font-semibold transition-all duration-200 sm:px-4',
+                    'inline-flex min-h-[40px] select-none items-center gap-2 rounded-full border px-3.5 py-2 text-[13px] font-semibold transition-all duration-200 ease-swift active:scale-[0.97] sm:px-4',
                     active
                       ? f.activeClass
-                      : 'border-ink/10 bg-paper-50 text-ink/65 hover:border-ink/30 hover:text-ink',
+                      : 'border-ink/10 bg-paper-25 text-ink/65 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] hover:border-ink/25 hover:bg-white hover:text-ink',
                   )}
                 >
                   <span
@@ -799,17 +819,20 @@ export default function LearnPage() {
             })}
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 px-1 lg:pr-1.5">
             <span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-ink/40">
               {L('总进度', 'Overall progress', '全体の進捗', '전체 진행률')}
             </span>
-            <div className="h-1.5 w-28 overflow-hidden rounded-full bg-ink/10 sm:w-36">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-current to-logic transition-all duration-700"
-                style={{ width: `${overallPct}%` }}
-              />
+            <div className="min-w-0 flex-1 lg:w-36 lg:flex-none">
+              <div className="h-2 overflow-hidden rounded-full bg-ink/10 shadow-[inset_0_1px_2px_rgba(12,26,38,0.15)]">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-current to-logic transition-all duration-700 ease-expo"
+                  style={{ width: `${overallPct}%` }}
+                />
+              </div>
+              <div className="ruler mt-1 opacity-30" aria-hidden="true" />
             </div>
-            <span className="font-mono text-[11px] font-bold tabular-nums text-ink/60">{overallPct}%</span>
+            <span className="w-9 text-right font-mono text-[11px] font-bold tabular-nums text-ink/60">{overallPct}%</span>
           </div>
         </div>
       </section>
@@ -844,7 +867,9 @@ export default function LearnPage() {
 
       {/* CLOSING 4-STEP STUDY STRIP */}
       <section className="container-page pt-16 sm:pt-20">
-        <div className="blueprint relative overflow-hidden rounded-[2rem] px-6 py-9 text-paper-50 sm:px-10 sm:py-11 lg:px-12">
+        <div className="blueprint relative overflow-hidden rounded-[1.9rem] px-6 py-9 text-paper-50 shadow-bezel ring-1 ring-ink/10 sm:rounded-[2.2rem] sm:px-10 sm:py-11 lg:px-12 lg:py-14">
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent" aria-hidden="true" />
+          <div className="reg-marks pointer-events-none absolute inset-0 hidden text-paper sm:block" aria-hidden="true" />
           <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-signal/25 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-24 left-1/4 h-64 w-64 rounded-full bg-current/25 blur-3xl" />
 
@@ -853,7 +878,7 @@ export default function LearnPage() {
               <Route className="h-3.5 w-3.5 text-signal-light" />
               {L('四步学习法', '4-step study path', '4ステップ学習法', '4단계 학습법')}
             </span>
-            <h2 className="mt-3 text-balance font-display text-3xl font-bold leading-tight tracking-tight text-paper-50 sm:text-[2.4rem]">
+            <h2 className="mt-3 text-balance font-display text-[1.9rem] font-bold leading-[1.1] tracking-[-0.03em] text-paper-50 sm:text-[2.45rem]">
               {L(
                 '把章节地图变成自己的知识',
                 'Turn the chapter map into knowledge you own',
@@ -875,10 +900,10 @@ export default function LearnPage() {
             {steps.map((step, i) => (
               <li
                 key={i}
-                className="group relative flex flex-col rounded-2xl border border-white/15 bg-white/[0.055] p-5 backdrop-blur transition-all duration-300 hover:-translate-y-0.5 hover:border-white/25 hover:bg-white/[0.085]"
+                className="group relative flex flex-col rounded-2xl border border-white/[0.12] bg-white/[0.055] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur transition-all duration-300 ease-expo hover:-translate-y-1 hover:border-white/25 hover:bg-white/[0.09]"
               >
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-paper-50">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-paper-50 ring-1 ring-inset ring-white/10 transition-transform duration-500 ease-spring group-hover:-rotate-6">
                     <step.icon className="h-5 w-5" />
                   </span>
                   <span className="font-mono text-[11px] font-bold tracking-[0.18em] text-paper/35">
