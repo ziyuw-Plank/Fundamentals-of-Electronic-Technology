@@ -1,0 +1,39 @@
+{
+  "name": "fundamentals-of-electronic-technology",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Circuit Atlas — an interactive, multilingual atlas of analog and digital electronics.",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "validate:content": "tsx scripts/validate-content.ts",
+    "typecheck": "tsc -b --pretty false"
+  },
+  "dependencies": {
+    "@fontsource-variable/jetbrains-mono": "^6.0.1",
+    "@fontsource-variable/noto-sans-sc": "^6.0.1",
+    "@fontsource-variable/space-grotesk": "^6.0.1",
+    "clsx": "^2.1.1",
+    "katex": "^0.19.5",
+    "lucide-react": "^1.97.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.8",
+    "tailwind-merge": "^3.5.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@types/three": "^0.188.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "autoprefixer": "^10.4.21",
+    "postcss": "^8.5.6",
+    "tailwindcss": "^3.4.17",
+    "tsx": "^4.21.0",
+    "typescript": "~5.9.3",
+    "vite": "^8.4.6"
+  }
+}
