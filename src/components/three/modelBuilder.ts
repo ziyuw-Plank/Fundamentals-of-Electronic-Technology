@@ -1070,50 +1070,53 @@ function buildDip(ctx: BuildCtx, model: Model3D, plan: PinPlan): BuilderResult {
   const W = n >= 24 ? 1.95 : 1.55;
   const H = 0.4;
   const shoulder = 0.2;
-  const drop = 0.74;
-  const rootY = 0.0;
+  const drop = 0.72;
+  const rootY = 0;
   const floorY = rootY - drop;
 
   const body = parseColor(model.bodyColor, '#1b1e24');
   const accent = parseColor(model.accent, '#ee5b2b');
   const bodyHex = hexOf(body);
 
-  const L = (half - 1) * pitch + 0.92;
+  // DIP geometry: the long axis is X. Pin 1 is bottom-left (near side, +Z),
+  // numbering runs left -> right along +Z, then right -> left along -Z.
+  const pinSpan = (half - 1) * pitch;
+  const L = pinSpan + 0.92;
   const a = L / 2;
   const b = W / 2;
   const rc = 0.09;
-  const rn = W * 0.17;
+  const rn = 0.24;
 
-  // Top-view outline with a real semicircular notch at the −Z end.
+  // Top-view outline with a real semicircular notch at the LEFT (−X) end.
+  // Shape XY maps to world XZ with world z = −shapeY.
   const outline = new THREE.Shape();
   outline.moveTo(-a + rc, -b);
   outline.lineTo(a - rc, -b);
   outline.absarc(a - rc, -b + rc, rc, -Math.PI / 2, 0, false);
   outline.lineTo(a, b - rc);
   outline.absarc(a - rc, b - rc, rc, 0, Math.PI / 2, false);
-  outline.lineTo(rn, b);
-  outline.absarc(0, b, rn, 0, Math.PI, true);
   outline.lineTo(-a + rc, b);
   outline.absarc(-a + rc, b - rc, rc, Math.PI / 2, Math.PI, false);
+  outline.lineTo(-a, rn);
+  outline.absarc(-a, 0, rn, Math.PI / 2, -Math.PI / 2, true);
   outline.lineTo(-a, -b + rc);
-  outline.absarc(-a + rc, -b + rc, rc, Math.PI, Math.PI * 1.5, false);
   outline.closePath();
 
   add(
     ctx.group,
-    extrudeTopShape(outline, H, { bevelThickness: 0.058, bevelSize: 0.046, bevelSegments: 3, curveSegments: 22 }),
+    extrudeTopShape(outline, H, { bevelThickness: 0.055, bevelSize: 0.045, bevelSegments: 3, curveSegments: 22 }),
     plasticMat(body, 0.5, 0.4, 0.35),
   );
 
-  // Top laser-marked label
-  const planeW = L - 0.98;
-  const planeD = W - 0.46;
+  // Top laser-marked label (shifted slightly right to clear the end notch).
+  const planeW = L - 0.78;
+  const planeD = W - 0.42;
   const tex = makeDipLabelTexture(model.label || 'IC', plan.frame, hexOf(accent), planeW / planeD, ctx.texOpts());
-  topDecal(ctx.group, planeW, planeD, tex, 0.09, H / 2 + 0.004, 0);
+  topDecal(ctx.group, planeW, planeD, tex, 0.14, H / 2 + 0.004, 0);
 
-  // Pin-1 dimple near the notch corner (−X, −Z)
-  const dx = -L / 2 + 0.27;
-  const dz = -W / 2 + 0.27;
+  // Pin-1 dimple at bottom-left in top view (world x ≈ −L/2, z ≈ +W/2).
+  const dx = -a + 0.31;
+  const dz = b - 0.27;
   const dimpleGeo = new THREE.CircleGeometry(0.07, 24);
   dimpleGeo.rotateX(-Math.PI / 2);
   add(ctx.group, dimpleGeo, new THREE.MeshBasicMaterial({ color: 0x05080c }), { pos: [dx, H / 2 + 0.0045, dz], cast: false, receive: false });
@@ -1125,36 +1128,34 @@ function buildDip(ctx: BuildCtx, model: Model3D, plan: PinPlan): BuilderResult {
     receive: false,
   });
 
-  // Legs
-  const legGeoR = formedLegGeometry(shoulder, drop, 0.11);
-  const legGeoL = formedLegGeometry(shoulder, drop, 0.11); // left legs use rotation.y = π on the same shape
-  legGeoL.dispose();
+  // Gull-wing legs along the two long sides (±Z), extending outward.
+  const legGeo = formedLegGeometry(shoulder, drop, 0.11);
   const tin = metalMat(METAL_TIN, 0.26, 1.15);
-  const hitGeo = new THREE.BoxGeometry(0.24, 0.6, 0.26);
-  const zSpan = (half - 1) * pitch;
+  const hitGeo = new THREE.BoxGeometry(0.26, 0.58, 0.24);
 
   for (let i = 0; i < n; i++) {
-    const isLeft = i < half;
-    const side = isLeft ? -1 : 1;
-    const k = isLeft ? i : n - 1 - i;
-    const z = -zSpan / 2 + k * pitch;
-    const leg = add(ctx.group, legGeoR, tin, {
-      pos: [side * (L / 2), rootY, z],
-      rot: [0, side < 0 ? Math.PI : 0, 0],
+    const side = i < half ? 1 : -1; // +1 = near/bottom row (pins 1..N/2), −1 = far/top row
+    const k = i < half ? i : n - 1 - i;
+    const px = -pinSpan / 2 + k * pitch;
+    const pz = side * b;
+    const leg = add(ctx.group, legGeo, tin, {
+      pos: [px, rootY, pz],
+      rot: [0, side > 0 ? -Math.PI / 2 : Math.PI / 2, 0],
     });
-    const footX = side * (L / 2 + shoulder + 0.014);
-    const rig = ctx.addPin(v3(side * (L / 2 + 0.42), rootY - 0.3, z), v3(footX, floorY + 0.2, z), 0.5);
+    const anchor = v3(px, rootY - 0.12, side * (b + 0.44));
+    const glow = v3(px, floorY + 0.16, side * (b + shoulder - 0.02));
+    const rig = ctx.addPin(anchor, glow, 0.52);
     rig.add(leg);
-    ctx.addHit(i, hitGeo, side * (L / 2 + shoulder - 0.02), rootY - 0.34, z);
+    ctx.addHit(i, hitGeo, px, rootY - 0.34, side * (b + shoulder - 0.02));
   }
 
-  void legGeoL;
   void bodyHex;
   const animate = undefined;
-  // A near top-down three-quarter view keeps the pin rows, notch and the
-  // printed part number upright and easy to read for every DIP size.
-  return { cameraDir: v3(0.04, 0.94, 0.62), floorY, fitScale: 0.8, animate };
+  // Nearly top-down, aligned with the package long axis so the notch, pin-1
+  // marker, row numbering and printed part number are all upright and legible.
+  return { cameraDir: v3(0.02, 0.9, 0.62), floorY, fitScale: 0.84, animate };
 }
+
 
 /* ------------------------------------------------------------------ */
 /* 8 · HC-49 crystal                                                   */

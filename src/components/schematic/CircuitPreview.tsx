@@ -87,7 +87,7 @@ function Lbl({
 function Chip({ x, y, label, value, tone = 'logic', w = 46 }: { x: number; y: number; label: string; value?: string; tone?: 'logic' | 'acc' | 'teal' | 'ink'; w?: number }) {
   const bg = tone === 'acc' ? '#fde6dc' : tone === 'teal' ? '#d9f0ee' : tone === 'ink' ? '#0c1a26' : '#e3e8fc';
   const fg = tone === 'acc' ? '#a73513' : tone === 'teal' ? '#075b58' : tone === 'ink' ? '#f4f0e6' : '#273b9e';
-  const h = value === undefined ? 26 : 30;
+  const h = value === undefined ? 26 : 28;
   return (
     <g>
       <rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx={9} fill={bg} stroke={fg} strokeOpacity={0.22} />
@@ -1007,29 +1007,31 @@ function MuxCircuit() {
 function EncoderCircuit() {
   return (
     <Shell>
-      <BlockBox x={190} y={58} w={160} h={178} title="74LS148" sub="8 线 - 3 线优先编码器" />
+      <BlockBox x={186} y={36} w={150} h={238} title="74LS148" sub="8 线 - 3 线优先编码器" />
       {Array.from({ length: 8 }, (_, i) => {
         const idx = 7 - i;
         const active = idx === 5;
+        const y = 54 + i * 28;
         return (
           <g key={idx}>
-            <Chip x={66} y={66 + i * 24} label={`I${idx}′`} value={active ? '0 有效' : '1'} tone={active ? 'acc' : 'ink'} w={64} />
-            <W d={`M98 ${66 + i * 24} H190`} a={active} />
+            <Chip x={66} y={y} label={`I${idx}′`} value={active ? '0 有效' : '1'} tone={active ? 'acc' : 'ink'} w={64} />
+            <W d={`M98 ${y} H186`} a={active} />
           </g>
         );
       })}
-      <W d="M350 112 H420" />
-      <Led x={452} y={112} on label="A2′A1′A0′ = 010" c={TEAL} />
-      <W d="M350 156 H420" />
-      <Led x={452} y={156} on label="GS′ = 0" c={ACCENT} />
-      <W d="M350 200 H420" />
-      <Led x={452} y={200} on={false} label="EO′ = 1" c={MUTED} />
-      <Lbl x={460} y={58} c={ACCENT} bold size={10.5}>优先级：I7′ 最高 → I0′ 最低</Lbl>
-      <Lbl x={460} y={238} c={MUTED} size={10} sans>I5′ 有效 → 编号 5 = 101 → 取反 010</Lbl>
-      <Chip x={274} y={268} label="EI′ = 0" tone="teal" w={74} />
+      <W d="M336 108 H420" />
+      <Led x={452} y={108} on label="A2′A1′A0′ = 010" c={TEAL} />
+      <W d="M336 164 H420" />
+      <Led x={452} y={164} on label="GS′ = 0" c={ACCENT} />
+      <W d="M336 220 H420" />
+      <Led x={452} y={220} on={false} label="EO′ = 1" c={MUTED} />
+      <Lbl x={430} y={24} c={ACCENT} bold size={10.5}>优先级：I7′ 最高 → I0′ 最低</Lbl>
+      <Lbl x={430} y={150} c={MUTED} size={10} sans>I5′ 有效 → 编号 5 = 101 → 取反 010</Lbl>
+      <Chip x={450} y={270} label="EI′ = 0" tone="teal" w={74} />
     </Shell>
   );
 }
+
 
 function AdderCircuit() {
   return (

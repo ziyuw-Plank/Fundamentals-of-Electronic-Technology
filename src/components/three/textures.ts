@@ -209,10 +209,10 @@ export function makeDipLabelTexture(
       ctx.lineTo(W * 0.5 + start + lineLen, frameY);
       ctx.stroke();
 
-      // Pin-1 marker in the top-left corner (world: -X, -Z beside the notch).
+      // Pin-1 marker at bottom-left in top view (world: −X, +Z, bottom row).
       const mx = W * 0.032;
-      const my = H * 0.075;
       const ms = Math.max(14, H * 0.085);
+      const my = H * 0.925 - ms;
       ctx.fillStyle = withAlpha(accent, 0.95);
       ctx.beginPath();
       ctx.moveTo(mx, my);
