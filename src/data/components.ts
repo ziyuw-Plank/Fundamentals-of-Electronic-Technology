@@ -4,7 +4,10 @@ const modules = import.meta.glob<{ default: ComponentDoc }>('./components/*.ts',
 
 export const components: ComponentDoc[] = Object.values(modules)
   .map((m) => m.default)
-  .filter((doc): doc is ComponentDoc => Boolean(doc && doc.id))
+  .filter(
+    (doc): doc is ComponentDoc =>
+      Boolean(doc && doc.id && doc.lab && typeof doc.lab.engine === 'string' && Array.isArray(doc.principle) && Array.isArray(doc.quiz)),
+  )
   .sort((a, b) => a.order - b.order);
 
 export const componentById: Record<string, ComponentDoc> = Object.fromEntries(

@@ -535,8 +535,7 @@ export function DacLab(_props: LabProps) {
                 y: absVo,
                 color: SIG,
                 ring: true,
-                r: 4.5,
-                label: `N=${n} · ${fmtV(absVo, 2)} V`,
+                r: 4.8,
               },
             ]}
             vLines={[{ value: n + 0.5, color: SIG, dashed: true }]}

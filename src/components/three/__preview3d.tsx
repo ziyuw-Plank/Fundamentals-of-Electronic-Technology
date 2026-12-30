@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
-import '../index.css';
+import '../../index.css';
 import { LanguageProvider } from '../../i18n/LanguageContext';
 import type { Model3D, Pin } from '../../types';
 import Component3D from './Component3D';

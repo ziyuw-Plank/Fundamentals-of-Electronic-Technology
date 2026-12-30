@@ -95,57 +95,21 @@ const magnitudeComparator: ComponentDoc = {
       },
     },
     {
-      name: 'IA>B',
+      name: 'IA>B, IA=B, IA<B',
       role: {
-        zh: '级联输入“低位片 A>B”（引脚 4）：仅当本片 4 位全部相等时起作用；最低位片接 0，或接更低一级芯片的 QA>B。',
-        en: 'Cascade input “lower stage A > B” (pin 4): used only when all four on-chip bit pairs are equal; tie to 0 on the least significant chip or to the lower chip’s QA>B.',
-        ja: 'カスケード入力「下位ステージで A>B」（ピン 4）。チップ内の 4 ビットがすべて等しいときだけ有効です。最下位チップでは 0、または下位チップの QA>B に接続します。',
-        ko: '캐스케이드 입력 ‘하위 단 A>B’(4번 핀). 칩 안 4비트가 모두 같을 때만 효력이 있습니다. 최하위 칩에서는 0에, 또는 아래 칩의 QA>B에 연결합니다.',
+        zh: '级联输入（引脚 4、3、2），仅当本片 4 位全部相等时起作用：最低位片固定接 IA>B=0、IA=B=1、IA<B=0；更高位片分别接低位片的 QA>B、QA=B、QA<B。三个输入都不可悬空。',
+        en: 'Cascade inputs (pins 4, 3, 2), used only when all four on-chip bit pairs are equal: on the least significant chip tie IA>B = 0, IA=B = 1, IA<B = 0; on higher chips connect them to the lower chip’s QA>B, QA=B, QA<B. None of the three may float.',
+        ja: 'カスケード入力（ピン 4、3、2）で、チップ内の 4 ビットがすべて等しいときだけ有効です。最下位チップでは IA>B=0、IA=B=1、IA<B=0 に固定し、上位チップでは下位チップの QA>B、QA=B、QA<B に接続します。3 入力とも未接続にしてはいけません。',
+        ko: '캐스케이드 입력(4, 3, 2번 핀)으로, 칩 안 4비트가 모두 같을 때만 효력이 있습니다. 최하위 칩에서는 IA>B=0, IA=B=1, IA<B=0으로 고정하고, 상위 칩에서는 아래 칩의 QA>B, QA=B, QA<B에 연결합니다. 세 입력 모두 떠 있으면 안 됩니다.',
       },
     },
     {
-      name: 'IA=B',
+      name: 'QA>B, QA=B, QA<B',
       role: {
-        zh: '级联输入“低位片 A=B”（引脚 3）：最低位片必须接 1，其余情况接更低一级芯片的 QA=B。',
-        en: 'Cascade input “lower stage A = B” (pin 3): the least significant chip must tie this to 1; otherwise connect the lower chip’s QA=B.',
-        ja: 'カスケード入力「下位ステージで A=B」（ピン 3）。最下位チップでは必ず 1 にし、それ以外では下位チップの QA=B に接続します。',
-        ko: '캐스케이드 입력 ‘하위 단 A=B’(3번 핀). 최하위 칩에서는 반드시 1로 묶고, 그 밖에는 아래 칩의 QA=B에 연결합니다.',
-      },
-    },
-    {
-      name: 'IA<B',
-      role: {
-        zh: '级联输入“低位片 A<B”（引脚 2）：最低位片接 0，或接更低一级芯片的 QA<B。三个级联输入都不可悬空。',
-        en: 'Cascade input “lower stage A < B” (pin 2): tie to 0 on the least significant chip or to the lower chip’s QA<B. None of the three cascade inputs may float.',
-        ja: 'カスケード入力「下位ステージで A<B」（ピン 2）。最下位チップでは 0、または下位チップの QA<B に接続します。3 つのカスケード入力はどれも未接続にしてはいけません。',
-        ko: '캐스케이드 입력 ‘하위 단 A<B’(2번 핀). 최하위 칩에서는 0에, 또는 아래 칩의 QA<B에 연결합니다. 캐스케이드 입력 세 개 모두 떠 있으면 안 됩니다.',
-      },
-    },
-    {
-      name: 'QA>B',
-      role: {
-        zh: '输出“A>B”（引脚 5），高有效：A 的 4 位无符号数大于 B 时为 1，否则为 0。',
-        en: 'Output “A > B” (pin 5), active high: 1 when the 4-bit unsigned word A is greater than B, otherwise 0.',
-        ja: '出力「A>B」（ピン 5）で高アクティブ。4 ビット符号なし数 A が B より大きいとき 1、それ以外は 0 です。',
-        ko: '출력 ‘A>B’(5번 핀), 하이 액티브. 4비트 부호 없는 수 A가 B보다 클 때 1, 아니면 0입니다.',
-      },
-    },
-    {
-      name: 'QA=B',
-      role: {
-        zh: '输出“A=B”（引脚 6），高有效：仅当 A、B 四位全部相等且级联输入 IA=B=1（其余为 0）时为 1。',
-        en: 'Output “A = B” (pin 6), active high: 1 only when all four bits match and the cascade inputs have IA=B = 1 with the others 0.',
-        ja: '出力「A=B」（ピン 6）で高アクティブ。4 ビットすべてが一致し、カスケード入力が IA=B=1、他が 0 のときに 1 となります。',
-        ko: '출력 ‘A=B’(6번 핀), 하이 액티브. 4비트가 모두 같고 캐스케이드 입력이 IA=B=1, 나머지가 0일 때만 1입니다.',
-      },
-    },
-    {
-      name: 'QA<B',
-      role: {
-        zh: '输出“A<B”（引脚 7），高有效：A 小于 B（或 A=B 且级联输入 IA<B=1）时为 1。',
-        en: 'Output “A < B” (pin 7), active high: 1 when A is less than B (or when A = B and the cascade input IA<B = 1).',
-        ja: '出力「A<B」（ピン 7）で高アクティブ。A が B より小さいとき（または A=B でカスケード入力 IA<B=1 のとき）1 です。',
-        ko: '출력 ‘A<B’(7번 핀), 하이 액티브. A가 B보다 작을 때(또는 A=B이고 캐스케이드 입력 IA<B=1일 때) 1입니다.',
+        zh: '三个高有效输出（引脚 5、6、7）：QA>B 在 A>B 时为 1；QA=B 在四位全等且 IA=B=1（其余为 0）时为 1；QA<B 在 A<B 时为 1。正常接法下恰好一个为 1。',
+        en: 'Three active-high outputs (pins 5, 6, 7): QA>B = 1 when A > B; QA=B = 1 when all four bits match with IA=B = 1 (others 0); QA<B = 1 when A < B. With proper cascade strapping exactly one output is 1.',
+        ja: '3 つの高アクティブ出力（ピン 5、6、7）。QA>B は A>B のとき 1、QA=B は 4 ビットがすべて等しく IA=B=1（他が 0）のとき 1、QA<B は A<B のとき 1 です。正しく接続すればちょうど 1 つだけが 1 になります。',
+        ko: '하이 액티브 출력 세 개(5, 6, 7번 핀). QA>B는 A>B일 때 1, QA=B는 4비트가 모두 같고 IA=B=1(나머지 0)일 때 1, QA<B는 A<B일 때 1입니다. 올바르게 연결하면 정확히 하나만 1이 됩니다.',
       },
     },
     {

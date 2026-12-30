@@ -772,6 +772,7 @@ export function AdcLab(_props: LabProps) {
                   xTicks={Array.from({ length: n }, (_, i) => i + 1)}
                   xLabel={L('比较步（第 k 次，MSB → LSB）', 'Comparison step k (MSB → LSB)', '比較ステップ k（MSB → LSB）', '비교 단계 k (MSB → LSB)')}
                   yLabel="V (V)"
+                  clip={false}
                   footer={
                     <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 px-1 text-[11px] text-ink/60">
                       <span className="inline-flex items-center gap-1.5">

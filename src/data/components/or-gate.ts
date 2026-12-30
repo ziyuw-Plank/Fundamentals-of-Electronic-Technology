@@ -114,7 +114,98 @@ const orGate: ComponentDoc = {
     { title: { zh: '与或阵列与积之和逻辑', en: 'AND-OR arrays and sum-of-products logic', ja: 'AND-OR アレイと積和形論理', ko: 'AND-OR 배열과 곱의 합 논리' }, text: { zh: '任意与或表达式 $L=AB+A^{\\prime}C$ 都先用与门产生各个乘积项，再用或门把它们相加。PLD 的或阵列、地址/指令译码中的多条件汇总，都是或门“收集乘积项”的典型用法。', en: 'Any AND-OR expression such as $L=AB+A^{\\prime}C$ first forms product terms with AND gates and then sums them with an OR gate. The OR plane of a PLD and multi-condition decoding in address or instruction logic are classic cases of OR collecting product terms.', ja: '任意の積和形 $L=AB+A^{\\prime}C$ は、まず AND で各積項を作り、OR で足し合わせます。PLD の OR アレイや、アドレス・命令デコードで複数条件をまとめる場面は、OR が積項を集める代表例です。', ko: '임의의 곱의 합 식 $L=AB+A^{\\prime}C$는 먼저 AND로 각 곱 항을 만들고 OR로 더합니다. PLD의 OR 배열이나 주소·명령 디코딩에서 여러 조건을 모으는 것이 OR가 곱 항을 모으는 대표적인 용도입니다.' } },
     { title: { zh: '电源就绪、按键唤醒与信号“强制为 1”', en: 'Power-good, wake-up and forcing a signal high', ja: '電源準備完了・ウェイクアップ・信号の強制 HIGH', ko: '전원 준비, 웨이크업, 신호 강제 HIGH' }, text: { zh: '主电源正常或备用电池正常任一成立，就让就绪信号 $\\text{PGOOD}=\\text{MAIN}+\\text{BATT}$ 为高；多个唤醒源任一有效即可唤醒系统。利用 $A+1=1$，或门还能把某根控制线强制拉高（例如把低有效禁止端并到地经或门处理），而 $A+0=A$ 时它只是一根直通线。', en: 'If either the main supply or the backup battery is good, the power-good signal $\\text{PGOOD}=\\text{MAIN}+\\text{BATT}$ stays high; any active wake-up source can wake the system. Using $A+1=1$, an OR gate can also force a control line high (for example, an unused active-low inhibit input), while with $A+0=A$ it is just a straight wire.', ja: '主電源か予備電池のどちらかが正常なら、準備完了信号 $\\text{PGOOD}=\\text{MAIN}+\\text{BATT}$ を HIGH に保ちます。複数のウェイクアップ源のどれかが有効ならシステムを起こせます。$A+1=1$ を利用すれば、OR で制御線を強制的に HIGH にできます（未使用のアクティブ LOW 禁止端子など）。$A+0=A$ のときは単なる直通線です。', ko: '주 전원이나 백업 배터리 중 하나라도 정상이면 준비 신호 $\\text{PGOOD}=\\text{MAIN}+\\text{BATT}$가 HIGH로 유지됩니다. 여러 웨이크업 원 중 하나만 유효해도 시스템을 깨울 수 있습니다. $A+1=1$을 이용하면 OR로 제어 선을 강제로 HIGH로 만들 수 있고(안 쓰는 액티브 LOW 금지 입력 등), $A+0=A$일 때는 그냥 직통선입니다.' } },
   ],
-  // __NEXT__
+  pitfalls: [
+    { title: { zh: '把“或”当成异或或算术加法', en: 'Confusing OR with XOR or arithmetic addition', ja: 'OR を XOR や算術加算と混同する', ko: 'OR를 XOR이나 산술 덧셈으로 착각한다' }, text: { zh: '或门是“有 1 出 1”：A=1、B=1 时输出仍是 1，不是 0，也不是 2；只有“输入不同才为 1”的才是异或门。二进制加法 1+1=10 的本位和要用 XOR，进位要用 AND。', en: 'OR means “any 1 gives 1”: with A=1 and B=1 the output is still 1 — not 0 and not 2. Only an XOR outputs 1 when the inputs differ. In binary addition 1+1=10, the sum bit needs XOR and the carry needs AND.', ja: 'OR は「1 があれば 1」です。A=1、B=1 でも出力は 1 のままで、0 でも 2 でもありません。入力が異なるときだけ 1 になるのが XOR です。2 進加算 1+1=10 では、和のビットに XOR、桁上げに AND を使います。', ko: 'OR는 “1이 있으면 1”입니다. A=1, B=1이어도 출력은 1 그대로이며 0도 2도 아닙니다. 입력이 다를 때만 1이 되는 것이 XOR입니다. 2진 덧셈 1+1=10에서는 합 비트에 XOR, 자리올림에 AND를 씁니다.' } },
+    { title: { zh: '多余输入接高或悬空', en: 'Tying an unused OR input high or leaving it floating', ja: '未使用の OR 入力を HIGH にする／浮かせる', ko: '안 쓰는 OR 입력을 HIGH로 묶거나 띄워 둔다' }, text: { zh: '或门多余输入必须接 0（GND）：接 1 会因 $A+1=1$ 把输出锁死为 1；CMOS 输入悬空会感应电荷、增大功耗甚至自激。TTL 或门/或非门悬空输入等效高电平，同样会把输出锁在 1，必须接地；TTL 与门/与非门才允许悬空（不推荐）。', en: 'A spare OR input must be tied to 0 (GND): tying it to 1 locks the output at 1 via $A+1=1$, and a floating CMOS input picks up charge, raises power and may oscillate. A floating TTL OR/NOR input acts as HIGH and also locks the output at 1, so it must be grounded; only TTL AND/NAND inputs may float (not recommended).', ja: 'OR の余った入力は 0（GND）に接続します。1 にすると $A+1=1$ で出力が 1 に固定され、CMOS 入力では浮かせると電荷を拾って消費電力が増え、発振することもあります。TTL の OR／NOR は浮いた入力が HIGH 相当なので同じく出力が 1 に固定され、必ずグランドへ落とします。開放が許されるのは TTL の AND／NAND（非推奨）だけです。', ko: 'OR의 남는 입력은 반드시 0(GND)에 연결합니다. 1에 묶으면 $A+1=1$ 때문에 출력이 1로 고정되고, CMOS 입력을 띄우면 전하를 받아 전력이 늘고 발진할 수도 있습니다. TTL OR/NOR는 열린 입력이 HIGH와 같아 마찬가지로 출력이 1로 고정되므로 반드시 접지해야 합니다. 열어 둘 수 있는 것은 TTL AND/NAND(권장하지 않음)뿐입니다.' } },
+    { title: { zh: '把两个推挽输出并接实现“线或”', en: 'Tying two push-pull outputs together for wired-OR', ja: '2 つのプッシュプル出力をつないでワイヤード OR にする', ko: '푸시풀 출력 두 개를 묶어 유선 OR를 만든다' }, text: { zh: '74HC32 输出上下两管都会主动导通，两个输出并接且电平相反时会形成 VDD→GND 低阻通路，电流过大导致发热甚至损坏。需要“线与”请用漏极/集电极开路门（如 74HC03）加外接上拉电阻；总线分时复用请用三态门。', en: 'Both output transistors of a 74HC32 actively conduct. Tying two outputs together at opposite levels creates a low-resistance VDD→GND path that can overheat or destroy the chip. For wired-AND use open-drain/open-collector gates such as the 74HC03 with an external pull-up; for shared buses use tri-state gates.', ja: '74HC32 の出力は上下 2 つの素子がともに能動的に導通します。2 つの出力をつないで反対のレベルを駆動すると VDD→GND の低抵抗経路ができ、過大な電流で発熱や破損を起こします。ワイヤード AND には 74HC03 のようなオープンドレイン／オープンコレクタゲートと外付けプルアップ抵抗を使い、共有バスにはスリーステートゲートを使います。', ko: '74HC32 출력은 위아래 두 소자가 모두 능동적으로 도통합니다. 두 출력을 묶어 서로 반대 레벨을 구동하면 VDD→GND 저저항 경로가 생겨 과도한 전류로 과열되거나 망가질 수 있습니다. 유선 AND에는 74HC03 같은 오픈 드레인/오픈 컬렉터 게이트와 외부 풀업 저항을 쓰고, 공유 버스에는 3상태 게이트를 쓰세요.' } },
+    { title: { zh: '以为或门是万能门，或把 74HC32 与其他系列直接互换', en: 'Believing OR is universal, or swapping 74HC32 with other 74HC parts', ja: 'OR を万能ゲートと思い込む／74HC32 を他の 74HC とそのまま差し替える', ko: 'OR를 만능 게이트로 여기거나 74HC32를 다른 74HC와 그대로 바꿔 끼운다' }, text: { zh: '或门不能取反，单靠或门连非门都做不出，万能门是 NAND（或 NOR）。另外 74HC32 与 74HC08、74HC00 引脚排列相同但逻辑不同；74HC02（或非门）连引脚排列都不同（1 脚是输出），直接替换会短路或逻辑全错。同工艺下或门内部多一串 PMOS 串联上拉，通常比与门稍慢，高速路径可考虑用 3 个 NAND 实现或门。', en: 'OR cannot invert, so OR gates alone cannot even make a NOT; the universal gates are NAND and NOR. Also, the 74HC32 shares a pinout with the 74HC08 and 74HC00 but not their logic, while the 74HC02 (NOR) even has a different pinout (pin 1 is an output) — a direct swap shorts outputs or gives wrong logic. Because an OR pulls up through series PMOS devices, it is usually a little slower than an AND; in speed-critical paths consider building OR from three NANDs.', ja: 'OR は反転できないので、OR だけでは NOT すら作れません。万能ゲートは NAND と NOR です。また 74HC32 は 74HC08・74HC00 とピン配置は同じでも論理が異なり、74HC02（NOR）は 1 番ピンが出力というようにピン配置自体も違います。そのまま差し替えると短絡や論理誤りを起こします。同プロセスの OR は PMOS の直列プルアップを持つため通常 AND よりやや遅く、高速経路では NAND 3 個で OR を作ることも検討します。', ko: 'OR는 반전을 못 하므로 OR만으로는 NOT조차 만들 수 없고, 만능 게이트는 NAND와 NOR입니다. 또한 74HC32는 74HC08, 74HC00과 핀 배열은 같아도 논리가 다르며, 74HC02(NOR)는 1번 핀이 출력일 정도로 핀 배열 자체가 다릅니다. 그대로 바꿔 끼우면 단락이나 논리 오류가 생깁니다. 같은 공정의 OR는 PMOS 직렬 풀업을 가져 보통 AND보다 약간 느리므로, 속도가 중요한 경로에서는 NAND 세 개로 OR를 만드는 것도 고려합니다.' } },
+  ],
+  examTips: {
+    zh: [
+      '二输入或门 $L=A+B$：只要有一个输入为 1 输出就为 1，仅 A=B=0 时输出 0；特有形为弧线输入、尖端输出的“盾牌”形，国标/IEC 为框内“≥1”，输出无小圆圈；74HC32 内含 4 个独立或门，VCC=14、GND=7，引脚排列与 74HC08/74HC00 相同而与 74HC02 不同。',
+      'CMOS 或门 = 4 管或非核心（2 PMOS 串联上拉、2 NMOS 并联下拉）+ 2 管反相器 = 6 只 MOS 管；3 输入为 8 只；稳态无直流通路，静态功耗几乎为零；串联 PMOS 使或门/或非门比与门/与非门慢。',
+      '万能门是 NAND（或 NOR），不是 OR：用 NAND 实现 NOT 需 1 个、AND 需 2 个、OR 需 3 个、XOR 需 4 个；$A+B=(A^{\\prime}B^{\\prime})^{\\prime}$，$(A+B)^{\\prime}=A^{\\prime}B^{\\prime}$。',
+      '多余输入：CMOS 一律接固定电平，或门多余输入接 0（GND），接 1 会锁 1；TTL 或门/或非门多余输入必须接地，悬空等效高电平会把输出锁在 1；TTL 与门/与非门多余输入才可接高或悬空（不推荐）。',
+    ],
+    en: [
+      'For a 2-input OR, $L=A+B$: the output is 1 if any input is 1, and 0 only when A=B=0. The distinctive symbol is a shield with a curved input side and pointed output, the GB/IEC symbol puts “≥1” in a box, and there is no output bubble. The 74HC32 holds four independent OR gates, VCC=14 and GND=7; its pinout matches the 74HC08/74HC00 but not the 74HC02.',
+      'A CMOS OR is a 4-transistor NOR core (2 series PMOS pull-up, 2 parallel NMOS pull-down) plus a 2-transistor inverter — 6 MOS devices, or 8 for a 3-input OR. There is no DC path in steady state, so static power is nearly zero; series PMOS makes OR/NOR slower than AND/NAND.',
+      'The universal gates are NAND (or NOR), not OR: from NANDs, NOT needs 1, AND needs 2, OR needs 3 and XOR needs 4; $A+B=(A^{\\prime}B^{\\prime})^{\\prime}$ and $(A+B)^{\\prime}=A^{\\prime}B^{\\prime}$.',
+      'Unused inputs: every CMOS input goes to a fixed level, and a spare OR input goes to 0 (GND) — tying it to 1 locks the output at 1. TTL OR/NOR spare inputs must be grounded (a floating input acts as HIGH and locks the output at 1); only TTL AND/NAND inputs may be tied high or left open (not recommended).',
+    ],
+    ja: [
+      '2 入力 OR は $L=A+B$。どれか一つの入力が 1 なら出力 1、A=B=0 のときだけ出力 0 です。特有形は入力側が弧線で出力側が尖った「盾」形、GB/IEC は枠内に「≥1」、出力にバブルなし。74HC32 は独立した OR を 4 個内蔵し、VCC=14、GND=7。ピン配置は 74HC08／74HC00 と同じですが 74HC02 とは異なります。',
+      'CMOS OR ＝ 4 素子の NOR コア（直列 PMOS 2 個のプルアップ＋並列 NMOS 2 個のプルダウン）＋2 素子のインバータ＝合計 6 素子。3 入力なら 8 素子です。定常状態で直流経路がなく、静的電力はほぼゼロ。直列 PMOS のため OR／NOR は AND／NAND より遅くなります。',
+      '万能ゲートは NAND（または NOR）であり、OR ではありません。NAND で NOT は 1 個、AND は 2 個、OR は 3 個、XOR は 4 個。$A+B=(A^{\\prime}B^{\\prime})^{\\prime}$、$(A+B)^{\\prime}=A^{\\prime}B^{\\prime}$ です。',
+      '未使用入力：CMOS は必ず固定レベルへ。OR の余った入力は 0（GND）に接続し、1 にすると出力が 1 に固定されます。TTL の OR／NOR の余った入力は必ずグランドへ（浮かせると HIGH 相当で出力が 1 に固定）。TTL の AND／NAND の余った入力だけが HIGH か開放（非推奨）にできます。',
+    ],
+    ko: [
+      '2입력 OR는 $L=A+B$입니다. 입력 중 하나라도 1이면 출력이 1이고 A=B=0일 때만 0입니다. 고유 기호는 입력 쪽이 곡선이고 출력 쪽이 뾰족한 ‘방패’ 모양, GB/IEC 기호는 상자 안에 “≥1”이며 출력에 버블이 없습니다. 74HC32에는 독립된 OR 4개가 들어 있고 VCC=14, GND=7입니다. 핀 배열은 74HC08/74HC00과 같지만 74HC02와는 다릅니다.',
+      'CMOS OR = 4소자 NOR 핵심부(직렬 PMOS 2개 풀업 + 병렬 NMOS 2개 풀다운) + 2소자 인버터 = MOS 소자 6개이며, 3입력이면 8개입니다. 정상 상태에서 직류 경로가 없어 정적 전력은 거의 0입니다. 직렬 PMOS 때문에 OR/NOR는 AND/NAND보다 느립니다.',
+      '만능 게이트는 OR가 아니라 NAND(또는 NOR)입니다. NAND로 NOT은 1개, AND는 2개, OR는 3개, XOR은 4개가 듭니다. $A+B=(A^{\\prime}B^{\\prime})^{\\prime}$, $(A+B)^{\\prime}=A^{\\prime}B^{\\prime}$입니다.',
+      '안 쓰는 입력: CMOS는 반드시 고정 레벨에 연결하고, OR의 남는 입력은 0(GND)에 묶습니다. 1에 묶으면 출력이 1로 고정됩니다. TTL OR/NOR의 남는 입력은 반드시 접지하며(열면 HIGH와 같아 출력이 1로 고정), TTL AND/NAND의 남는 입력만 HIGH나 열어 둠(권장하지 않음)이 가능합니다.',
+    ],
+  },
+  quiz: [
+    {
+      question: { zh: '74HC32 中某个或门只使用了一个输入，另一个多余输入应如何处理？', en: 'One OR gate inside a 74HC32 uses only a single input. What should be done with the spare input?', ja: '74HC32 内の OR ゲートで入力 1 つだけを使うとき、余った入力はどうすべき？', ko: '74HC32 안의 OR 게이트에서 입력 하나만 쓸 때 남는 입력은 어떻게 처리해야 할까요?' },
+      options: {
+        zh: ['接到 GND（逻辑 0）', '接到 VDD（逻辑 1）', '直接悬空', '与输出端相连'],
+        en: ['Tie it to GND (logic 0)', 'Tie it to VDD (logic 1)', 'Leave it floating', 'Connect it to the output'],
+        ja: ['GND（論理 0）に接続する', 'VDD（論理 1）に接続する', 'そのまま浮かせる', '出力端に接続する'],
+        ko: ['GND(논리 0)에 연결한다', 'VDD(논리 1)에 연결한다', '그대로 띄워 둔다', '출력단에 연결한다'],
+      },
+      answer: 0,
+      explain: {
+        zh: '接 0 时 $A+0=A$，信号原样通过。接 1 会因 $A+1=1$ 把输出锁死在 1；悬空会让 CMOS 栅极电位不定、功耗增大甚至误翻转；与输出相连会把输出反馈回输入，造成冲突或振荡。',
+        en: 'Tying the spare input to 0 gives $A+0=A$, so the signal passes unchanged. Tying it to 1 locks the output at 1 through $A+1=1$; floating leaves the CMOS gate voltage undefined, raising power and risking false switching; connecting it to the output feeds the output back to the input, causing contention or oscillation.',
+        ja: '0 に接続すると $A+0=A$ となり、信号がそのまま通ります。1 に接続すると $A+1=1$ で出力が 1 に固定されます。浮かせると CMOS ゲートの電位が不定になり、消費電力が増えて誤動作のおそれがあります。出力につなぐと出力を入力へ戻すことになり、競合や発振を起こします。',
+        ko: '0에 연결하면 $A+0=A$가 되어 신호가 그대로 통과합니다. 1에 연결하면 $A+1=1$ 때문에 출력이 1로 고정됩니다. 띄워 두면 CMOS 게이트 전압이 정해지지 않아 전력이 늘고 잘못 동작할 수 있습니다. 출력에 연결하면 출력이 입력으로 되돌아가 충돌이나 발진을 일으킵니다.',
+      },
+    },
+    {
+      question: { zh: '只用 2 输入与非门实现二输入或门 $L=A+B$，最少需要几个？', en: 'What is the minimum number of 2-input NAND gates needed to build a 2-input OR, $L=A+B$?', ja: '2 入力 NAND だけで 2 入力 OR $L=A+B$ を作るには、最低何個必要？', ko: '2입력 NAND만으로 2입력 OR $L=A+B$를 만들려면 최소 몇 개가 필요할까요?' },
+      options: {
+        zh: ['5 个', '2 个', '3 个', '4 个'],
+        en: ['5', '2', '3', '4'],
+        ja: ['5 個', '2 個', '3 個', '4 個'],
+        ko: ['5개', '2개', '3개', '4개'],
+      },
+      answer: 2,
+      explain: {
+        zh: '三个 NAND：前两个把输入并接当反相器，得到 $A^{\\prime}$ 和 $B^{\\prime}$；第三个输出 $(A^{\\prime}B^{\\prime})^{\\prime}=A+B$。2 个 NAND 只能得到反相后的某种与/或结果，无法直接得到或；4 个是 NAND 实现异或门的数量；5 个是用 NOR 实现异或门的数量。',
+        en: 'Three NANDs: the first two have their inputs tied as inverters to produce $A^{\\prime}$ and $B^{\\prime}$, and the third outputs $(A^{\\prime}B^{\\prime})^{\\prime}=A+B$. Two NANDs cannot directly give OR; four is the count for an XOR from NANDs; five is the count for an XOR from NORs.',
+        ja: 'NAND 3 個です。最初の 2 個は入力をつないでインバータとして使い $A^{\\prime}$ と $B^{\\prime}$ を作り、3 個目が $(A^{\\prime}B^{\\prime})^{\\prime}=A+B$ を出力します。2 個では直接 OR を作れません。4 個は NAND で XOR を作るときの数、5 個は NOR で XOR を作るときの数です。',
+        ko: 'NAND 세 개입니다. 앞의 두 개는 입력을 묶어 인버터로 써서 $A^{\\prime}$와 $B^{\\prime}$를 만들고, 셋째가 $(A^{\\prime}B^{\\prime})^{\\prime}=A+B$를 출력합니다. 두 개로는 OR를 직접 만들 수 없습니다. 네 개는 NAND로 XOR을 만들 때의 수이고, 다섯 개는 NOR로 XOR을 만들 때의 수입니다.',
+      },
+    },
+    {
+      question: { zh: '标准二输入 CMOS 或门需要几只 MOS 管？', en: 'How many MOS transistors does a standard 2-input CMOS OR gate use?', ja: '標準的な 2 入力 CMOS OR ゲートは MOS 素子を何個使う？', ko: '표준 2입력 CMOS OR 게이트에는 MOS 소자가 몇 개 필요할까요?' },
+      options: {
+        zh: ['4 只：2 只 PMOS 并联上拉 + 2 只 NMOS 串联下拉', '6 只：或非核心（2 只 PMOS 串联、2 只 NMOS 并联）+ 2 只输出反相器', '2 只：1 只 PMOS + 1 只 NMOS', '8 只：两个或非门直接串联'],
+        en: ['4: two parallel PMOS pull-up plus two series NMOS pull-down', '6: a NOR core (two series PMOS, two parallel NMOS) plus a 2-transistor output inverter', '2: one PMOS plus one NMOS', '8: two NOR gates connected in series'],
+        ja: ['4 個：並列 PMOS 2 個のプルアップ＋直列 NMOS 2 個のプルダウン', '6 個：NOR コア（直列 PMOS 2 個、並列 NMOS 2 個）＋2 素子の出力インバータ', '2 個：PMOS 1 個＋NMOS 1 個', '8 個：NOR ゲート 2 個を直列接続'],
+        ko: ['4개: 병렬 PMOS 2개 풀업 + 직렬 NMOS 2개 풀다운', '6개: NOR 핵심부(직렬 PMOS 2개, 병렬 NMOS 2개) + 2소자 출력 인버터', '2개: PMOS 1개 + NMOS 1개', '8개: NOR 게이트 두 개를 직렬 연결'],
+      },
+      answer: 1,
+      explain: {
+        zh: '静态 CMOS 一级天生反相，4 只管子搭出的是或非门（选项 A 是 NOR 核心，不是 OR），必须在后面再加一级 2 管反相器才能得到同相的或逻辑，共 6 只；3 输入或门为 8 只。2 只只是一个反相器。选项 D 也不对：两个或非门首尾串接时，第一级输出 $(A+B)^{\\prime}$，第二级若把两输入并接虽可当反相器还原 $A+B$，但那已不是“两个完整或非门直接串联”，而且共需 8 只管子，远不如 6 只的标准结构。',
+        en: 'A static CMOS stage is naturally inverting, so four transistors give a NOR (option A is the NOR core, not an OR). A 2-transistor inverter stage must follow to restore non-inverting OR logic, six devices in total; a 3-input OR uses eight. Two transistors are just an inverter, and two NOR gates simply cascaded are not an OR: the first outputs $(A+B)^{\\prime}$, and only wiring the second as an inverter restores $A+B$.',
+        ja: '静的 CMOS の 1 段は本質的に反転型なので、4 素子では NOR しかできません（選択肢 A は NOR コアであり OR ではありません）。非反転の OR にするには 2 素子のインバータ段を後ろに足す必要があり、合計 6 素子です。3 入力 OR は 8 素子になります。2 素子はインバータ 1 個だけであり、NOR 2 個をそのまま直列にしても OR にはなりません。1 段目は $(A+B)^{\\prime}$ を出し、2 段目をインバータとして配線して初めて $A+B$ に戻ります。',
+        ko: '정적 CMOS 한 단은 본질적으로 반전형이라 4소자로는 NOR밖에 만들 수 없습니다(선택지 A는 NOR 핵심부이지 OR가 아닙니다). 비반전 OR를 얻으려면 2소자 인버터 단을 뒤에 붙여야 하므로 모두 6소자이고, 3입력 OR는 8소자입니다. 2소자는 인버터 하나일 뿐이며, NOR 두 개를 그대로 직렬로 이어도 OR가 되지 않습니다. 첫 단은 $(A+B)^{\\prime}$를 출력하고 둘째 단을 인버터로 배선해야 $A+B$로 돌아옵니다.',
+      },
+    },
+  ],
+  related: ['and-gate', 'not-gate', 'nor-gate', 'nand-gate', 'xor-gate'],
+  lab: { engine: 'logic-gate', config: { gate: 'or' } },
+  model3d: { kind: 'dip', label: '74HC32', pins: 14, bodyColor: '#1b1e24', accent: '#ee5b2b' },
+  sources: [
+    '数字电子技术 · 第2章 逻辑代数基础（或运算与德摩根定律）',
+    '数字电子技术 · 第3章 逻辑门电路（3.2 基本CMOS逻辑门电路）',
+    '数字电子技术 · 第3章 逻辑门电路（3.3 CMOS 逻辑门电路的不同输出结构及参数）',
+    '核心讲义 · 数电 二、逻辑门电路：CMOS、TTL 与接口',
+    '核心讲义 · 数电 三、组合逻辑电路：74HC138译码器与组合逻辑实现',
+  ],
 };
 
 export default orGate;
