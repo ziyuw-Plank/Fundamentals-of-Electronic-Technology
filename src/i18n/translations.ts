@@ -47,7 +47,7 @@ export const UI: Dict = {
   'home.title2': { zh: '看明白。', en: 'circuit.', ja: '見て、わかる。', ko: '눈으로 이해하다.' },
   'home.titleAccent': { zh: '从一颗元件开始', en: 'One component at a time.', ja: '一つの素子から。', ko: '부품 하나부터.' },
   'home.subtitle': {
-    zh: '把模电与数电课件里的每一个元件拆开给你看：能转的 3D 实物、会动的原理图、可拖动的实验参数，再用生活类比把抽象公式讲成人话。',
+    zh: '把模电与数电里的每一个元件拆开给你看：能转的 3D 实物、会动的原理图、可拖动的实验参数，再用生活类比把抽象公式讲成人话。',
     en: 'Every component from analog and digital electronics, taken apart for you: rotatable 3D parts, living schematics, draggable experiments, and plain-language explanations that make formulas click.',
     ja: 'アナログ・ディジタル電子技術のすべての素子を分解して解説。回せる 3D、動く回路図、ドラッグできる実験パラメータ、そして日常のたとえで公式をわかりやすく。',
     ko: '아날로그·디지털 전자기술의 모든 부품을 하나씩 뜯어 봅니다. 돌려 보는 3D, 움직이는 회로도, 직접 조절하는 실험 파라미터, 그리고 일상 비유로 풀어낸 친절한 설명까지.',
@@ -139,8 +139,6 @@ export const UI: Dict = {
   'detail.examLabel': { zh: '考场速记', en: 'Exam quick hits', ja: '試験直前チェック', ko: '시험 직전 암기' },
   'detail.quizLabel': { zh: '三分钟自测', en: 'Three-minute self-check', ja: '3 分セルフチェック', ko: '3분 셀프 점검' },
   'detail.relatedLabel': { zh: '沿着知识地图继续走', en: 'Keep exploring the knowledge map', ja: '知識マップに沿って次へ', ko: '지식 지도 따라 계속하기' },
-  'detail.sourcesLabel': { zh: '资料出处', en: 'Course references', ja: '出典', ko: '자료 출처' },
-  'detail.sourcesNote': { zh: '内容依据当前目录中的课程课件与历年试卷整理，并补充了便于入门的直观解释。', en: 'Built from the course slides and past papers in this archive, with extra intuition designed for beginners.', ja: 'このアーカイブの講義資料と過去問をもとに構成し、初心者向けの直感的な説明を加えています。', ko: '이 아카이브의 강의 자료와 기출문제를 바탕으로 구성하고, 초보자를 위한 직관적 설명을 더했습니다.' },
   'detail.quizCheck': { zh: '提交答案', en: 'Check answer', ja: '答え合わせ', ko: '정답 확인' },
   'detail.quizCorrect': { zh: '回答正确！', en: 'Correct!', ja: '正解！', ko: '정답입니다!' },
   'detail.quizWrong': { zh: '再想一想', en: 'Not quite — think again', ja: 'おしい、もう一度', ko: '조금 아쉬워요. 다시 생각해 보세요' },
@@ -155,7 +153,7 @@ export const UI: Dict = {
   'detail.coreEquation': { zh: '一句话抓住核心', en: 'The core idea in one line', ja: '核心をひとことで', ko: '한 문장 핵심' },
 
   'learn.eyebrow': { zh: '课程地图 · Curriculum Map', en: 'Curriculum Map', ja: 'カリキュラムマップ', ko: '커리큘럼 맵' },
-  'learn.title': { zh: '沿着课件章节，把知识串成一条线', en: 'Follow the course chapters and connect the dots', ja: '講義の章に沿って知識をつなぐ', ko: '강의 챕터를 따라 지식을 연결하세요' },
+  'learn.title': { zh: '沿着课程章节，把知识串成一条线', en: 'Follow the course chapters and connect the dots', ja: '講義の章に沿って知識をつなぐ', ko: '강의 챕터를 따라 지식을 연결하세요' },
   'learn.subtitle': { zh: '按课程章节把知识串起来：每一章列出核心主题、关联元件与交互实验入口。', en: 'A chapter-by-chapter map of the subject: core topics, linked components, and interactive labs in one place.', ja: '講義の章ごとに知識を整理。各章の核心トピック、関連素子、インタラクティブ実験への入口をまとめました。', ko: '강의 장별로 지식을 연결했습니다. 각 장의 핵심 주제, 관련 부품, 인터랙티브 실험 입구를 한곳에 모았습니다.' },
   'learn.analogTrack': { zh: '模拟电子技术 · 11 章', en: 'Analog Electronics · 11 chapters', ja: 'アナログ電子技術 · 11 章', ko: '아날로그 전자기술 · 11장' },
   'learn.digitalTrack': { zh: '数字电子技术 · 10 章', en: 'Digital Electronics · 10 chapters', ja: 'ディジタル電子技術 · 10 章', ko: '디지털 전자기술 · 10장' },

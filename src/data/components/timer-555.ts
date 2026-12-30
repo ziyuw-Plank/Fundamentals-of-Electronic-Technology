@@ -57,12 +57,12 @@ const timer555: ComponentDoc = {
       },
     },
     {
-      title: { zh: '④ 多谐振荡器：tH、tL、T、f、占空比与真题算例', en: '④ Astable multivibrator: tH, tL, T, f, duty cycle, and a worked exam example', ja: '④ 無安定マルチバイブレータ：tH、tL、T、f、デューティ比と過去問計算', ko: '④ 비안정 멀티바이브레이터: tH, tL, T, f, 듀티비와 기출 계산' },
+      title: { zh: '④ 多谐振荡器：tH、tL、T、f、占空比与典型算例', en: '④ Astable multivibrator: tH, tL, T, f, duty cycle, and a worked exam example', ja: '④ 無安定マルチバイブレータ：tH、tL、T、f、デューティ比と計算例', ko: '④ 비안정 멀티바이브레이터: tH, tL, T, f, 듀티비와 계산 예제' },
       text: {
-        zh: '标准接法：$R_A$ 接 VCC 与 7 脚，$R_B$ 接 7 脚与 6/2 脚，C 接 6/2 脚到地，4 脚接 VCC。充电时电流经 $R_A+R_B$ 把 C 从 $\\frac{1}{3}V_{CC}$ 充到 $\\frac{2}{3}V_{CC}$，输出为高，$t_H=(R_A+R_B)C\\ln2\\approx0.693(R_A+R_B)C$；随后 C 经 $R_B$ 和 7 脚放电管从 $\\frac{2}{3}V_{CC}$ 放到 $\\frac{1}{3}V_{CC}$，输出为低，$t_L=R_BC\\ln2\\approx0.693R_BC$。因此 $T=t_H+t_L\\approx0.693(R_A+2R_B)C\\approx0.7(R_A+2R_B)C$，$f\\approx\\frac{1.44}{(R_A+2R_B)C}$，占空比 $q=\\frac{R_A+R_B}{R_A+2R_B}$ 恒大于 50%。真题算例：$V_{CC}=5$ V，$R_A=15$ kΩ、$R_B=25$ kΩ、$C=0.033$ µF，则 $R_A+2R_B=65$ kΩ，$T\\approx0.693\\times65\\text{ kΩ}\\times0.033\\text{ µF}\\approx1.49$ ms（用 0.7 估算约 1.50 ms），$f\\approx670$ Hz，$q=\\frac{15+25}{65}\\approx61.5\\%$。',
+        zh: '标准接法：$R_A$ 接 VCC 与 7 脚，$R_B$ 接 7 脚与 6/2 脚，C 接 6/2 脚到地，4 脚接 VCC。充电时电流经 $R_A+R_B$ 把 C 从 $\\frac{1}{3}V_{CC}$ 充到 $\\frac{2}{3}V_{CC}$，输出为高，$t_H=(R_A+R_B)C\\ln2\\approx0.693(R_A+R_B)C$；随后 C 经 $R_B$ 和 7 脚放电管从 $\\frac{2}{3}V_{CC}$ 放到 $\\frac{1}{3}V_{CC}$，输出为低，$t_L=R_BC\\ln2\\approx0.693R_BC$。因此 $T=t_H+t_L\\approx0.693(R_A+2R_B)C\\approx0.7(R_A+2R_B)C$，$f\\approx\\frac{1.44}{(R_A+2R_B)C}$，占空比 $q=\\frac{R_A+R_B}{R_A+2R_B}$ 恒大于 50%。典型算例：$V_{CC}=5$ V，$R_A=15$ kΩ、$R_B=25$ kΩ、$C=0.033$ µF，则 $R_A+2R_B=65$ kΩ，$T\\approx0.693\\times65\\text{ kΩ}\\times0.033\\text{ µF}\\approx1.49$ ms（用 0.7 估算约 1.50 ms），$f\\approx670$ Hz，$q=\\frac{15+25}{65}\\approx61.5\\%$。',
         en: 'Standard wiring: $R_A$ from VCC to pin 7, $R_B$ from pin 7 to pins 6/2, C from pins 6/2 to ground, and pin 4 tied to VCC. During the high phase, current through $R_A+R_B$ charges C from $\\frac{1}{3}V_{CC}$ to $\\frac{2}{3}V_{CC}$, giving $t_H=(R_A+R_B)C\\ln2\\approx0.693(R_A+R_B)C$; C then discharges through $R_B$ and the pin 7 transistor from $\\frac{2}{3}V_{CC}$ down to $\\frac{1}{3}V_{CC}$, giving $t_L=R_BC\\ln2\\approx0.693R_BC$ while the output is low. Hence $T=t_H+t_L\\approx0.693(R_A+2R_B)C\\approx0.7(R_A+2R_B)C$, $f\\approx\\frac{1.44}{(R_A+2R_B)C}$, and the duty cycle $q=\\frac{R_A+R_B}{R_A+2R_B}$ is always above 50%. Worked exam example: with $V_{CC}=5$ V, $R_A=15$ kΩ, $R_B=25$ kΩ, and $C=0.033$ µF, $R_A+2R_B=65$ kΩ, so $T\\approx0.693\\times65\\text{ kΩ}\\times0.033\\text{ µF}\\approx1.49$ ms (about 1.50 ms using 0.7), $f\\approx670$ Hz, and $q=\\frac{15+25}{65}\\approx61.5\\%$.',
-        ja: '標準接続は、$R_A$ を VCC–7 番ピン、$R_B$ を 7 番ピン–6/2 番ピン、C を 6/2 番ピン–グランドに接続し、4 番ピンを VCC につなぎます。充電時は $R_A+R_B$ を通る電流で C を $\\frac{1}{3}V_{CC}$ から $\\frac{2}{3}V_{CC}$ まで充電し、この間の出力は High で $t_H=(R_A+R_B)C\\ln2\\approx0.693(R_A+R_B)C$ です。次に C は $R_B$ と 7 番放電トランジスタを通って $\\frac{2}{3}V_{CC}$ から $\\frac{1}{3}V_{CC}$ まで放電し、出力は Low で $t_L=R_BC\\ln2\\approx0.693R_BC$ です。したがって $T=t_H+t_L\\approx0.693(R_A+2R_B)C\\approx0.7(R_A+2R_B)C$、$f\\approx\\frac{1.44}{(R_A+2R_B)C}$、デューティ比 $q=\\frac{R_A+R_B}{R_A+2R_B}$ は常に 50% を超えます。過去問の例：$V_{CC}=5$ V、$R_A=15$ kΩ、$R_B=25$ kΩ、$C=0.033$ µF のとき $R_A+2R_B=65$ kΩ なので、$T\\approx0.693\\times65\\text{ kΩ}\\times0.033\\text{ µF}\\approx1.49$ ms（0.7 の近似で約 1.50 ms）、$f\\approx670$ Hz、$q=\\frac{15+25}{65}\\approx61.5\\%$ です。',
-        ko: '표준 배선은 $R_A$를 VCC–7번 핀, $R_B$를 7번 핀–6/2번 핀, C를 6/2번 핀–접지에 연결하고 4번 핀을 VCC에 연결합니다. 충전 시에는 $R_A+R_B$를 지나는 전류가 C를 $\\frac{1}{3}V_{CC}$에서 $\\frac{2}{3}V_{CC}$까지 충전하며 이 구간의 출력은 High이고 $t_H=(R_A+R_B)C\\ln2\\approx0.693(R_A+R_B)C$입니다. 이어서 C는 $R_B$와 7번 방전 트랜지스터를 거쳐 $\\frac{2}{3}V_{CC}$에서 $\\frac{1}{3}V_{CC}$까지 방전하며 출력은 Low이고 $t_L=R_BC\\ln2\\approx0.693R_BC$입니다. 따라서 $T=t_H+t_L\\approx0.693(R_A+2R_B)C\\approx0.7(R_A+2R_B)C$, $f\\approx\\frac{1.44}{(R_A+2R_B)C}$이며 듀티비 $q=\\frac{R_A+R_B}{R_A+2R_B}$는 항상 50%보다 큽니다. 기출 예: $V_{CC}=5$ V, $R_A=15$ kΩ, $R_B=25$ kΩ, $C=0.033$ µF이면 $R_A+2R_B=65$ kΩ이므로 $T\\approx0.693\\times65\\text{ kΩ}\\times0.033\\text{ µF}\\approx1.49$ ms(0.7 근사로 약 1.50 ms), $f\\approx670$ Hz, $q=\\frac{15+25}{65}\\approx61.5\\%$입니다.',
+        ja: '標準接続は、$R_A$ を VCC–7 番ピン、$R_B$ を 7 番ピン–6/2 番ピン、C を 6/2 番ピン–グランドに接続し、4 番ピンを VCC につなぎます。充電時は $R_A+R_B$ を通る電流で C を $\\frac{1}{3}V_{CC}$ から $\\frac{2}{3}V_{CC}$ まで充電し、この間の出力は High で $t_H=(R_A+R_B)C\\ln2\\approx0.693(R_A+R_B)C$ です。次に C は $R_B$ と 7 番放電トランジスタを通って $\\frac{2}{3}V_{CC}$ から $\\frac{1}{3}V_{CC}$ まで放電し、出力は Low で $t_L=R_BC\\ln2\\approx0.693R_BC$ です。したがって $T=t_H+t_L\\approx0.693(R_A+2R_B)C\\approx0.7(R_A+2R_B)C$、$f\\approx\\frac{1.44}{(R_A+2R_B)C}$、デューティ比 $q=\\frac{R_A+R_B}{R_A+2R_B}$ は常に 50% を超えます。典型例：$V_{CC}=5$ V、$R_A=15$ kΩ、$R_B=25$ kΩ、$C=0.033$ µF のとき $R_A+2R_B=65$ kΩ なので、$T\\approx0.693\\times65\\text{ kΩ}\\times0.033\\text{ µF}\\approx1.49$ ms（0.7 の近似で約 1.50 ms）、$f\\approx670$ Hz、$q=\\frac{15+25}{65}\\approx61.5\\%$ です。',
+        ko: '표준 배선은 $R_A$를 VCC–7번 핀, $R_B$를 7번 핀–6/2번 핀, C를 6/2번 핀–접지에 연결하고 4번 핀을 VCC에 연결합니다. 충전 시에는 $R_A+R_B$를 지나는 전류가 C를 $\\frac{1}{3}V_{CC}$에서 $\\frac{2}{3}V_{CC}$까지 충전하며 이 구간의 출력은 High이고 $t_H=(R_A+R_B)C\\ln2\\approx0.693(R_A+R_B)C$입니다. 이어서 C는 $R_B$와 7번 방전 트랜지스터를 거쳐 $\\frac{2}{3}V_{CC}$에서 $\\frac{1}{3}V_{CC}$까지 방전하며 출력은 Low이고 $t_L=R_BC\\ln2\\approx0.693R_BC$입니다. 따라서 $T=t_H+t_L\\approx0.693(R_A+2R_B)C\\approx0.7(R_A+2R_B)C$, $f\\approx\\frac{1.44}{(R_A+2R_B)C}$이며 듀티비 $q=\\frac{R_A+R_B}{R_A+2R_B}$는 항상 50%보다 큽니다. 대표 예제 예: $V_{CC}=5$ V, $R_A=15$ kΩ, $R_B=25$ kΩ, $C=0.033$ µF이면 $R_A+2R_B=65$ kΩ이므로 $T\\approx0.693\\times65\\text{ kΩ}\\times0.033\\text{ µF}\\approx1.49$ ms(0.7 근사로 약 1.50 ms), $f\\approx670$ Hz, $q=\\frac{15+25}{65}\\approx61.5\\%$입니다.',
       },
     },
     {
@@ -292,7 +292,7 @@ const timer555: ComponentDoc = {
       '功能表先看 4 脚：RD′=0 时输出低、7 脚放电导通；RD′=1 时阈值 6 脚（>2/3 VCC 复位）优先于触发 2 脚（<1/3 VCC 置位）；5 脚接 VIC 时阈值为 VIC 和 VIC/2。5 脚不用经 0.01 µF 接地，4 脚不用接高电平。',
       '多谐：$t_H\\approx0.7(R_A+R_B)C$、$t_L\\approx0.7R_BC$、$T\\approx0.7(R_A+2R_B)C$、$f\\approx1.44/[(R_A+2R_B)C]$、$q=(R_A+R_B)/(R_A+2R_B)>50\\%$；$R_B$ 在周期中出现两次。',
       '单稳：$t_w\\approx1.1RC$，只由 R、C 决定，与触发脉冲幅度和宽度无关，但触发负脉冲必须窄于 $t_w$ 并及时回到高电平；推导用 $V_{CC}(1-e^{-t/RC})=2V_{CC}/3$。',
-      '施密特：2、6 脚并接作输入，$V_{T+}=\\frac{2}{3}V_{CC}$、$V_{T-}=\\frac{1}{3}V_{CC}$、$\\Delta V_T=\\frac{1}{3}V_{CC}$。真题：$R_A=15$ kΩ、$R_B=25$ kΩ、$C=0.033$ µF → $T\\approx1.49$ ms（约 1.5 ms）、$f\\approx670$ Hz、$q=40/65\\approx61.5\\%$。',
+      '施密特：2、6 脚并接作输入，$V_{T+}=\\frac{2}{3}V_{CC}$、$V_{T-}=\\frac{1}{3}V_{CC}$、$\\Delta V_T=\\frac{1}{3}V_{CC}$。典型例：$R_A=15$ kΩ、$R_B=25$ kΩ、$C=0.033$ µF → $T\\approx1.49$ ms（约 1.5 ms）、$f\\approx670$ Hz、$q=40/65\\approx61.5\\%$。',
     ],
     en: [
       'Read the function table from pin 4 first: RD′=0 gives output low and discharge on; with RD′=1 the pin 6 threshold (>2/3 VCC resets) outranks the pin 2 trigger (<1/3 VCC sets); with VIC on pin 5 the thresholds are VIC and VIC/2. Bypass unused pin 5 with 0.01 µF and tie unused pin 4 high.',
@@ -304,13 +304,13 @@ const timer555: ComponentDoc = {
       '機能表は 4 番ピンから読む：RD′=0 なら出力 Low・7 番放電オン。RD′=1 では 6 番ピンの閾値（>2/3 VCC でリセット）が 2 番ピンのトリガ（<1/3 VCC でセット）より優先。5 番ピンに VIC を加えると閾値は VIC と VIC/2。未使用の 5 番は 0.01 µF で接地、4 番は High へ。',
       '無安定：$t_H\\approx0.7(R_A+R_B)C$、$t_L\\approx0.7R_BC$、$T\\approx0.7(R_A+2R_B)C$、$f\\approx1.44/[(R_A+2R_B)C]$、$q=(R_A+R_B)/(R_A+2R_B)>50\\%$。$R_B$ は周期に 2 回現れます。',
       '単安定：$t_w\\approx1.1RC$ は外付け R、C だけで決まり、トリガの振幅・幅には依存しません。ただし負トリガパルスは $t_w$ より短く、速やかに High へ戻すこと。導出は $V_{CC}(1-e^{-t/RC})=2V_{CC}/3$。',
-      'シュミット：2、6 番を並接して入力とし、$V_{T+}=\\frac{2}{3}V_{CC}$、$V_{T-}=\\frac{1}{3}V_{CC}$、$\\Delta V_T=\\frac{1}{3}V_{CC}$。過去問：$R_A=15$ kΩ、$R_B=25$ kΩ、$C=0.033$ µF → $T\\approx1.49$ ms（約 1.5 ms）、$f\\approx670$ Hz、$q=40/65\\approx61.5\\%$。',
+      'シュミット：2、6 番を並接して入力とし、$V_{T+}=\\frac{2}{3}V_{CC}$、$V_{T-}=\\frac{1}{3}V_{CC}$、$\\Delta V_T=\\frac{1}{3}V_{CC}$。典型例：$R_A=15$ kΩ、$R_B=25$ kΩ、$C=0.033$ µF → $T\\approx1.49$ ms（約 1.5 ms）、$f\\approx670$ Hz、$q=40/65\\approx61.5\\%$。',
     ],
     ko: [
       '기능표는 4번 핀부터 읽습니다. RD′=0이면 출력 Low·7번 방전 온. RD′=1이면 6번 핀 문턱(>2/3 VCC에서 리셋)이 2번 핀 트리거(<1/3 VCC에서 세트)보다 우선합니다. 5번 핀에 VIC를 가하면 문턱은 VIC와 VIC/2입니다. 안 쓰는 5번은 0.01 µF로 접지, 4번은 High에 연결합니다.',
       '비안정: $t_H\\approx0.7(R_A+R_B)C$, $t_L\\approx0.7R_BC$, $T\\approx0.7(R_A+2R_B)C$, $f\\approx1.44/[(R_A+2R_B)C]$, $q=(R_A+R_B)/(R_A+2R_B)>50\\%$. $R_B$는 주기에 두 번 나타납니다.',
       '단안정: $t_w\\approx1.1RC$는 외부 R, C만으로 정해지고 트리거 진폭·폭에는 무관합니다. 단, 음의 트리거 펄스는 $t_w$보다 짧고 빨리 High로 돌아와야 합니다. 유도는 $V_{CC}(1-e^{-t/RC})=2V_{CC}/3$.',
-      '슈미트: 2, 6번을 묶어 입력으로 쓰고 $V_{T+}=\\frac{2}{3}V_{CC}$, $V_{T-}=\\frac{1}{3}V_{CC}$, $\\Delta V_T=\\frac{1}{3}V_{CC}$입니다. 기출: $R_A=15$ kΩ, $R_B=25$ kΩ, $C=0.033$ µF → $T\\approx1.49$ ms(약 1.5 ms), $f\\approx670$ Hz, $q=40/65\\approx61.5\\%$.',
+      '슈미트: 2, 6번을 묶어 입력으로 쓰고 $V_{T+}=\\frac{2}{3}V_{CC}$, $V_{T-}=\\frac{1}{3}V_{CC}$, $\\Delta V_T=\\frac{1}{3}V_{CC}$입니다. 대표 예제: $R_A=15$ kΩ, $R_B=25$ kΩ, $C=0.033$ µF → $T\\approx1.49$ ms(약 1.5 ms), $f\\approx670$ Hz, $q=40/65\\approx61.5\\%$.',
     ],
   },
   quiz: [
@@ -385,7 +385,7 @@ const timer555: ComponentDoc = {
     '数字电子技术 · 第9章 脉冲波形的变换与产生（555 定时器）',
     '核心讲义 · 数电 五、脉冲波形的产生与整形：555 定时器（5.1 内部结构与功能表）',
     '核心讲义 · 数电 五、脉冲波形的产生与整形：555 定时器（5.2 施密特、单稳、多谐；5.3 设计型小题）',
-    '核心讲义 · 数电 五、脉冲波形的产生与整形：555 定时器（真题计算 2018–2019 第 5.7 题）',
+    '核心讲义 · 数电 五、脉冲波形的产生与整形：555 定时器（典型题计算 2018–2019 第 5.7 题）',
   ],
 };
 
