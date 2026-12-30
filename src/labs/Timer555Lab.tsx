@@ -1144,11 +1144,11 @@ export function Timer555Lab(_props: LabProps) {
                   tone="signal"
                   hint={L('放电时间', 'discharge time', '放電時間', '방전 시간')}
                 />
-                <Readout label="T · 周期" value={fmtTime(ast.T)} tone="ink" hint="tH + tL" />
-                <Readout label="f · 频率" value={fmtFreq(ast.f)} tone="logic" hint="1 / T" />
+                <Readout label={L('T · 周期', 'T · period', 'T · 周期', 'T · 주기')} value={fmtTime(ast.T)} tone="ink" hint="tH + tL" />
+                <Readout label={L('f · 频率', 'f · frequency', 'f · 周波数', 'f · 주파수')} value={fmtFreq(ast.f)} tone="logic" hint="1 / T" />
                 <Readout
                   className="col-span-2"
-                  label="D · 占空比"
+                  label={L('D · 占空比', 'D · duty cycle', 'D · デューティ比', 'D · 듀티비')}
                   value={`${(ast.duty * 100).toFixed(1)} %`}
                   tone="volt"
                   hint={L('恒大于 50%（充电路径多一个 RA）', 'Always above 50% (RA is in the charge path only)', '常に 50% 超（充電経路にだけ RA が入る）', '항상 50% 초과 (충전 경로에만 RA 포함)')}
