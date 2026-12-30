@@ -1,5 +1,7 @@
 # Circuit Atlas · 电路图鉴
 
+**在线体验：** https://ziyuw-plank.github.io/Fundamentals-of-Electronic-Technology/
+
 一个面向初学者的交互式模拟电子技术与数字电子技术元件图鉴。每个元件都有：
 
 - **原理图**：第一屏直接给出该元件/电路的典型原理图，而不是只放文字。
@@ -34,7 +36,7 @@ npm run validate:content  # 校验 49 个元件的数据完整性
 
 ## 部署到 GitHub Pages
 
-仓库已包含 `.github/workflows/deploy.yml`，推送到 `main` 后自动构建并部署。
+仓库已包含 `.github/workflows/deploy.yml`，推送到 `main` 后自动构建并部署（当前已启用并上线）。
 
 1. 打开仓库 **Settings → Pages**。
 2. 在 **Build and deployment → Source** 选择 **GitHub Actions**。
