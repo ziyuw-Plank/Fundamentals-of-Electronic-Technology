@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -6,21 +6,26 @@ import {
   ArrowRight,
   Bookmark,
   BookmarkCheck,
+  Box,
   Check,
   CheckCircle2,
+  ChevronDown,
   ChevronRight,
+  CircuitBoard,
   Copy,
   Cpu,
   GraduationCap,
+  LayoutGrid,
   Lightbulb,
   ListChecks,
   Radio,
+  Sigma,
   SlidersHorizontal,
   Sparkles,
   Wrench,
   Zap,
 } from 'lucide-react';
-import { useLang } from '../i18n/LanguageContext';
+import { useLang, useL } from '../i18n/LanguageContext';
 import { chapters } from '../data/chapters';
 import { getComponent, getNeighbours, getRelatedComponents } from '../data/components';
 import { useProgress } from '../lib/progress';
@@ -29,114 +34,139 @@ import { CategoryBadge, CourseBadge, LevelBadge } from '../components/ui/Badges'
 import { Formula, MathText } from '../components/ui/MathText';
 import { ComponentCard } from '../components/ui/ComponentCard';
 import Component3D from '../components/three/Component3D';
+import CircuitPreview from '../components/schematic/CircuitPreview';
 import { LabRenderer } from '../labs/registry';
 import Quiz from '../components/detail/Quiz';
 import NotFoundPage from './NotFoundPage';
 
-const NAV_ITEMS = [
-  { id: 'zero', key: 'detail.fromZero' },
-  { id: 'principle', key: 'detail.principleLabel' },
-  { id: 'formulas', key: 'detail.formulasLabel' },
-  { id: 'pins', key: 'detail.pinsLabel' },
-  { id: 'apps', key: 'detail.applicationsLabel' },
-  { id: 'quiz', key: 'detail.quizLabel' },
-  { id: 'related', key: 'detail.relatedLabel' },
-];
+type TabId = 'formulas' | 'pins' | 'apps' | 'exam' | 'quiz';
 
-function BlockHeading({ num, overline, title, desc, action }: { num: string; overline: string; title: string; desc?: string; action?: React.ReactNode }) {
+function ReadCard({ label, text, icon, tone, lines = 4 }: { label: string; text: string; icon: ReactNode; tone: 'signal' | 'teal'; lines?: number }) {
+  const L = useL();
+  const [open, setOpen] = useState(false);
+  const long = text.length > 150;
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <div className="flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-ink/40">
-          <span className="text-signal">{num}</span>
-          <span className="h-px w-5 bg-ink/20" />
-          <span>{overline}</span>
-        </div>
-        <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-ink sm:text-[1.8rem]">{title}</h2>
-        {desc && <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-ink/55">{desc}</p>}
+    <div
+      className={cn(
+        'relative overflow-hidden rounded-2xl border p-5 sm:p-6',
+        tone === 'signal' ? 'border-signal/20 bg-gradient-to-br from-signal-soft/70 via-paper-50 to-paper-50' : 'border-ink/10 bg-paper-50',
+      )}
+    >
+      <div className={cn('flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.16em]', tone === 'signal' ? 'text-signal-dark' : 'text-ink/45')}>
+        {icon} {label}
       </div>
-      {action}
+      <p className={cn('mt-3 text-[14.5px] leading-[1.85] text-ink/78', !open && lines === 4 && 'line-clamp-4', !open && lines === 5 && 'line-clamp-5')}>
+        <MathText text={text} />
+      </p>
+      {long && (
+        <button type="button" onClick={() => setOpen((v) => !v)} className="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-signal-dark hover:underline">
+          {open ? L('收起', 'Show less', '折りたたむ', '접기') : L('展开读完', 'Read more', '続きを読む', '더 보기')}
+          <ChevronDown className={cn('h-3.5 w-3.5 transition-transform', open && 'rotate-180')} />
+        </button>
+      )}
     </div>
   );
 }
 
-export default function ComponentPage() {
-  const { id } = useParams();
-  const doc = getComponent(id);
-  const { lang, t, pick, pickList } = useLang();
+function StepAccordion({ steps }: { steps: { title: string; text: string }[] }) {
+  const L = useL();
+  const [open, setOpen] = useState<number[]>([0]);
+  const allOpen = open.length === steps.length;
+  const toggle = (i: number) => setOpen((prev) => (prev.includes(i) ? prev.filter((x) => x !== i) : [...prev, i]));
+  return (
+    <div>
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <p className="text-xs text-ink/50">{L('先看每一步的标题，想深入再点开——不用一口气读完。', 'Skim the step titles first, then open only what you want to dig into.', 'まず各ステップの見出しを眺め、気になるところだけ開いてください。', '각 단계 제목을 먼저 훑고, 궁금한 부분만 펼쳐 보세요.')}</p>
+        <button
+          type="button"
+          onClick={() => setOpen(allOpen ? [0] : steps.map((_, i) => i))}
+          className="shrink-0 rounded-full border border-ink/12 bg-white/70 px-3 py-1.5 text-[11px] font-semibold text-ink/65 hover:border-ink/30 hover:text-ink"
+        >
+          {allOpen ? L('收起全部', 'Collapse all', 'すべて閉じる', '모두 접기') : L('展开全部', 'Expand all', 'すべて開く', '모두 펼치기')}
+        </button>
+      </div>
+      <div className="space-y-2.5">
+        {steps.map((step, i) => {
+          const isOpen = open.includes(i);
+          return (
+            <div key={i} className={cn('overflow-hidden rounded-2xl border bg-paper-50 transition-all', isOpen ? 'border-ink/20 shadow-card' : 'border-ink/10')}>
+              <button type="button" onClick={() => toggle(i)} className="flex w-full items-center gap-3.5 px-4 py-3.5 text-left sm:px-5" aria-expanded={isOpen}>
+                <span className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-xl font-mono text-[11px] font-bold transition-colors', isOpen ? 'bg-signal text-white' : 'bg-ink/[0.06] text-ink/55')}>
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <span className="min-w-0 flex-1 font-display text-[15px] font-bold leading-snug text-ink sm:text-base">
+                  <MathText text={step.title} />
+                </span>
+                <ChevronDown className={cn('h-4 w-4 shrink-0 text-ink/35 transition-transform', isOpen && 'rotate-180')} />
+              </button>
+              {isOpen && (
+                <div className="border-t border-ink/8 px-4 pb-5 pl-[4.2rem] pr-5 pt-4 text-[14px] leading-[1.85] text-ink/70 sm:px-5 sm:pl-[4.7rem]">
+                  <MathText text={step.text} />
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function ComponentContent({ doc }: { doc: NonNullable<ReturnType<typeof getComponent>> }) {
+  const { t, pick, pickList } = useLang();
+  const L = useL();
   const progress = useProgress();
-  const [activeSection, setActiveSection] = useState('zero');
-  const [copiedFormula, setCopiedFormula] = useState<number | null>(null);
+  const [media, setMedia] = useState<'schematic' | '3d'>('schematic');
+  const [tab, setTab] = useState<TabId>('formulas');
+  const [copied, setCopied] = useState<number | null>(null);
 
-  const chapter = useMemo(() => chapters.find((c) => c.id === doc?.chapter), [doc?.chapter]);
-  const neighbours = doc ? getNeighbours(doc.id) : {};
-  const related = doc ? getRelatedComponents(doc.id) : [];
+  const chapter = chapters.find((c) => c.id === doc.chapter);
+  const neighbours = getNeighbours(doc.id);
+  const related = getRelatedComponents(doc.id);
+  const learned = progress.isLearned(doc.id);
+  const bookmarked = progress.isBookmarked(doc.id);
+  const quizResult = progress.quiz[doc.id];
+  const appIcons = [Cpu, Zap, Radio, Wrench];
 
-  useEffect(() => {
-    if (!doc) return;
-    setActiveSection('zero');
-    setCopiedFormula(null);
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible[0]) setActiveSection(visible[0].target.id);
-      },
-      { rootMargin: '-18% 0px -68% 0px', threshold: 0 },
-    );
-    NAV_ITEMS.forEach((item) => {
-      const el = document.getElementById(item.id);
-      if (el) observer.observe(el);
-    });
-    return () => observer.disconnect();
-  }, [doc?.id]);
-
-  if (!doc) return <NotFoundPage />;
-
-  const scrollTo = (sectionId: string) => {
-    const el = document.getElementById(sectionId);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
+  const tabs: { id: TabId; label: string; icon: ReactNode; count?: number }[] = [
+    { id: 'formulas', label: L('核心公式', 'Formulas', '公式', '핵심 공식'), icon: <Sigma className="h-3.5 w-3.5" />, count: doc.formulas.length },
+    { id: 'pins', label: L('引脚与参数', 'Pins & specs', 'ピンと仕様', '핀과 사양'), icon: <LayoutGrid className="h-3.5 w-3.5" /> },
+    { id: 'apps', label: L('应用与避坑', 'Uses & traps', '用途と注意', '활용과 함정'), icon: <Wrench className="h-3.5 w-3.5" /> },
+    { id: 'exam', label: L('考场速记', 'Exam hits', '試験対策', '시험 포인트'), icon: <GraduationCap className="h-3.5 w-3.5" /> },
+    { id: 'quiz', label: L('自测', 'Self-check', 'セルフチェック', '자가 점검'), icon: <ListChecks className="h-3.5 w-3.5" />, count: quizResult?.correct },
+  ];
 
   const copyFormula = async (tex: string, idx: number) => {
     try {
       await navigator.clipboard.writeText(tex);
-      setCopiedFormula(idx);
-      window.setTimeout(() => setCopiedFormula((v) => (v === idx ? null : v)), 1600);
+      setCopied(idx);
+      window.setTimeout(() => setCopied((v) => (v === idx ? null : v)), 1500);
     } catch {
       /* clipboard unavailable */
     }
   };
 
-  const learned = progress.isLearned(doc.id);
-  const bookmarked = progress.isBookmarked(doc.id);
-  const appIcons = [Cpu, Zap, Radio, Wrench];
-  const quizResult = progress.quiz[doc.id];
-
   return (
     <div className="pb-6">
-      {/* Top breadcrumb */}
+      {/* Breadcrumb */}
       <div className="container-page flex flex-wrap items-center justify-between gap-3 pb-4 pt-6 text-xs text-ink/50">
         <nav className="flex min-w-0 items-center gap-1.5" aria-label="Breadcrumb">
           <Link to="/catalog" className="shrink-0 font-medium transition-colors hover:text-ink">{t('detail.breadcrumbCatalog')}</Link>
           <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-50" />
           {chapter && (
             <>
-              <Link to={`/learn?chapter=${chapter.id}`} className="hidden truncate font-medium transition-colors hover:text-ink sm:inline">
-                {pick(chapter.title)}
-              </Link>
+              <Link to={`/learn?chapter=${chapter.id}`} className="hidden truncate font-medium transition-colors hover:text-ink sm:inline">{pick(chapter.title)}</Link>
               <ChevronRight className="hidden h-3.5 w-3.5 shrink-0 opacity-50 sm:inline" />
             </>
           )}
           <span className="truncate font-semibold text-ink/80">{pick(doc.name)}</span>
         </nav>
-        <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-ink/35">
-          <span>No. {String(doc.order).padStart(2, '0')} / {String(45).padStart(2, '0')}</span>
-        </div>
+        <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink/35">No. {String(doc.order).padStart(2, '0')} / 45</div>
       </div>
 
-      {/* HERO */}
+      {/* HERO: concise text + circuit schematic / 3D */}
       <section className="container-page">
-        <div className="grid items-stretch gap-6 lg:grid-cols-[1.02fr_0.98fr] lg:gap-8">
+        <div className="grid items-stretch gap-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-8">
           <div className="flex min-w-0 flex-col justify-center">
             <div className="flex flex-wrap items-center gap-2">
               <CourseBadge course={doc.course} solid />
@@ -144,77 +174,92 @@ export default function ComponentPage() {
               <LevelBadge level={doc.level} />
             </div>
             {chapter && (
-              <div className="mt-5 flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-ink/45">
+              <div className="mt-4 flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-ink/45">
                 <span className={cn('h-1.5 w-1.5 rounded-full', chapter.course === 'analog' ? 'bg-current' : 'bg-logic')} />
                 {chapter.course === 'analog' ? t('common.analogShort') : t('common.digitalShort')} {String(chapter.number).padStart(2, '0')} · {pick(chapter.title)}
               </div>
             )}
-            <h1 className="mt-2 font-display text-[2.6rem] font-bold leading-[1.02] tracking-[-0.035em] text-ink sm:text-[3.4rem] lg:text-[3.9rem]">
-              {pick(doc.name)}
-            </h1>
-            <div className="mt-2 font-mono text-[12px] font-medium uppercase tracking-[0.14em] text-ink/40">{pick(doc.alias)}</div>
-            <p className="mt-5 max-w-xl text-[16px] leading-relaxed text-ink/70 sm:text-[17px]">
+            <h1 className="mt-2 font-display text-[2.5rem] font-bold leading-[1.03] tracking-[-0.035em] text-ink sm:text-[3.1rem] lg:text-[3.5rem]">{pick(doc.name)}</h1>
+            <div className="mt-2 font-mono text-[11.5px] font-medium uppercase tracking-[0.13em] text-ink/40">{pick(doc.alias)}</div>
+            <p className="mt-4 max-w-xl text-[15.5px] leading-relaxed text-ink/70">
               <MathText text={pick(doc.tagline)} />
             </p>
 
-            <div className="mt-6 flex flex-wrap items-center gap-2.5">
+            <div className="mt-5 flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
                 onClick={() => progress.toggleLearned(doc.id)}
-                className={cn(
-                  'btn btn-sm !px-4 !py-2.5',
-                  learned ? 'bg-[#1e7a43] text-white shadow-sm hover:bg-[#176236]' : 'bg-ink text-paper-50 hover:bg-ink-800',
-                )}
+                className={cn('btn btn-sm !px-4 !py-2.5', learned ? 'bg-[#1e7a43] text-white hover:bg-[#176236]' : 'bg-ink text-paper-50 hover:bg-ink-800')}
               >
                 {learned ? <CheckCircle2 className="h-4 w-4" /> : <Check className="h-4 w-4" />}
                 {learned ? t('common.learned') : t('common.markLearned')}
               </button>
-              <button
-                type="button"
-                onClick={() => progress.toggleBookmark(doc.id)}
-                className={cn('btn-outline btn-sm !px-4 !py-2.5', bookmarked && '!border-signal !bg-signal-soft !text-signal-dark')}
-              >
+              <button type="button" onClick={() => progress.toggleBookmark(doc.id)} className={cn('btn-outline btn-sm !px-4 !py-2.5', bookmarked && '!border-signal !bg-signal-soft !text-signal-dark')}>
                 {bookmarked ? <BookmarkCheck className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}
                 {bookmarked ? t('common.bookmarked') : t('common.bookmark')}
               </button>
-              <button type="button" onClick={() => scrollTo('lab-anchor')} className="btn-ghost btn-sm !px-3 !py-2.5">
+              <a href="#lab-anchor" className="btn-ghost btn-sm !px-3 !py-2.5">
                 <SlidersHorizontal className="h-4 w-4" /> {t('detail.exploreLab')}
-              </button>
+              </a>
             </div>
 
             {doc.formulas[0] && (
-              <div className="mt-7 flex max-w-xl items-center gap-4 rounded-2xl border border-ink/10 bg-paper-50/80 p-3.5 pr-5">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-signal-soft text-signal-dark">
-                  <Sparkles className="h-4 w-4" />
-                </div>
+              <div className="mt-6 flex max-w-xl items-center gap-3.5 rounded-2xl border border-ink/10 bg-paper-50/85 p-3 pr-4">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-signal-soft text-signal-dark"><Sparkles className="h-4 w-4" /></div>
                 <div className="min-w-0">
-                  <div className="font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-ink/40">{t('detail.coreEquation')}</div>
-                  <div className="mt-0.5 overflow-x-auto text-[15px] text-ink">
-                    <Formula tex={doc.formulas[0].tex} />
-                  </div>
+                  <div className="font-mono text-[9px] font-bold uppercase tracking-[0.15em] text-ink/40">{t('detail.coreEquation')}</div>
+                  <div className="mt-0.5 overflow-x-auto text-[14.5px] text-ink"><Formula tex={doc.formulas[0].tex} /></div>
                 </div>
               </div>
             )}
           </div>
 
-          {/* 3D panel */}
-          <div className="relative min-w-0 overflow-hidden rounded-[1.75rem] border border-white/10 bg-[#0b1824] p-2 text-paper-50 shadow-lift">
-            <div className="flex items-center justify-between gap-2 px-3 pb-1 pt-2">
-              <div className="flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-paper/55">
-                <span className="h-1.5 w-1.5 rounded-full bg-current-light" />
-                {t('detail.threeD')}
+          {/* Media panel: schematic first, 3D optional */}
+          <div className="flex min-w-0 flex-col overflow-hidden rounded-[1.75rem] border border-ink/10 bg-paper-50 shadow-card">
+            <div className="flex items-center justify-between gap-3 border-b border-ink/10 px-3 py-2.5 sm:px-4">
+              <div className="flex items-center gap-1 rounded-full bg-ink/[0.055] p-1">
+                <button
+                  type="button"
+                  onClick={() => setMedia('schematic')}
+                  className={cn('inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all', media === 'schematic' ? 'bg-ink text-paper-50 shadow-sm' : 'text-ink/55 hover:text-ink')}
+                >
+                  <CircuitBoard className="h-3.5 w-3.5" /> {L('原理图', 'Schematic', '回路図', '회로도')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMedia('3d')}
+                  className={cn('inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all', media === '3d' ? 'bg-ink text-paper-50 shadow-sm' : 'text-ink/55 hover:text-ink')}
+                >
+                  <Box className="h-3.5 w-3.5" /> {L('3D 实物', '3D part', '3D 実物', '3D 실물')}
+                </button>
               </div>
-              <span className="hidden font-mono text-[9px] uppercase tracking-[0.14em] text-paper/35 sm:block">{doc.model3d.label}</span>
+              <span className="hidden font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink/35 sm:block">{media === 'schematic' ? 'SCHEMATIC' : doc.model3d.label}</span>
             </div>
-            <div className="overflow-hidden rounded-[1.35rem]">
-              <Component3D model={doc.model3d} pins={doc.pins} />
-            </div>
+            {media === 'schematic' ? (
+              <>
+                <div className="flex flex-1 items-center bg-[#fbfaf6] p-2 sm:p-3">
+                  <CircuitPreview doc={doc} />
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ink/10 px-4 py-2.5 text-[11px] text-ink/45">
+                  <span>{L('原理示意图 · 下方实验台可拖动参数', 'Schematic overview · interactive bench below', '回路図の概要 · 下の実験台で操作できます', '회로도 개요 · 아래 실험대에서 조작할 수 있습니다')}</span>
+                  <button type="button" onClick={() => setMedia('3d')} className="inline-flex items-center gap-1 font-semibold text-ink/55 hover:text-ink">
+                    {L('旋转 3D 实物', 'Spin the 3D part', '3D 実物を回す', '3D 실물 돌려보기')} <ArrowRight className="h-3 w-3" />
+                  </button>
+                </div>
+              </>
+            ) : (
+              <div className="flex flex-1 flex-col bg-[#0b1824] p-2">
+                <div className="min-h-[360px] flex-1 overflow-hidden rounded-[1.35rem]">
+                  <Component3D model={doc.model3d} pins={doc.pins} />
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </section>
 
       {/* LAB */}
-      <section id="lab-anchor" className="container-page mt-12 scroll-mt-24 sm:mt-16">
+      <section id="lab-anchor" className="container-page mt-10 scroll-mt-24 sm:mt-12">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div>
             <span className="eyebrow"><span className="h-px w-5 bg-current opacity-60" /> Interactive Bench</span>
@@ -226,302 +271,199 @@ export default function ComponentPage() {
         <LabRenderer engine={doc.lab.engine} config={doc.lab.config} />
       </section>
 
-      {/* BODY */}
-      <div className="container-page mt-14 sm:mt-16">
-        {/* mobile toc */}
-        <div className="no-scrollbar sticky top-16 z-30 -mx-5 mb-8 flex gap-1.5 overflow-x-auto border-y border-ink/10 bg-paper/92 px-5 py-2.5 backdrop-blur lg:hidden">
-          {NAV_ITEMS.map((item) => (
+      {/* ZERO: short, scannable */}
+      <section id="zero" className="container-page mt-14 scroll-mt-24">
+        <div className="mb-5 flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-ink/40">
+          <span className="text-signal">01</span><span className="h-px w-5 bg-ink/20" /><span>{t('detail.fromZero')}</span>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2">
+          <ReadCard label={t('detail.analogyLabel')} text={pick(doc.analogy)} icon={<Lightbulb className="h-4 w-4" />} tone="signal" lines={4} />
+          <ReadCard label={t('detail.overviewLabel')} text={pick(doc.overview)} icon={<Sparkles className="h-4 w-4" />} tone="teal" lines={5} />
+        </div>
+      </section>
+
+      {/* STEPS: accordion, no wall of text */}
+      <section id="principle" className="container-page mt-10 scroll-mt-24">
+        <div className="mb-5 flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-ink/40">
+          <span className="text-signal">02</span><span className="h-px w-5 bg-ink/20" /><span>{t('detail.principleLabel')}</span>
+          <span className="ml-auto normal-case tracking-normal text-ink/35">{doc.principle.length} {L('步', 'steps', 'ステップ', '단계')}</span>
+        </div>
+        <StepAccordion steps={doc.principle.map((s) => ({ title: pick(s.title), text: pick(s.text) }))} />
+      </section>
+
+      {/* DEEP DIVE TABS */}
+      <section id="deep" className="container-page mt-12 scroll-mt-24">
+        <div className="mb-5 flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-ink/40">
+          <span className="text-signal">03</span><span className="h-px w-5 bg-ink/20" /><span>{L('按需深入 · 点标签切换', 'Dig deeper · pick a tab', '必要に応じて · タブで切替', '필요할 때만 · 탭 전환')}</span>
+        </div>
+        <div className="no-scrollbar mb-5 flex gap-1.5 overflow-x-auto rounded-2xl border border-ink/10 bg-paper-50 p-1.5">
+          {tabs.map((tb) => (
             <button
-              key={item.id}
+              key={tb.id}
               type="button"
-              onClick={() => scrollTo(item.id)}
+              onClick={() => setTab(tb.id)}
               className={cn(
-                'shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors',
-                activeSection === item.id ? 'bg-ink text-paper-50' : 'text-ink/55 hover:bg-ink/5',
+                'inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-[13px] font-semibold transition-all',
+                tab === tb.id ? 'bg-ink text-paper-50 shadow-sm' : 'text-ink/55 hover:bg-ink/[0.045] hover:text-ink',
               )}
             >
-              {t(item.key)}
+              {tb.icon}
+              {tb.label}
+              {typeof tb.count === 'number' && tb.count > 0 && (
+                <span className={cn('ml-0.5 rounded-full px-1.5 py-0.5 font-mono text-[9px] font-bold', tab === tb.id ? 'bg-white/15 text-paper-50' : 'bg-ink/[0.07] text-ink/50')}>{tb.count}</span>
+              )}
             </button>
           ))}
         </div>
 
-        <div className="grid gap-10 lg:grid-cols-[208px_minmax(0,1fr)] xl:gap-14">
-          {/* sidebar */}
-          <aside className="hidden lg:block">
-            <div className="sticky top-24">
-              <div className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-ink/35">{t('detail.mobileJump')}</div>
-              <nav className="mt-3 space-y-0.5 border-l border-ink/10 pl-0">
-                {NAV_ITEMS.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => scrollTo(item.id)}
-                    className={cn(
-                      '-ml-px flex w-full items-center gap-2 border-l-2 py-2 pl-3.5 text-left text-[13px] font-medium transition-all',
-                      activeSection === item.id
-                        ? 'border-signal font-semibold text-ink'
-                        : 'border-transparent text-ink/50 hover:border-ink/30 hover:text-ink',
-                    )}
-                  >
-                    <span className="truncate">{t(item.key)}</span>
-                  </button>
-                ))}
-              </nav>
-
-              <div className="mt-6 rounded-2xl border border-ink/10 bg-paper-50 p-4">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-ink/40">{t('common.chapter')}</span>
-                  <span className="font-mono text-[10px] font-bold text-ink/50">{String(doc.order).padStart(2, '0')}/45</span>
-                </div>
-                {chapter && (
-                  <Link to={`/learn?chapter=${chapter.id}`} className="mt-2 block font-display text-sm font-bold leading-snug text-ink hover:text-signal-dark">
-                    {pick(chapter.title)}
-                  </Link>
-                )}
-                <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-ink/10">
-                  <div className="h-full rounded-full bg-gradient-to-r from-signal to-volt transition-all duration-500" style={{ width: `${(doc.order / 45) * 100}%` }} />
-                </div>
-                {quizResult && (
-                  <div className="mt-3 flex items-center gap-1.5 text-[11px] text-ink/50">
-                    <ListChecks className="h-3.5 w-3.5 text-[#1e7a43]" />
-                    {t('detail.quizScore', { a: quizResult.correct, b: quizResult.total })}
+        {tab === 'formulas' && (
+          <div className="grid gap-4 md:grid-cols-2">
+            {doc.formulas.map((f, i) => (
+              <div key={i} className={cn('flex flex-col overflow-hidden rounded-2xl border border-ink/10 bg-paper-50 shadow-sm', doc.formulas.length % 2 === 1 && i === doc.formulas.length - 1 && 'md:col-span-2')}>
+                <div className="flex items-center justify-between gap-3 border-b border-ink/8 px-4 py-3 sm:px-5">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span className="inline-flex h-6 shrink-0 items-center rounded-md bg-ink px-1.5 font-mono text-[10px] font-bold text-paper-50">F{i + 1}</span>
+                    <h3 className="truncate font-display text-sm font-bold text-ink"><MathText text={pick(f.title)} /></h3>
                   </div>
-                )}
+                  <button type="button" onClick={() => copyFormula(f.tex, i)} className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[10px] font-semibold text-ink/40 hover:bg-ink/5 hover:text-ink" aria-label={t('common.copy')}>
+                    {copied === i ? <Check className="h-3.5 w-3.5 text-[#1e7a43]" /> : <Copy className="h-3.5 w-3.5" />}
+                    <span className="hidden sm:inline">{copied === i ? t('common.copied') : t('common.copy')}</span>
+                  </button>
+                </div>
+                <div className="flex flex-1 items-center overflow-x-auto bg-[#fbfaf6] px-4 py-5 sm:px-6">
+                  <Formula tex={f.tex} block className="w-full text-[15px] text-ink" />
+                </div>
+                <div className="border-t border-ink/8 px-4 py-3 text-[12.5px] leading-relaxed text-ink/60 sm:px-5"><MathText text={pick(f.note)} /></div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {tab === 'pins' && (
+          <div className="grid gap-5 xl:grid-cols-[1.08fr_0.92fr]">
+            <div className="overflow-hidden rounded-2xl border border-ink/10 bg-paper-50">
+              <div className="flex items-center justify-between border-b border-ink/8 bg-paper-100/50 px-5 py-3">
+                <span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-ink/45">{t('detail.pinsLabel')}</span>
+                <span className="font-mono text-[10px] text-ink/30">{doc.pins.length} pins</span>
+              </div>
+              <div className="divide-y divide-ink/8">
+                {doc.pins.map((pin, i) => (
+                  <div key={i} className="flex items-start gap-3 px-4 py-3.5 sm:px-5">
+                    <span className="mt-0.5 inline-flex min-w-[2.5rem] shrink-0 items-center justify-center rounded-lg border border-ink/10 bg-white px-2 py-1 font-mono text-[11px] font-bold text-ink shadow-sm">{pin.name}</span>
+                    <p className="min-w-0 flex-1 text-[13.5px] leading-relaxed text-ink/70"><MathText text={pick(pin.role)} /></p>
+                  </div>
+                ))}
               </div>
             </div>
-          </aside>
-
-          {/* CONTENT */}
-          <div className="min-w-0 space-y-16 sm:space-y-20">
-            {/* 01 ZERO */}
-            <section id="zero" className="scroll-mt-32">
-              <BlockHeading num="01" overline="Start from zero" title={t('detail.fromZero')} />
-              <div className="relative overflow-hidden rounded-[1.75rem] border border-signal/20 bg-gradient-to-br from-signal-soft/80 via-paper-50 to-paper-50 p-6 sm:p-8">
-                <div className="pointer-events-none absolute -right-2 -top-7 select-none font-display text-[130px] font-bold leading-none text-signal/10">“</div>
-                <div className="relative flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-signal-dark">
-                  <Lightbulb className="h-4 w-4" /> {t('detail.analogyLabel')}
-                </div>
-                <p className="relative mt-3 max-w-3xl font-display text-[17px] font-medium leading-[1.75] text-ink/90 sm:text-[19px]">
-                  <MathText text={pick(doc.analogy)} />
-                </p>
-              </div>
-              <div className="mt-4 rounded-2xl border border-ink/10 bg-paper-50 p-6 sm:p-7">
-                <div className="flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-ink/40">
-                  <span className="h-1.5 w-1.5 rounded-full bg-current" /> {t('detail.overviewLabel')}
-                </div>
-                <p className="mt-3 text-[15px] leading-[1.85] text-ink/75 sm:text-base">
-                  <MathText text={pick(doc.overview)} />
-                </p>
-              </div>
-            </section>
-
-            {/* 02 PRINCIPLE */}
-            <section id="principle" className="scroll-mt-32">
-              <BlockHeading num="02" overline="How it works" title={t('detail.principleLabel')} />
-              <div className="relative space-y-3.5">
-                <div className="absolute bottom-8 left-[19px] top-8 hidden w-px bg-gradient-to-b from-signal/40 via-ink/10 to-transparent sm:block" />
-                {doc.principle.map((step, i) => (
-                  <div key={i} className="group relative flex gap-4 sm:gap-5">
-                    <div className="relative z-10 hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-ink/10 bg-paper-50 font-mono text-[11px] font-bold text-ink/60 shadow-sm transition-colors group-hover:border-signal group-hover:bg-signal group-hover:text-white sm:flex">
-                      {String(i + 1).padStart(2, '0')}
-                    </div>
-                    <div className="min-w-0 flex-1 rounded-2xl border border-ink/10 bg-paper-50 p-5 transition-all duration-300 hover:border-ink/20 hover:shadow-card sm:p-6">
-                      <div className="flex items-baseline gap-2">
-                        <span className="font-mono text-[10px] font-bold text-signal sm:hidden">{String(i + 1).padStart(2, '0')}</span>
-                        <h3 className="font-display text-[16.5px] font-bold leading-snug text-ink sm:text-[17.5px]">
-                          <MathText text={pick(step.title)} />
-                        </h3>
-                      </div>
-                      <p className="mt-2.5 text-[14.5px] leading-[1.85] text-ink/70">
-                        <MathText text={pick(step.text)} />
-                      </p>
-                    </div>
+            <div className="rounded-2xl border border-ink/10 bg-paper-50 p-5 sm:p-6">
+              <div className="mb-4 flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-ink/45"><span className="h-1.5 w-1.5 rounded-full bg-volt" /> {t('detail.specsLabel')}</div>
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
+                {doc.specs.map((spec, i) => (
+                  <div key={i} className="rounded-xl border border-ink/8 bg-white/70 p-3.5">
+                    <div className="text-[10.5px] font-bold uppercase tracking-wider text-ink/40"><MathText text={pick(spec.label)} /></div>
+                    <div className="mt-1.5 text-[13.5px] font-semibold leading-snug text-ink/85"><MathText text={pick(spec.value)} /></div>
                   </div>
                 ))}
               </div>
-            </section>
-
-            {/* 03 FORMULAS */}
-            <section id="formulas" className="scroll-mt-32">
-              <BlockHeading num="03" overline="Formulas decoded" title={t('detail.formulasLabel')} />
-              <div className="grid gap-4 md:grid-cols-2">
-                {doc.formulas.map((f, i) => (
-                  <div
-                    key={i}
-                    className={cn(
-                      'flex flex-col overflow-hidden rounded-2xl border border-ink/10 bg-paper-50 shadow-sm transition-shadow hover:shadow-card',
-                      doc.formulas.length % 2 === 1 && i === doc.formulas.length - 1 && 'md:col-span-2',
-                    )}
-                  >
-                    <div className="flex items-center justify-between gap-3 border-b border-ink/8 px-4 py-3 sm:px-5">
-                      <div className="flex min-w-0 items-center gap-2.5">
-                        <span className="inline-flex h-6 shrink-0 items-center rounded-md bg-ink px-1.5 font-mono text-[10px] font-bold text-paper-50">F{i + 1}</span>
-                        <h3 className="truncate font-display text-sm font-bold text-ink"><MathText text={pick(f.title)} /></h3>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => copyFormula(f.tex, i)}
-                        className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[10px] font-semibold text-ink/40 transition-colors hover:bg-ink/5 hover:text-ink"
-                        aria-label={t('common.copy')}
-                      >
-                        {copiedFormula === i ? <Check className="h-3.5 w-3.5 text-[#1e7a43]" /> : <Copy className="h-3.5 w-3.5" />}
-                        <span className="hidden sm:inline">{copiedFormula === i ? t('common.copied') : t('common.copy')}</span>
-                      </button>
-                    </div>
-                    <div className="flex flex-1 items-center overflow-x-auto bg-[#fbfaf6] px-4 py-5 sm:px-6">
-                      <Formula tex={f.tex} block className="w-full text-[15px] text-ink" />
-                    </div>
-                    <div className="border-t border-ink/8 px-4 py-3 text-[12.5px] leading-relaxed text-ink/60 sm:px-5">
-                      <MathText text={pick(f.note)} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            {/* 04 PINS & SPECS */}
-            <section id="pins" className="scroll-mt-32">
-              <BlockHeading num="04" overline="Hardware at a glance" title={t('detail.pinsLabel')} />
-              <div className="grid gap-5 xl:grid-cols-[1.08fr_0.92fr]">
-                <div className="overflow-hidden rounded-2xl border border-ink/10 bg-paper-50">
-                  <div className="flex items-center justify-between border-b border-ink/8 bg-paper-100/50 px-5 py-3">
-                    <span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-ink/45">{t('detail.pinsLabel')}</span>
-                    <span className="font-mono text-[10px] text-ink/30">{doc.pins.length} pins</span>
-                  </div>
-                  <div className="divide-y divide-ink/8">
-                    {doc.pins.map((pin, i) => (
-                      <div key={i} className="flex items-start gap-3 px-4 py-3.5 transition-colors hover:bg-paper-100/40 sm:px-5">
-                        <span className="mt-0.5 inline-flex min-w-[2.5rem] shrink-0 items-center justify-center rounded-lg border border-ink/10 bg-white px-2 py-1 font-mono text-[11px] font-bold text-ink shadow-sm">
-                          {pin.name}
-                        </span>
-                        <p className="min-w-0 flex-1 text-[13.5px] leading-relaxed text-ink/70">
-                          <MathText text={pick(pin.role)} />
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="rounded-2xl border border-ink/10 bg-paper-50 p-5 sm:p-6">
-                  <div className="mb-4 flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-ink/45">
-                    <span className="h-1.5 w-1.5 rounded-full bg-volt" /> {t('detail.specsLabel')}
-                  </div>
-                  <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
-                    {doc.specs.map((spec, i) => (
-                      <div key={i} className="rounded-xl border border-ink/8 bg-white/70 p-3.5">
-                        <div className="text-[10.5px] font-bold uppercase tracking-wider text-ink/40"><MathText text={pick(spec.label)} /></div>
-                        <div className="mt-1.5 text-[13.5px] font-semibold leading-snug text-ink/85"><MathText text={pick(spec.value)} /></div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            {/* 05 APPS & PITFALLS */}
-            <section id="apps" className="scroll-mt-32">
-              <BlockHeading num="05" overline="In the real world" title={t('detail.applicationsLabel')} />
-              <div className="grid gap-4 sm:grid-cols-2">
-                {doc.applications.map((app, i) => {
-                  const Icon = appIcons[i % appIcons.length];
-                  return (
-                    <div key={i} className="group rounded-2xl border border-ink/10 bg-paper-50 p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-ink/25 hover:shadow-card">
-                      <div className="flex items-center gap-3">
-                        <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-current-soft text-current-dark transition-transform group-hover:scale-105">
-                          <Icon className="h-4 w-4" />
-                        </span>
-                        <h3 className="font-display text-[15.5px] font-bold text-ink"><MathText text={pick(app.title)} /></h3>
-                      </div>
-                      <p className="mt-3 text-[13.5px] leading-relaxed text-ink/65"><MathText text={pick(app.text)} /></p>
-                    </div>
-                  );
-                })}
-              </div>
-
-              <div className="mt-6 overflow-hidden rounded-2xl border border-signal/20 bg-gradient-to-br from-[#fdf4ef] to-paper-50">
-                <div className="flex items-center gap-2.5 border-b border-signal/15 px-5 py-4 sm:px-6">
-                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-signal/12 text-signal-dark">
-                    <AlertTriangle className="h-4 w-4" />
-                  </span>
-                  <h3 className="font-display text-lg font-bold text-ink">{t('detail.pitfallsLabel')}</h3>
-                </div>
-                <div className="grid gap-x-8 gap-y-0 p-2 sm:grid-cols-2 sm:p-3">
-                  {doc.pitfalls.map((p, i) => (
-                    <div key={i} className="flex gap-3 rounded-xl p-3.5 transition-colors hover:bg-white/50 sm:p-4">
-                      <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-signal/12 font-mono text-[10px] font-bold text-signal-dark">
-                        {i + 1}
-                      </span>
-                      <div className="min-w-0">
-                        <h4 className="font-display text-[14px] font-bold leading-snug text-ink"><MathText text={pick(p.title)} /></h4>
-                        <p className="mt-1 text-[13px] leading-relaxed text-ink/65"><MathText text={pick(p.text)} /></p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {pickList(doc.examTips).length > 0 && (
-                <div className="mt-6 rounded-2xl border border-volt/30 bg-gradient-to-br from-volt-soft/80 via-paper-50 to-paper-50 p-5 sm:p-6">
-                  <div className="flex items-center gap-2.5">
-                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-volt/25 text-volt-dark">
-                      <GraduationCap className="h-4 w-4" />
-                    </span>
-                    <div>
-                      <h3 className="font-display text-lg font-bold text-ink">{t('detail.examLabel')}</h3>
-                      <p className="font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-volt-dark/70">Key takeaways · 60-second review</p>
-                    </div>
-                  </div>
-                  <ul className="mt-4 grid gap-2.5 sm:grid-cols-2">
-                    {pickList(doc.examTips).map((tip, i) => (
-                      <li key={i} className="flex items-start gap-2.5 rounded-xl bg-white/55 px-3.5 py-3 text-[13.5px] leading-relaxed text-ink/75">
-                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-volt-dark" />
-                        <span><MathText text={tip} /></span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </section>
-
-            {/* 06 QUIZ */}
-            <section id="quiz" className="scroll-mt-32">
-              <BlockHeading num="06" overline="Check yourself" title={t('detail.quizLabel')} desc={t('detail.labHint')} />
-              <Quiz key={doc.id} doc={doc} />
-            </section>
-
-            {/* 07 RELATED */}
-            <section id="related" className="scroll-mt-32">
-              <BlockHeading num="07" overline="Next on the map" title={t('detail.relatedLabel')} />
-              <div className="grid gap-3 sm:grid-cols-2">
-                {related.map((r) => (
-                  <ComponentCard key={r.id} doc={r} compact />
-                ))}
-              </div>
-
-              <div className="mt-8 grid gap-3 border-t border-ink/10 pt-8 sm:grid-cols-2">
-                {neighbours.prev ? (
-                  <Link to={`/component/${neighbours.prev.id}`} className="group flex items-center gap-3 rounded-2xl border border-ink/10 bg-paper-50 p-4 transition-all hover:border-ink/25 hover:shadow-card">
-                    <ArrowLeft className="h-4 w-4 shrink-0 text-ink/35 transition-transform group-hover:-translate-x-1" />
-                    <div className="min-w-0">
-                      <div className="font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-ink/35">{t('common.back')}</div>
-                      <div className="mt-0.5 truncate font-display text-sm font-bold text-ink">{pick(neighbours.prev.name)}</div>
-                    </div>
-                  </Link>
-                ) : <span />}
-                {neighbours.next ? (
-                  <Link to={`/component/${neighbours.next.id}`} className="group flex items-center justify-end gap-3 rounded-2xl border border-ink/10 bg-paper-50 p-4 text-right transition-all hover:border-ink/25 hover:shadow-card">
-                    <div className="min-w-0">
-                      <div className="font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-ink/35">Next</div>
-                      <div className="mt-0.5 truncate font-display text-sm font-bold text-ink">{pick(neighbours.next.name)}</div>
-                    </div>
-                    <ArrowRight className="h-4 w-4 shrink-0 text-ink/35 transition-transform group-hover:translate-x-1" />
-                  </Link>
-                ) : <span />}
-              </div>
-            </section>
+            </div>
           </div>
+        )}
+
+        {tab === 'apps' && (
+          <div className="space-y-5">
+            <div className="grid gap-4 sm:grid-cols-2">
+              {doc.applications.map((app, i) => {
+                const Icon = appIcons[i % appIcons.length];
+                return (
+                  <div key={i} className="rounded-2xl border border-ink/10 bg-paper-50 p-5">
+                    <div className="flex items-center gap-3">
+                      <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-current-soft text-current-dark"><Icon className="h-4 w-4" /></span>
+                      <h3 className="font-display text-[15px] font-bold text-ink"><MathText text={pick(app.title)} /></h3>
+                    </div>
+                    <p className="mt-3 text-[13.5px] leading-relaxed text-ink/65"><MathText text={pick(app.text)} /></p>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="overflow-hidden rounded-2xl border border-signal/20 bg-gradient-to-br from-[#fdf4ef] to-paper-50">
+              <div className="flex items-center gap-2.5 border-b border-signal/15 px-5 py-4">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-signal/12 text-signal-dark"><AlertTriangle className="h-4 w-4" /></span>
+                <h3 className="font-display text-lg font-bold text-ink">{t('detail.pitfallsLabel')}</h3>
+              </div>
+              <div className="grid gap-x-8 p-2 sm:grid-cols-2 sm:p-3">
+                {doc.pitfalls.map((p, i) => (
+                  <div key={i} className="flex gap-3 rounded-xl p-3.5 sm:p-4">
+                    <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-signal/12 font-mono text-[10px] font-bold text-signal-dark">{i + 1}</span>
+                    <div className="min-w-0">
+                      <h4 className="font-display text-[14px] font-bold leading-snug text-ink"><MathText text={pick(p.title)} /></h4>
+                      <p className="mt-1 text-[13px] leading-relaxed text-ink/65"><MathText text={pick(p.text)} /></p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {tab === 'exam' && (
+          <div className="rounded-2xl border border-volt/30 bg-gradient-to-br from-volt-soft/80 via-paper-50 to-paper-50 p-5 sm:p-7">
+            <div className="flex items-center gap-2.5">
+              <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-volt/25 text-volt-dark"><GraduationCap className="h-4 w-4" /></span>
+              <div>
+                <h3 className="font-display text-lg font-bold text-ink">{t('detail.examLabel')}</h3>
+                <p className="font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-volt-dark/70">Key takeaways · 60-second review</p>
+              </div>
+            </div>
+            <ul className="mt-4 grid gap-2.5 sm:grid-cols-2">
+              {pickList(doc.examTips).map((tip, i) => (
+                <li key={i} className="flex items-start gap-2.5 rounded-xl bg-white/60 px-3.5 py-3 text-[13.5px] leading-relaxed text-ink/75">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-volt-dark" />
+                  <span><MathText text={tip} /></span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {tab === 'quiz' && <Quiz key={doc.id} doc={doc} />}
+      </section>
+
+      {/* RELATED */}
+      <section id="related" className="container-page mt-14 scroll-mt-24">
+        <div className="mb-5 flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-ink/40">
+          <span className="text-signal">04</span><span className="h-px w-5 bg-ink/20" /><span>{t('detail.relatedLabel')}</span>
         </div>
-      </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {related.map((r) => <ComponentCard key={r.id} doc={r} compact />)}
+        </div>
+        <div className="mt-6 grid gap-3 border-t border-ink/10 pt-6 sm:grid-cols-2">
+          {neighbours.prev ? (
+            <Link to={`/component/${neighbours.prev.id}`} className="group flex items-center gap-3 rounded-2xl border border-ink/10 bg-paper-50 p-4 transition-all hover:border-ink/25 hover:shadow-card">
+              <ArrowLeft className="h-4 w-4 shrink-0 text-ink/35 transition-transform group-hover:-translate-x-1" />
+              <div className="min-w-0">
+                <div className="font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-ink/35">{t('common.back')}</div>
+                <div className="mt-0.5 truncate font-display text-sm font-bold text-ink">{pick(neighbours.prev.name)}</div>
+              </div>
+            </Link>
+          ) : <span />}
+          {neighbours.next ? (
+            <Link to={`/component/${neighbours.next.id}`} className="group flex items-center justify-end gap-3 rounded-2xl border border-ink/10 bg-paper-50 p-4 text-right transition-all hover:border-ink/25 hover:shadow-card">
+              <div className="min-w-0">
+                <div className="font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-ink/35">Next</div>
+                <div className="mt-0.5 truncate font-display text-sm font-bold text-ink">{pick(neighbours.next.name)}</div>
+              </div>
+              <ArrowRight className="h-4 w-4 shrink-0 text-ink/35 transition-transform group-hover:translate-x-1" />
+            </Link>
+          ) : <span />}
+        </div>
+      </section>
     </div>
   );
+}
+
+export default function ComponentPage() {
+  const { id } = useParams();
+  const doc = getComponent(id);
+  if (!doc) return <NotFoundPage />;
+  return <ComponentContent key={doc.id} doc={doc} />;
 }

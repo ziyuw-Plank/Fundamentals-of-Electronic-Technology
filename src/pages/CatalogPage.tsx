@@ -1,18 +1,23 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   ArrowUpDown,
   CheckCircle2,
   ChevronDown,
+  CircuitBoard,
+  Cpu,
   Globe,
+  Layers,
   LayoutGrid,
   RotateCcw,
   Search,
   SearchX,
+  SlidersHorizontal,
   X,
 } from 'lucide-react';
 import { components } from '../data/components';
-import { LANGS, type Category, type ComponentDoc, type Course, type Level } from '../types';
+import { chapters } from '../data/chapters';
+import { LANGS, type Category, type Chapter, type ComponentDoc, type Course, type Level } from '../types';
 import { useLang, useL } from '../i18n/LanguageContext';
 import { useProgress } from '../lib/progress';
 import { cn } from '../lib/utils';
@@ -35,8 +40,10 @@ const LEVELS: Level[] = ['beginner', 'core', 'advanced'];
 
 type SortKey = 'order' | 'name' | 'unlearned';
 type CourseFilter = 'all' | 'analog' | 'digital';
+type CourseKey = 'analog' | 'digital';
 type LevelFilter = 'all' | Level;
 type CategoryFilter = 'all' | Category;
+type IconType = ComponentType<{ className?: string; strokeWidth?: number }>;
 
 function parseCourse(value: string | null): CourseFilter {
   return value === 'analog' || value === 'digital' ? value : 'all';
@@ -89,18 +96,77 @@ function buildSearchHaystack(doc: ComponentDoc): string {
 
 const SEARCH_HAYSTACKS = new Map<string, string>(components.map((doc) => [doc.id, buildSearchHaystack(doc)]));
 
-const CATEGORY_COUNTS = CATEGORIES.reduce<Record<Category, number>>(
-  (counts, category) => {
-    counts[category] = components.filter((doc) => doc.category === category).length;
-    return counts;
-  },
-  {} as Record<Category, number>,
-);
+const COURSE_TOTALS: Record<CourseFilter, number> = {
+  all: components.length,
+  analog: components.filter((doc) => matchesCourse(doc.course, 'analog')).length,
+  digital: components.filter((doc) => matchesCourse(doc.course, 'digital')).length,
+};
 
-const courseCounts = {
-  total: components.length,
-  analog: components.filter((doc) => doc.course === 'analog' || doc.course === 'both').length,
-  digital: components.filter((doc) => doc.course === 'digital' || doc.course === 'both').length,
+function buildCategoryCounts(filter: CourseFilter): Record<Category, number> {
+  return CATEGORIES.reduce<Record<Category, number>>(
+    (counts, category) => {
+      counts[category] = components.filter(
+        (doc) => doc.category === category && matchesCourse(doc.course, filter),
+      ).length;
+      return counts;
+    },
+    {} as Record<Category, number>,
+  );
+}
+
+const CATEGORY_COUNTS_BY_COURSE: Record<CourseFilter, Record<Category, number>> = {
+  all: buildCategoryCounts('all'),
+  analog: buildCategoryCounts('analog'),
+  digital: buildCategoryCounts('digital'),
+};
+
+const CHAPTERS_BY_COURSE: Record<CourseKey, Chapter[]> = {
+  analog: chapters.filter((chapter) => chapter.course === 'analog').sort((a, b) => a.number - b.number),
+  digital: chapters.filter((chapter) => chapter.course === 'digital').sort((a, b) => a.number - b.number),
+};
+
+function countChaptersWithComponents(courseKey: CourseKey): number {
+  const ids = new Set(
+    components.filter((doc) => doc.course === courseKey).map((doc) => doc.chapter),
+  );
+  return CHAPTERS_BY_COURSE[courseKey].filter((chapter) => ids.has(chapter.id)).length;
+}
+
+const CHAPTER_TOTALS: Record<CourseKey, number> = {
+  analog: countChaptersWithComponents('analog'),
+  digital: countChaptersWithComponents('digital'),
+};
+
+const COURSE_THEME: Record<
+  CourseKey,
+  {
+    Icon: IconType;
+    headerCard: string;
+    bar: string;
+    iconBox: string;
+    kicker: string;
+    rail: string;
+    badge: string;
+  }
+> = {
+  analog: {
+    Icon: CircuitBoard,
+    headerCard: 'border-current/20 bg-gradient-to-br from-[#dff1ee] via-paper-50 to-paper-50',
+    bar: 'bg-current',
+    iconBox: 'bg-current text-white shadow-[0_12px_26px_-12px_rgba(11,125,121,0.85)]',
+    kicker: 'text-current-dark',
+    rail: 'border-current/25',
+    badge: 'bg-current-soft text-current-dark',
+  },
+  digital: {
+    Icon: Cpu,
+    headerCard: 'border-logic/20 bg-gradient-to-br from-[#e6eafe] via-paper-50 to-paper-50',
+    bar: 'bg-logic',
+    iconBox: 'bg-logic text-white shadow-[0_12px_26px_-12px_rgba(61,91,217,0.85)]',
+    kicker: 'text-logic-dark',
+    rail: 'border-logic/25',
+    badge: 'bg-logic-soft text-logic-dark',
+  },
 };
 
 function pad2(value: number): string {
@@ -108,7 +174,180 @@ function pad2(value: number): string {
 }
 
 const CHIP_BASE =
-  'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-all duration-200';
+  'inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-all duration-200';
+
+function CourseSection({
+  courseKey,
+  docs,
+  total,
+  totalChapters,
+}: {
+  courseKey: CourseKey;
+  docs: ComponentDoc[];
+  total: number;
+  totalChapters: number;
+}) {
+  const { t, pick } = useLang();
+  const l = useL();
+  const theme = COURSE_THEME[courseKey];
+  const { Icon } = theme;
+
+  const displayed = docs.length;
+  const compWord = (count: number) =>
+    l('个元件', count === 1 ? 'component' : 'components', '素子', '개 부품');
+  const chapterWord = (count: number) => l('章', count === 1 ? 'chapter' : 'chapters', '章', '개 장');
+
+  const byChapter = new Map<string, ComponentDoc[]>();
+  for (const doc of docs) {
+    const list = byChapter.get(doc.chapter);
+    if (list) list.push(doc);
+    else byChapter.set(doc.chapter, [doc]);
+  }
+  const groups = CHAPTERS_BY_COURSE[courseKey]
+    .map((chapter) => ({ chapter, docs: byChapter.get(chapter.id) ?? [] }))
+    .filter((group) => group.docs.length > 0);
+
+  const description =
+    courseKey === 'analog'
+      ? l(
+          '从信号与放大器出发，走过二极管、晶体管、运算放大器、反馈与电源。',
+          'From signals and amplifiers through diodes, transistors, op-amps, feedback, and power.',
+          '信号と増幅器から、ダイオード、トランジスタ、演算増幅器、帰還、電源へ。',
+          '신호와 증폭기에서 다이오드, 트랜지스터, 연산증폭기, 궤환, 전원으로 이어집니다.',
+        )
+      : l(
+          '从数制与逻辑代数出发，走过门电路、组合逻辑、触发器、时序电路与数模接口。',
+          'From number systems and Boolean algebra through gates, combinational logic, flip-flops, sequential circuits, and data converters.',
+          '基数と論理代数から、ゲート、組合せ論理、フリップフロップ、順序回路、変換インターフェースへ。',
+          '진법과 논리 대수에서 게이트, 조합 논리, 플립플롭, 순차 회로, 변환 인터페이스로 이어집니다.',
+        );
+
+  return (
+    <section
+      id={`catalog-course-${courseKey}`}
+      aria-labelledby={`catalog-course-title-${courseKey}`}
+      className="scroll-mt-[11rem]"
+    >
+      {/* Course header: accent bar, track, title, count, one-line description */}
+      <header
+        className={cn(
+          'relative overflow-hidden rounded-[1.75rem] border p-4 shadow-card sm:p-6',
+          theme.headerCard,
+        )}
+      >
+        <div className={cn('absolute inset-x-0 top-0 h-1', theme.bar)} aria-hidden="true" />
+        <div
+          aria-hidden="true"
+          className="paper-grid pointer-events-none absolute inset-0 opacity-40"
+          style={{
+            maskImage: 'linear-gradient(to right, transparent, black 70%)',
+            WebkitMaskImage: 'linear-gradient(to right, transparent, black 70%)',
+          }}
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-7 right-3 hidden select-none font-display text-[7.5rem] font-bold leading-none tracking-tighter text-ink/[0.04] sm:block"
+        >
+          {courseKey === 'analog' ? 'A' : 'D'}
+        </span>
+
+        <div className="relative flex items-start justify-between gap-3 sm:gap-6">
+          <div className="flex min-w-0 items-start gap-3 sm:gap-4">
+            <span
+              className={cn(
+                'inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl sm:h-12 sm:w-12',
+                theme.iconBox,
+              )}
+            >
+              <Icon className="h-5 w-5" strokeWidth={1.9} />
+            </span>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.16em]">
+                <span className={theme.kicker}>
+                  {courseKey === 'analog' ? 'Track A' : 'Track D'} · {t(`common.${courseKey}Short`)}
+                </span>
+                <span className="text-ink/25" aria-hidden="true">
+                  /
+                </span>
+                <span className="text-ink/40">
+                  {l('按章节编排', 'By chapter', '章ごとに整理', '장별 정리')}
+                </span>
+              </div>
+              <h2
+                id={`catalog-course-title-${courseKey}`}
+                className="mt-1 text-balance font-display text-[1.5rem] font-bold leading-tight tracking-tight text-ink sm:text-[1.9rem]"
+              >
+                {t(`common.${courseKey}`)}
+              </h2>
+            </div>
+          </div>
+
+          <div className="shrink-0 text-right">
+            <div className="flex items-baseline justify-end gap-1">
+              <span className="font-display text-[1.85rem] font-bold leading-none tracking-tight text-ink tabular-nums sm:text-[2.15rem]">
+                {pad2(displayed)}
+              </span>
+              {displayed !== total && (
+                <span className="font-mono text-[11px] font-semibold tabular-nums text-ink/35">
+                  / {pad2(total)}
+                </span>
+              )}
+              <span className="text-[11px] font-medium text-ink/50 sm:text-xs">{compWord(displayed)}</span>
+            </div>
+            <div className="mt-1.5 font-mono text-[10px] font-medium tabular-nums text-ink/40">
+              {displayed === total
+                ? `${totalChapters} ${chapterWord(totalChapters)}`
+                : `${groups.length}/${totalChapters} ${chapterWord(totalChapters)}`}
+            </div>
+          </div>
+        </div>
+
+        <p className="relative mt-3 max-w-3xl text-pretty text-[13px] leading-relaxed text-ink/60 sm:ml-16 sm:mt-2.5 sm:text-sm">
+          {description}
+        </p>
+      </header>
+
+      {/* Chapter groups */}
+      <div className="mt-6 space-y-8 sm:mt-7 sm:space-y-9">
+        {groups.map(({ chapter, docs: chapterDocs }) => (
+          <section
+            key={chapter.id}
+            id={`catalog-chapter-${chapter.id}`}
+            aria-labelledby={`catalog-chapter-title-${chapter.id}`}
+            className={cn('scroll-mt-[11rem] border-l-2 pl-3.5 sm:pl-5', theme.rail)}
+          >
+            <div className="mb-4 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 sm:mb-5">
+              <span
+                className={cn(
+                  'inline-flex h-6 shrink-0 items-center rounded-md px-2 font-mono text-[10px] font-bold tracking-[0.08em] tabular-nums',
+                  theme.badge,
+                )}
+              >
+                CH {pad2(chapter.number)}
+              </span>
+              <h3
+                id={`catalog-chapter-title-${chapter.id}`}
+                className="min-w-0 font-display text-[1.02rem] font-bold leading-snug tracking-tight text-ink sm:text-[1.12rem]"
+              >
+                {pick(chapter.title)}
+              </h3>
+              <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 font-mono text-[10.5px] font-medium tabular-nums text-ink/40">
+                <span className={cn('h-1.5 w-1.5 rounded-full', theme.bar)} aria-hidden="true" />
+                {chapterDocs.length} {compWord(chapterDocs.length)}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+              {chapterDocs.map((doc) => (
+                <ComponentCard key={doc.id} doc={doc} />
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+    </section>
+  );
+}
 
 export default function CatalogPage() {
   const { t, pick, lang } = useLang();
@@ -124,6 +363,9 @@ export default function CatalogPage() {
   const category = parseCategory(searchParams.get('category'));
   const level = parseLevel(searchParams.get('level'));
   const sort = parseSort(searchParams.get('sort'));
+
+  // Secondary filters start collapsed; a deep link with an active category/level opens them once.
+  const [filtersOpen, setFiltersOpen] = useState<boolean>(() => category !== 'all' || level !== 'all');
 
   // The text field keeps local state so typing stays snappy while the URL catches up;
   // URL updates from outside (footer links, refresh, clear) flow back into the field.
@@ -189,6 +431,19 @@ export default function CatalogPage() {
     });
   };
 
+  // Course tabs are the primary switch: if the chosen category does not exist in the
+  // target course, drop it so the new course never opens on an accidental empty list.
+  const setCourse = (value: CourseFilter) => {
+    updateParams((next) => {
+      if (value === 'all') next.delete('course');
+      else next.set('course', value);
+      const activeCategory = parseCategory(next.get('category'));
+      if (activeCategory !== 'all' && CATEGORY_COUNTS_BY_COURSE[value][activeCategory] === 0) {
+        next.delete('category');
+      }
+    });
+  };
+
   const clearAll = () => {
     setSearchText('');
     if (qParam !== '') pendingQ.current.add('');
@@ -206,7 +461,7 @@ export default function CatalogPage() {
     () => components.reduce((count, doc) => count + (learnedSet.has(doc.id) ? 1 : 0), 0),
     [learnedSet],
   );
-  const learnedPercent = courseCounts.total > 0 ? Math.round((learnedCount / courseCounts.total) * 100) : 0;
+  const learnedPercent = COURSE_TOTALS.all > 0 ? Math.round((learnedCount / COURSE_TOTALS.all) * 100) : 0;
 
   const results = useMemo(() => {
     const tokens = normalizeText(qParam).trim().split(/\s+/).filter(Boolean);
@@ -221,6 +476,7 @@ export default function CatalogPage() {
       return true;
     });
 
+    // Order stays chapter-first; the selected sort reorders cards inside each chapter group.
     filtered.sort((a, b) => {
       if (sort === 'name') {
         return pick(a.name).localeCompare(pick(b.name), lang) || a.order - b.order;
@@ -236,36 +492,84 @@ export default function CatalogPage() {
   }, [qParam, course, category, level, sort, lang, learnedSet, pick]);
 
   const trimmedQuery = qParam.trim();
-  const hasFilters = trimmedQuery !== '' || course !== 'all' || category !== 'all' || level !== 'all' || sort !== 'order';
+  const hasFilters =
+    trimmedQuery !== '' || course !== 'all' || category !== 'all' || level !== 'all' || sort !== 'order';
+  const activeSecondaryCount = Number(category !== 'all') + Number(level !== 'all');
 
   const stats = [
-    { key: 'total', value: courseCounts.total, suffix: '', label: t('common.components'), bar: 'bg-signal' },
-    { key: 'analog', value: courseCounts.analog, suffix: '', label: t('common.analog'), bar: 'bg-current' },
-    { key: 'digital', value: courseCounts.digital, suffix: '', label: t('common.digital'), bar: 'bg-logic' },
+    { key: 'total', value: COURSE_TOTALS.all, suffix: '', label: t('common.components'), bar: 'bg-signal' },
+    { key: 'analog', value: COURSE_TOTALS.analog, suffix: '', label: t('common.analog'), bar: 'bg-current' },
+    { key: 'digital', value: COURSE_TOTALS.digital, suffix: '', label: t('common.digital'), bar: 'bg-logic' },
     {
       key: 'learned',
       value: learnedCount,
-      suffix: `/ ${pad2(courseCounts.total)}`,
+      suffix: `/ ${pad2(COURSE_TOTALS.all)}`,
       label: t('common.learned'),
       bar: 'bg-[#1e7a43]',
     },
   ];
 
-  const courseOptions: { value: CourseFilter; label: string; count: number; dot?: string; title?: string }[] = [
-    { value: 'all', label: t('catalog.all'), count: courseCounts.total },
+  const courseTabs: {
+    value: CourseFilter;
+    fullLabel: string;
+    shortLabel: string;
+    mobileCaption: string;
+    desktopCaption: string;
+    count: number;
+    icon: IconType;
+    dotClass: string;
+    activeClass: string;
+    idleClass: string;
+    countIdleClass: string;
+  }[] = [
+    {
+      value: 'all',
+      fullLabel: t('catalog.all'),
+      shortLabel: t('catalog.all'),
+      mobileCaption: l('两门课程', 'Both courses', '2コース', '두 과정'),
+      desktopCaption: l(
+        '模电 + 数电总览',
+        'Analog + Digital overview',
+        'アナログ＋ディジタル概要',
+        '아날로그+디지털 개요',
+      ),
+      count: COURSE_TOTALS.all,
+      icon: Layers,
+      dotClass: 'bg-signal',
+      activeClass:
+        'border-ink bg-ink text-paper-50 shadow-[0_10px_24px_-14px_rgba(12,26,38,0.85)]',
+      idleClass: 'border-ink/10 bg-paper-50 text-ink hover:-translate-y-0.5 hover:border-ink/30 hover:bg-white',
+      countIdleClass: 'bg-ink/[0.06] text-ink/55 group-hover:bg-ink/10',
+    },
     {
       value: 'analog',
-      label: t('common.analogShort'),
-      count: courseCounts.analog,
-      dot: 'bg-current',
-      title: t('common.analog'),
+      fullLabel: t('common.analog'),
+      shortLabel: t('common.analogShort'),
+      mobileCaption: t('common.analog'),
+      desktopCaption: l('模电 · 按章节编排', 'Analog · by chapter', 'アナログ · 章順', '아날로그 · 장별'),
+      count: COURSE_TOTALS.analog,
+      icon: CircuitBoard,
+      dotClass: 'bg-current',
+      activeClass:
+        'border-current bg-gradient-to-br from-current to-current-dark text-white shadow-[0_10px_24px_-14px_rgba(11,125,121,0.95)]',
+      idleClass:
+        'border-ink/10 bg-paper-50 text-ink hover:-translate-y-0.5 hover:border-current/40 hover:bg-[#f2f9f8]',
+      countIdleClass: 'bg-current-soft text-current-dark',
     },
     {
       value: 'digital',
-      label: t('common.digitalShort'),
-      count: courseCounts.digital,
-      dot: 'bg-logic',
-      title: t('common.digital'),
+      fullLabel: t('common.digital'),
+      shortLabel: t('common.digitalShort'),
+      mobileCaption: t('common.digital'),
+      desktopCaption: l('数电 · 按章节编排', 'Digital · by chapter', 'ディジタル · 章順', '디지털 · 장별'),
+      count: COURSE_TOTALS.digital,
+      icon: Cpu,
+      dotClass: 'bg-logic',
+      activeClass:
+        'border-logic bg-gradient-to-br from-logic to-logic-dark text-white shadow-[0_10px_24px_-14px_rgba(61,91,217,0.95)]',
+      idleClass:
+        'border-ink/10 bg-paper-50 text-ink hover:-translate-y-0.5 hover:border-logic/40 hover:bg-[#f3f5ff]',
+      countIdleClass: 'bg-logic-soft text-logic-dark',
     },
   ];
 
@@ -274,6 +578,10 @@ export default function CatalogPage() {
     ...LEVELS.map((lv): { value: LevelFilter; label: string } => ({ value: lv, label: t(`common.${lv}`) })),
   ];
 
+  const categoryCounts = CATEGORY_COUNTS_BY_COURSE[course];
+  const visibleCategories = CATEGORIES.filter((cat) => categoryCounts[cat] > 0 || category === cat);
+  const scopeTotal = COURSE_TOTALS[course];
+
   const activeTokens: { key: string; label: string; icon: ReactNode; onRemove: () => void }[] = [];
   if (trimmedQuery !== '') {
     activeTokens.push({
@@ -281,19 +589,6 @@ export default function CatalogPage() {
       label: `“${trimmedQuery}”`,
       icon: <Search className="h-3.5 w-3.5 shrink-0 text-ink/40" aria-hidden="true" />,
       onRemove: () => updateQuery(''),
-    });
-  }
-  if (course !== 'all') {
-    activeTokens.push({
-      key: 'course',
-      label: course === 'analog' ? t('common.analog') : t('common.digital'),
-      icon: (
-        <span
-          className={cn('h-2 w-2 shrink-0 rounded-full', course === 'analog' ? 'bg-current' : 'bg-logic')}
-          aria-hidden="true"
-        />
-      ),
-      onRemove: () => setFilter('course', 'all', 'all'),
     });
   }
   if (category !== 'all') {
@@ -321,6 +616,13 @@ export default function CatalogPage() {
     });
   }
 
+  const sectionCourses: CourseKey[] = course === 'all' ? ['analog', 'digital'] : [course];
+  const sections = sectionCourses
+    .map((key) => ({ key, docs: results.filter((doc) => doc.course === key) }))
+    .filter((section) => section.docs.length > 0);
+
+  const filterLabel = l('筛选', 'Filters', '絞り込み', '필터');
+
   return (
     <div className="pb-8 sm:pb-12">
       {/* Intro band */}
@@ -342,7 +644,7 @@ export default function CatalogPage() {
             aria-hidden="true"
             className="pointer-events-none absolute right-6 top-4 hidden select-none font-display text-[10rem] font-bold leading-none tracking-tighter text-ink/[0.045] lg:block"
           >
-            {pad2(courseCounts.total)}
+            {pad2(COURSE_TOTALS.all)}
           </span>
 
           <div className="relative px-5 pb-8 pt-8 sm:px-10 sm:pb-10 sm:pt-11 lg:px-14 lg:pb-12 lg:pt-12">
@@ -405,7 +707,7 @@ export default function CatalogPage() {
                     className="mt-3 h-1.5 w-full max-w-[200px] overflow-hidden rounded-full bg-ink/10"
                     role="progressbar"
                     aria-valuemin={0}
-                    aria-valuemax={courseCounts.total}
+                    aria-valuemax={COURSE_TOTALS.all}
                     aria-valuenow={learnedCount}
                     aria-label={t('common.learned')}
                   >
@@ -421,12 +723,78 @@ export default function CatalogPage() {
         </div>
       </section>
 
-      {/* Search, sort, and filters */}
+      {/* Course switcher — primary navigation, sticky below the site header */}
+      <div className="sticky top-16 z-40 mt-5 border-y border-ink/10 bg-paper/90 shadow-[0_14px_30px_-28px_rgba(12,26,38,0.5)] backdrop-blur-xl sm:mt-6">
+        <div className="container-page py-2 sm:py-2.5">
+          <div
+            className="grid grid-cols-3 gap-1.5 sm:gap-2"
+            role="group"
+            aria-label={l('按课程浏览', 'Browse by course', '講義ごとに見る', '과정별 보기')}
+          >
+            {courseTabs.map((tab) => {
+              const active = course === tab.value;
+              const TabIcon = tab.icon;
+              return (
+                <button
+                  key={tab.value}
+                  type="button"
+                  data-course={tab.value}
+                  aria-pressed={active}
+                  aria-label={tab.fullLabel}
+                  onClick={() => setCourse(tab.value)}
+                  className={cn(
+                    'group relative flex min-h-[56px] min-w-0 flex-col items-start justify-center overflow-hidden rounded-2xl border px-2.5 py-2 text-left transition-all duration-200 sm:min-h-[64px] sm:px-4 sm:py-2.5',
+                    active ? tab.activeClass : tab.idleClass,
+                  )}
+                >
+                  <TabIcon
+                    className={cn(
+                      'pointer-events-none absolute -right-1.5 -top-2 hidden h-16 w-16 sm:block',
+                      active ? 'text-white opacity-[0.14]' : 'text-ink opacity-[0.05]',
+                    )}
+                  />
+                  <span className="relative flex w-full items-center justify-between gap-1.5">
+                    <span className="min-w-0 truncate font-display text-[15px] font-bold leading-tight tracking-tight sm:text-[17px]">
+                      <span className="sm:hidden">{tab.shortLabel}</span>
+                      <span className="hidden sm:inline">{tab.fullLabel}</span>
+                    </span>
+                    <span
+                      className={cn(
+                        'inline-flex h-5 min-w-[1.375rem] shrink-0 items-center justify-center rounded-full px-1.5 font-mono text-[10px] font-bold tabular-nums',
+                        active ? 'bg-white/20 text-white' : tab.countIdleClass,
+                      )}
+                    >
+                      {tab.count}
+                    </span>
+                  </span>
+                  <span
+                    className={cn(
+                      'relative mt-0.5 flex w-full items-center gap-1.5 text-[10px] font-medium leading-tight sm:text-[11px]',
+                      active ? 'text-white/75' : 'text-ink/45',
+                    )}
+                  >
+                    {!active && (
+                      <span
+                        className={cn('hidden h-1.5 w-1.5 shrink-0 rounded-full sm:inline-block', tab.dotClass)}
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="truncate sm:hidden">{tab.mobileCaption}</span>
+                    <span className="hidden truncate sm:inline">{tab.desktopCaption}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Search, sort, and collapsible secondary filters */}
       <section
-        className="container-page mt-6 sm:mt-8"
+        className="container-page mt-5 sm:mt-6"
         aria-label={l('筛选与排序', 'Filter and sort', '絞り込みと並び替え', '필터 및 정렬')}
       >
-        <div className="rounded-[1.75rem] border border-ink/10 bg-paper-50 p-4 shadow-card sm:p-6">
+        <div className="rounded-[1.75rem] border border-ink/10 bg-paper-50 p-4 shadow-card sm:p-5">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
             <form
               role="search"
@@ -467,7 +835,7 @@ export default function CatalogPage() {
                   '名前・別名・記号・ID で検索…',
                   '이름, 별칭, 기호, ID로 검색…',
                 )}
-                className="h-12 w-full rounded-2xl border border-ink/10 bg-white/75 pl-11 pr-12 text-sm font-medium text-ink shadow-[inset_0_1px_2px_rgba(12,26,38,0.04)] transition-colors placeholder:font-normal placeholder:text-ink/35 hover:border-ink/25 focus:border-signal/60 focus:bg-white"
+                className="h-12 w-full rounded-2xl border border-ink/10 bg-white/75 pl-11 pr-12 text-[16px] font-medium text-ink shadow-[inset_0_1px_2px_rgba(12,26,38,0.04)] transition-colors placeholder:font-normal placeholder:text-ink/35 hover:border-ink/25 focus:border-signal/60 focus:bg-white sm:text-sm"
               />
               {searchText !== '' ? (
                 <button
@@ -476,7 +844,7 @@ export default function CatalogPage() {
                     updateQuery('');
                     searchInputRef.current?.focus();
                   }}
-                  className="absolute right-2.5 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-ink/40 transition-colors hover:bg-ink/5 hover:text-ink"
+                  className="absolute right-2 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-ink/40 transition-colors hover:bg-ink/5 hover:text-ink"
                   aria-label={l('清空搜索', 'Clear search', '検索をクリア', '검색어 지우기')}
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
@@ -491,8 +859,8 @@ export default function CatalogPage() {
               )}
             </form>
 
-            <div className="flex flex-wrap items-center gap-2.5 lg:shrink-0 lg:flex-nowrap">
-              <div className="relative min-w-[11rem] flex-1 lg:w-56 lg:flex-none">
+            <div className="flex items-center gap-2 lg:shrink-0 lg:flex-nowrap">
+              <div className="relative min-w-0 flex-1 lg:w-48 lg:flex-none">
                 <label htmlFor="catalog-sort" className="sr-only">
                   {t('catalog.sortBy')}
                 </label>
@@ -504,63 +872,139 @@ export default function CatalogPage() {
                   id="catalog-sort"
                   value={sort}
                   onChange={(event) => setFilter('sort', parseSort(event.target.value), 'order')}
-                  className="h-12 w-full cursor-pointer appearance-none rounded-2xl border border-ink/10 bg-white/75 pl-10 pr-9 text-[13px] font-semibold text-ink/80 transition-colors hover:border-ink/25 focus:border-signal/60"
+                  className="h-12 w-full cursor-pointer appearance-none rounded-2xl border border-ink/10 bg-white/75 pl-10 pr-8 text-[13px] font-semibold text-ink/80 transition-colors hover:border-ink/25 focus:border-signal/60"
                 >
                   <option value="order">{t('catalog.sortOrder')}</option>
                   <option value="name">{t('catalog.sortName')}</option>
                   <option value="unlearned">{t('catalog.sortLearned')}</option>
                 </select>
                 <ChevronDown
-                  className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/40"
+                  className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/40"
                   aria-hidden="true"
                 />
               </div>
+
+              <button
+                type="button"
+                aria-expanded={filtersOpen}
+                aria-controls="catalog-filter-panel"
+                onClick={() => setFiltersOpen((open) => !open)}
+                className={cn(
+                  'inline-flex h-12 shrink-0 items-center justify-center gap-1.5 rounded-2xl border px-3.5 text-xs font-semibold transition-all sm:px-4',
+                  filtersOpen
+                    ? 'border-ink bg-ink text-paper-50 shadow-[0_8px_20px_-12px_rgba(12,26,38,0.8)]'
+                    : activeSecondaryCount > 0
+                      ? 'border-signal/40 bg-signal-soft/70 text-signal-dark hover:border-signal'
+                      : 'border-ink/10 bg-white/75 text-ink/70 hover:border-ink/25 hover:bg-white hover:text-ink',
+                )}
+              >
+                <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+                <span>{filterLabel}</span>
+                {activeSecondaryCount > 0 && (
+                  <span
+                    className={cn(
+                      'inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full px-1 font-mono text-[10px] font-bold tabular-nums',
+                      filtersOpen ? 'bg-white/20 text-white' : 'bg-signal text-white',
+                    )}
+                  >
+                    {activeSecondaryCount}
+                  </span>
+                )}
+                <ChevronDown
+                  className={cn('h-3.5 w-3.5 transition-transform duration-200', filtersOpen && 'rotate-180')}
+                  aria-hidden="true"
+                />
+              </button>
+
               <button
                 type="button"
                 onClick={clearAll}
                 disabled={!hasFilters}
-                className="inline-flex h-12 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl border border-ink/10 bg-white/75 px-4 text-xs font-semibold text-ink/65 transition-all hover:border-ink/25 hover:bg-white hover:text-ink disabled:pointer-events-none disabled:opacity-40"
+                aria-label={t('catalog.clear')}
+                title={t('catalog.clear')}
+                className="inline-flex h-12 w-12 shrink-0 items-center justify-center gap-1.5 rounded-2xl border border-ink/10 bg-white/75 text-xs font-semibold text-ink/65 transition-all hover:border-ink/25 hover:bg-white hover:text-ink disabled:pointer-events-none disabled:opacity-40 sm:w-auto sm:px-4"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{t('catalog.clear')}</span>
+                <span className="hidden sm:inline">{t('catalog.clear')}</span>
               </button>
             </div>
           </div>
 
-          <div className="mt-5 space-y-4 border-t border-dashed border-ink/10 pt-5">
-            <div className="grid gap-4 lg:grid-cols-2 lg:gap-8">
-              {/* Course */}
-              <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+          <div
+            id="catalog-filter-panel"
+            hidden={!filtersOpen}
+            className="mt-4 border-t border-dashed border-ink/10 pt-4 sm:mt-5 sm:pt-5"
+          >
+            <div className="space-y-4">
+              {/* Category chips — counts are scoped to the current course */}
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
                 <span
-                  id="catalog-course-label"
-                  className="shrink-0 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-ink/40 sm:w-24"
+                  id="catalog-category-label"
+                  className="shrink-0 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-ink/40 sm:w-20 sm:pt-3"
                 >
-                  {t('catalog.filterCourse')}
+                  {t('catalog.filterCategory')}
                 </span>
-                <div className="segmented" role="group" aria-labelledby="catalog-course-label">
-                  {courseOptions.map((option) => {
-                    const active = course === option.value;
+                <div
+                  className="flex flex-1 flex-wrap gap-1.5 sm:gap-2"
+                  role="group"
+                  aria-labelledby="catalog-category-label"
+                >
+                  <button
+                    type="button"
+                    aria-pressed={category === 'all'}
+                    onClick={() => setFilter('category', 'all', 'all')}
+                    className={cn(
+                      CHIP_BASE,
+                      category === 'all'
+                        ? 'border-ink bg-ink text-paper-50 shadow-sm'
+                        : 'border-ink/10 bg-white/60 text-ink/70 hover:border-ink/25 hover:bg-white hover:text-ink',
+                    )}
+                  >
+                    <LayoutGrid className="h-3 w-3" aria-hidden="true" />
+                    <span>{t('catalog.all')}</span>
+                    <span
+                      className={cn(
+                        'font-mono text-[10px] font-bold tabular-nums',
+                        category === 'all' ? 'text-paper-50/60' : 'text-ink/35',
+                      )}
+                    >
+                      {scopeTotal}
+                    </span>
+                  </button>
+                  {visibleCategories.map((cat) => {
+                    const active = category === cat;
+                    const count = categoryCounts[cat];
                     return (
                       <button
-                        key={option.value}
+                        key={cat}
                         type="button"
-                        data-active={active}
+                        data-category={cat}
                         aria-pressed={active}
-                        title={option.title}
-                        onClick={() => setFilter('course', option.value, 'all')}
-                        className="inline-flex items-center gap-1.5 px-4 py-2"
-                      >
-                        {option.dot && (
-                          <span className={cn('h-1.5 w-1.5 rounded-full', option.dot)} aria-hidden="true" />
+                        onClick={() => setFilter('category', cat, 'all')}
+                        className={cn(
+                          CHIP_BASE,
+                          active
+                            ? 'border-ink bg-ink text-paper-50 shadow-sm'
+                            : 'border-ink/10 bg-white/60 text-ink/70 hover:border-ink/25 hover:bg-white hover:text-ink',
+                          !active && count === 0 && 'opacity-55',
                         )}
-                        <span>{option.label}</span>
+                      >
+                        <span
+                          className={cn(
+                            'h-2 w-2 rounded-full',
+                            categoryDot(cat),
+                            active && 'ring-2 ring-paper-50/30',
+                          )}
+                          aria-hidden="true"
+                        />
+                        <span>{t(`cat.${cat}`)}</span>
                         <span
                           className={cn(
                             'font-mono text-[10px] font-bold tabular-nums',
                             active ? 'text-paper-50/60' : 'text-ink/35',
                           )}
                         >
-                          {option.count}
+                          {count}
                         </span>
                       </button>
                     );
@@ -568,21 +1012,22 @@ export default function CatalogPage() {
                 </div>
               </div>
 
-              {/* Level */}
-              <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+              {/* Level chips */}
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
                 <span
                   id="catalog-level-label"
-                  className="shrink-0 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-ink/40 sm:w-24"
+                  className="shrink-0 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-ink/40 sm:w-20 sm:pt-3"
                 >
                   {t('catalog.filterLevel')}
                 </span>
-                <div className="flex flex-wrap gap-2" role="group" aria-labelledby="catalog-level-label">
+                <div className="flex flex-1 flex-wrap gap-1.5 sm:gap-2" role="group" aria-labelledby="catalog-level-label">
                   {levelOptions.map((option) => {
                     const active = level === option.value;
                     return (
                       <button
                         key={option.value}
                         type="button"
+                        data-level={option.value}
                         aria-pressed={active}
                         onClick={() => setFilter('level', option.value, 'all')}
                         className={cn(
@@ -599,84 +1044,13 @@ export default function CatalogPage() {
                 </div>
               </div>
             </div>
-
-            {/* Category */}
-            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start">
-              <span
-                id="catalog-category-label"
-                className="shrink-0 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-ink/40 sm:w-24 sm:pt-2.5"
-              >
-                {t('catalog.filterCategory')}
-              </span>
-              <div className="flex flex-1 flex-wrap gap-2" role="group" aria-labelledby="catalog-category-label">
-                <button
-                  type="button"
-                  aria-pressed={category === 'all'}
-                  onClick={() => setFilter('category', 'all', 'all')}
-                  className={cn(
-                    CHIP_BASE,
-                    category === 'all'
-                      ? 'border-ink bg-ink text-paper-50 shadow-sm'
-                      : 'border-ink/10 bg-white/60 text-ink/70 hover:border-ink/25 hover:bg-white hover:text-ink',
-                  )}
-                >
-                  <LayoutGrid className="h-3 w-3" aria-hidden="true" />
-                  <span>{t('catalog.all')}</span>
-                  <span
-                    className={cn(
-                      'font-mono text-[10px] font-bold tabular-nums',
-                      category === 'all' ? 'text-paper-50/60' : 'text-ink/35',
-                    )}
-                  >
-                    {courseCounts.total}
-                  </span>
-                </button>
-                {CATEGORIES.map((cat) => {
-                  const active = category === cat;
-                  const count = CATEGORY_COUNTS[cat];
-                  return (
-                    <button
-                      key={cat}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => setFilter('category', cat, 'all')}
-                      className={cn(
-                        CHIP_BASE,
-                        active
-                          ? 'border-ink bg-ink text-paper-50 shadow-sm'
-                          : 'border-ink/10 bg-white/60 text-ink/70 hover:border-ink/25 hover:bg-white hover:text-ink',
-                        !active && count === 0 && 'opacity-55',
-                      )}
-                    >
-                      <span
-                        className={cn(
-                          'h-2 w-2 rounded-full',
-                          categoryDot(cat),
-                          active && 'ring-2 ring-paper-50/30',
-                        )}
-                        aria-hidden="true"
-                      />
-                      <span>{t(`cat.${cat}`)}</span>
-                      <span
-                        className={cn(
-                          'font-mono text-[10px] font-bold tabular-nums',
-                          active ? 'text-paper-50/60' : 'text-ink/35',
-                        )}
-                      >
-                        {count}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
           </div>
         </div>
       </section>
 
       {/* Results */}
       <section
-        className="container-page mt-8 sm:mt-10"
+        className="container-page mt-7 sm:mt-9"
         aria-label={l('元件列表', 'Component list', '素子一覧', '부품 목록')}
       >
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1" aria-live="polite" aria-atomic="true">
@@ -684,14 +1058,14 @@ export default function CatalogPage() {
             {results.length}
           </span>
           <span className="text-sm font-medium text-ink/55">{t('catalog.results')}</span>
-          {results.length !== courseCounts.total && (
-            <span className="font-mono text-[11px] text-ink/35">/ {courseCounts.total}</span>
+          {results.length !== COURSE_TOTALS.all && (
+            <span className="font-mono text-[11px] text-ink/35">/ {COURSE_TOTALS.all}</span>
           )}
         </div>
 
         {activeTokens.length > 0 && (
           <div
-            className="mt-4 flex flex-wrap items-center gap-2"
+            className="mt-3.5 flex flex-wrap items-center gap-2"
             role="group"
             aria-label={l('当前筛选', 'Active filters', '適用中のフィルター', '적용된 필터')}
           >
@@ -706,7 +1080,7 @@ export default function CatalogPage() {
                   `フィルターを解除：${token.label}`,
                   `필터 제거: ${token.label}`,
                 )}
-                className="group inline-flex max-w-full items-center gap-1.5 rounded-full border border-ink/10 bg-paper-50 py-1 pl-2.5 pr-1.5 text-xs font-medium text-ink/70 transition-colors hover:border-ink/25 hover:bg-white hover:text-ink"
+                className="group inline-flex min-h-[34px] max-w-full items-center gap-1.5 rounded-full border border-ink/10 bg-paper-50 py-1 pl-2.5 pr-1.5 text-xs font-medium text-ink/70 transition-colors hover:border-ink/25 hover:bg-white hover:text-ink"
               >
                 {token.icon}
                 <span className="max-w-[11rem] truncate">{token.label}</span>
@@ -719,9 +1093,15 @@ export default function CatalogPage() {
         )}
 
         {results.length > 0 ? (
-          <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-            {results.map((doc) => (
-              <ComponentCard key={doc.id} doc={doc} />
+          <div className="mt-6 space-y-12 sm:mt-7 sm:space-y-16">
+            {sections.map((section) => (
+              <CourseSection
+                key={section.key}
+                courseKey={section.key}
+                docs={section.docs}
+                total={COURSE_TOTALS[section.key]}
+                totalChapters={CHAPTER_TOTALS[section.key]}
+              />
             ))}
           </div>
         ) : (

@@ -337,7 +337,7 @@ const doc: ComponentDoc = {
     {
       title: { zh: '仪表放大器与数据采集前端', en: 'Instrumentation amplifiers and data-acquisition front ends', ja: '計装アンプとデータ収集フロントエンド', ko: '계측 증폭기와 데이터 수집 프런트엔드' },
       text: {
-        zh: '三运放仪表放大器用两级同相缓冲加一级差分放大，从电桥、热电偶或心电电极中提取微弱差模信号并抑制工频共模干扰；它也常用作 ADC 前端的电平移位与缓冲驱动。',
+        zh: '三运放仪表放大器用两只运放构成同相输入缓冲级，再加一级差分放大，从电桥、热电偶或心电电极中提取微弱差模信号并抑制工频共模干扰；它也常用作 ADC 前端的电平移位与缓冲驱动。',
         en: 'A three-op-amp instrumentation amplifier pairs a two-op-amp non-inverting input stage with a difference stage to extract tiny differential signals from bridges, thermocouples, or ECG electrodes while rejecting mains common-mode noise. It also serves as a level-shifting buffer and ADC driver.',
         ja: '3 オペアンプの計装アンプは、2 段の非反転入力バッファと差動増幅段を組み合わせ、ブリッジや熱電対、心電電極の微小な差動信号を取り出しつつ商用周波数の同相雑音を抑えます。ADC 前段のレベルシフトやバッファ駆動にも使われます。',
         ko: '3-연산증폭기 계측 증폭기는 2단 비반전 입력 버퍼와 차동 증폭단을 결합해 브리지, 열전대, 심전도 전극의 미세한 차동 신호를 뽑아내면서 전원 주파수 동상 잡음을 억제합니다. ADC 전단의 레벨 시프트와 버퍼 구동에도 쓰입니다.',

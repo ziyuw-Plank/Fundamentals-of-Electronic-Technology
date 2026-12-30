@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { HashRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { LanguageProvider } from './i18n/LanguageContext';
 import { ProgressProvider } from './lib/progress';
@@ -7,11 +7,21 @@ import Header from './components/layout/Header';
 import Footer from './components/layout/Footer';
 import SearchDialog from './components/layout/SearchDialog';
 import HomePage from './pages/HomePage';
-import CatalogPage from './pages/CatalogPage';
-import ComponentPage from './pages/ComponentPage';
-import LearnPage from './pages/LearnPage';
-import BasicsPage from './pages/BasicsPage';
-import NotFoundPage from './pages/NotFoundPage';
+
+const CatalogPage = lazy(() => import('./pages/CatalogPage'));
+const ComponentPage = lazy(() => import('./pages/ComponentPage'));
+const LearnPage = lazy(() => import('./pages/LearnPage'));
+const BasicsPage = lazy(() => import('./pages/BasicsPage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
+
+function PageFallback() {
+  return (
+    <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3">
+      <div className="h-7 w-7 animate-spin rounded-full border-2 border-ink/15 border-t-signal" />
+      <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink/35">Loading…</div>
+    </div>
+  );
+}
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -48,14 +58,16 @@ export default function App() {
               <Header />
               <SearchDialog />
               <main className="flex-1">
-                <Routes>
-                  <Route path="/" element={<HomePage />} />
-                  <Route path="/catalog" element={<CatalogPage />} />
-                  <Route path="/component/:id" element={<ComponentPage />} />
-                  <Route path="/learn" element={<LearnPage />} />
-                  <Route path="/basics" element={<BasicsPage />} />
-                  <Route path="*" element={<NotFoundPage />} />
-                </Routes>
+                <Suspense fallback={<PageFallback />}>
+                  <Routes>
+                    <Route path="/" element={<HomePage />} />
+                    <Route path="/catalog" element={<CatalogPage />} />
+                    <Route path="/component/:id" element={<ComponentPage />} />
+                    <Route path="/learn" element={<LearnPage />} />
+                    <Route path="/basics" element={<BasicsPage />} />
+                    <Route path="*" element={<NotFoundPage />} />
+                  </Routes>
+                </Suspense>
               </main>
               <Footer />
             </div>

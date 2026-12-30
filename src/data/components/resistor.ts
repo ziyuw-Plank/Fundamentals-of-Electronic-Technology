@@ -107,22 +107,22 @@ const resistor: ComponentDoc = {
     zh: [
       '串联分压、并联分流；并联电阻 $R_p$ 一定小于最小的支路电阻。',
       '功率三兄弟 $P=vi=i^2R=v^2/R$ 要能按已知量灵活切换。',
-      '含负载的分压：先算 $R_2 \\parallel R_L$，再代分压公式，这是高频失分点。',
+      '含负载的分压：先算 $R_2 \\parallel R_L$，再代分压公式，这是常见易错点。',
     ],
     en: [
       'Series divides voltage, parallel divides current; $R_p$ is always below the smallest branch.',
       'Be fluent switching among $P=vi=i^2R=v^2/R$ depending on what is known.',
-      'For a loaded divider, first fold $R_L$ into $R_2 \\parallel R_L$ — a classic exam trap.',
+      'For a loaded divider, first fold $R_L$ into $R_2 \\parallel R_L$ — a classic trap.',
     ],
     ja: [
       '直列は分圧、並列は分流。並列合成抵抗 $R_p$ は最小の枝の抵抗より小さい。',
       '$P=vi=i^2R=v^2/R$ を既知量に合わせて使い分けられるように。',
-      '負荷付き分圧はまず $R_2 \\parallel R_L$ を計算してから分圧式へ。試験の頻出ミス。',
+      '負荷付き分圧はまず $R_2 \\parallel R_L$ を計算してから分圧式へ。よくある落とし穴。',
     ],
     ko: [
       '직렬은 분압, 병렬은 분류. 병렬 합성 저항 $R_p$는 가장 작은 가지 저항보다 작습니다.',
       '$P=vi=i^2R=v^2/R$을 주어진 값에 맞게 자유롭게 바꿔 쓸 수 있어야 합니다.',
-      '부하가 있는 분압은 $R_2 \\parallel R_L$을 먼저 구한 뒤 분압 공식에 넣으세요. 시험 단골 함정입니다.',
+      '부하가 있는 분압은 $R_2 \\parallel R_L$을 먼저 구한 뒤 분압 공식에 넣으세요. 자주 나오는 함정입니다.',
     ],
   },
   quiz: [

@@ -225,10 +225,10 @@ const photodiode: ComponentDoc = {
     {
       title: { zh: '正偏使用光电二极管', en: 'Forward-biasing the photodiode', ja: 'フォトダイオードを順方向バイアスで使う', ko: '포토다이오드를 순방향으로 바이어스하기' },
       text: {
-        zh: '把光电二极管当普通二极管正偏，几毫安的暗电流会淹没微安级的光电流，还失去线性；应反偏（阴极接正）或零偏使用。',
-        en: 'Forward-biasing it like a rectifier lets a few milliamps of dark forward current swamp microamp photocurrent and destroys linearity; use reverse bias (cathode positive) or zero bias instead.',
-        ja: '普通の整流ダイオードのように順方向バイアスすると、数 mA の暗電流が μA 級の光電流を覆い隠し、線形性も失われます。逆バイアス（カソード正）かゼロバイアスで使いましょう。',
-        ko: '일반 정류 다이오드처럼 순방향으로 바이어스하면 수 mA의 암전류가 μA 수준의 광전류를 덮어 버리고 선형성도 잃습니다. 역바이어스(캐소드 양전위)나 제로 바이어스를 사용하세요.',
+        zh: '把光电二极管当普通二极管正偏，几毫安的正向电流会淹没微安级的光电流，还失去线性；应反偏（阴极接正）或零偏使用。',
+        en: 'Forward-biasing it like a rectifier lets a few milliamps of forward current swamp microamp photocurrent and destroys linearity; use reverse bias (cathode positive) or zero bias instead.',
+        ja: '普通の整流ダイオードのように順方向バイアスすると、数 mA の順方向電流が μA 級の光電流を覆い隠し、線形性も失われます。逆バイアス（カソード正）かゼロバイアスで使いましょう。',
+        ko: '일반 정류 다이오드처럼 순방향으로 바이어스하면 수 mA의 순방향 전류가 μA 수준의 광전류를 덮어 버리고 선형성도 잃습니다. 역바이어스(캐소드 양전위)나 제로 바이어스를 사용하세요.',
       },
     },
     {
@@ -301,10 +301,10 @@ const photodiode: ComponentDoc = {
       },
       answer: 1,
       explain: {
-        zh: '反向偏置展宽耗尽层、减小结电容 $C_j$，光生载流子被强电场快速扫出，且光电流与照度近似成正比，因此光电导模式要反偏。正向偏置会产生很大的正向暗电流，把光电流淹没；零偏置是光伏模式，暗电流最小但电容大、速度慢；交流偏置不能提供稳定的反偏耗尽层。',
-        en: 'Reverse bias widens the depletion layer, lowers the junction capacitance $C_j$, and lets the strong field sweep carriers out quickly while keeping photocurrent nearly proportional to illumination — that is photoconductive mode. Forward bias creates a large forward dark current that swamps the light signal; zero bias is photovoltaic mode, lowest dark current but large capacitance and slow; an AC bias provides no stable reverse-biased depletion layer.',
-        ja: '逆バイアスは空乏層を広げて接合容量 $C_j$ を減らし、強い電界でキャリアを素早く掃き出し、光電流を照度にほぼ比例させます。これが光導電モードです。順方向バイアスでは大きな順方向暗電流が光信号を覆い隠します。ゼロバイアスは光起電力モードで暗電流は最小ですが容量が大きく低速です。交流バイアスでは安定した逆バイアス空乏層が得られません。',
-        ko: '역방향 바이어스는 공핍층을 넓히고 접합 커패시턴스 $C_j$를 줄이며, 강한 전기장이 캐리어를 빠르게 쓸어내어 광전류가 조도에 거의 비례하게 합니다. 이것이 광도전 모드입니다. 순방향 바이어스는 큰 순방향 암전류가 빛 신호를 덮어 버립니다. 제로 바이어스는 광기전 모드로 암전류는 최소지만 커패시턴스가 크고 느립니다. 교류 바이어스는 안정된 역바이어스 공핍층을 만들지 못합니다.',
+        zh: '反向偏置展宽耗尽层、减小结电容 $C_j$，光生载流子被强电场快速扫出，且光电流与照度近似成正比，因此光电导模式要反偏。正向偏置会产生很大的正向电流，把光电流淹没；零偏置是光伏模式，暗电流最小但电容大、速度慢；交流偏置不能提供稳定的反偏耗尽层。',
+        en: 'Reverse bias widens the depletion layer, lowers the junction capacitance $C_j$, and lets the strong field sweep carriers out quickly while keeping photocurrent nearly proportional to illumination — that is photoconductive mode. Forward bias creates a large forward current that swamps the light signal; zero bias is photovoltaic mode, lowest dark current but large capacitance and slow; an AC bias provides no stable reverse-biased depletion layer.',
+        ja: '逆バイアスは空乏層を広げて接合容量 $C_j$ を減らし、強い電界でキャリアを素早く掃き出し、光電流を照度にほぼ比例させます。これが光導電モードです。順方向バイアスでは大きな順方向電流が光信号を覆い隠します。ゼロバイアスは光起電力モードで暗電流は最小ですが容量が大きく低速です。交流バイアスでは安定した逆バイアス空乏層が得られません。',
+        ko: '역방향 바이어스는 공핍층을 넓히고 접합 커패시턴스 $C_j$를 줄이며, 강한 전기장이 캐리어를 빠르게 쓸어내어 광전류가 조도에 거의 비례하게 합니다. 이것이 광도전 모드입니다. 순방향 바이어스는 큰 순방향 전류가 빛 신호를 덮어 버립니다. 제로 바이어스는 광기전 모드로 암전류는 최소지만 커패시턴스가 크고 느립니다. 교류 바이어스는 안정된 역바이어스 공핍층을 만들지 못합니다.',
       },
     },
     {

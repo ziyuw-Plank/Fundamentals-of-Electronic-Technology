@@ -189,7 +189,7 @@ const orGate: ComponentDoc = {
       },
       answer: 1,
       explain: {
-        zh: '静态 CMOS 一级天生反相，4 只管子搭出的是或非门（选项 A 是 NOR 核心，不是 OR），必须在后面再加一级 2 管反相器才能得到同相的或逻辑，共 6 只；3 输入或门为 8 只。2 只只是一个反相器。选项 D 也不对：两个或非门首尾串接时，第一级输出 $(A+B)^{\\prime}$，第二级若把两输入并接虽可当反相器还原 $A+B$，但那已不是“两个完整或非门直接串联”，而且共需 8 只管子，远不如 6 只的标准结构。',
+        zh: '静态 CMOS 一级天生反相，4 只管子搭出的是或非门；选项 A 实际描述的是 NAND 核心（2 只 PMOS 并联上拉、2 只 NMOS 串联下拉），接法写反了。必须在或非核心后再加一级 2 管反相器才能得到同相的或逻辑，共 6 只；3 输入或门为 8 只。2 只只是一个反相器。选项 D 若把第二级两输入并接当反相器，逻辑上虽可还原 $A+B$，但需 8 只管子，不是 6 只的标准结构。',
         en: 'A static CMOS stage is naturally inverting, so four transistors give a NOR (option A is the NOR core, not an OR). A 2-transistor inverter stage must follow to restore non-inverting OR logic, six devices in total; a 3-input OR uses eight. Two transistors are just an inverter, and two NOR gates simply cascaded are not an OR: the first outputs $(A+B)^{\\prime}$, and only wiring the second as an inverter restores $A+B$.',
         ja: '静的 CMOS の 1 段は本質的に反転型なので、4 素子では NOR しかできません（選択肢 A は NOR コアであり OR ではありません）。非反転の OR にするには 2 素子のインバータ段を後ろに足す必要があり、合計 6 素子です。3 入力 OR は 8 素子になります。2 素子はインバータ 1 個だけであり、NOR 2 個をそのまま直列にしても OR にはなりません。1 段目は $(A+B)^{\\prime}$ を出し、2 段目をインバータとして配線して初めて $A+B$ に戻ります。',
         ko: '정적 CMOS 한 단은 본질적으로 반전형이라 4소자로는 NOR밖에 만들 수 없습니다(선택지 A는 NOR 핵심부이지 OR가 아닙니다). 비반전 OR를 얻으려면 2소자 인버터 단을 뒤에 붙여야 하므로 모두 6소자이고, 3입력 OR는 8소자입니다. 2소자는 인버터 하나일 뿐이며, NOR 두 개를 그대로 직렬로 이어도 OR가 되지 않습니다. 첫 단은 $(A+B)^{\\prime}$를 출력하고 둘째 단을 인버터로 배선해야 $A+B$로 돌아옵니다.',
