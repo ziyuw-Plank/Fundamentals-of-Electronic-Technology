@@ -41,12 +41,10 @@ const TOOL_BTN =
 /* ------------------------------------------------------------------ */
 
 function initialAutoRotate(): boolean {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return true;
-  try {
-    return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  } catch {
-    return true;
-  }
+  // Start still so the package, silkscreen text and pin labels are always
+  // presented in a predictable, upright reading orientation. Users can
+  // start the turntable with the play button whenever they want.
+  return false;
 }
 
 function webglAvailable(): boolean {

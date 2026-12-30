@@ -1143,7 +1143,7 @@ function buildDip(ctx: BuildCtx, model: Model3D, plan: PinPlan): BuilderResult {
       rot: [0, side < 0 ? Math.PI : 0, 0],
     });
     const footX = side * (L / 2 + shoulder + 0.014);
-    const rig = ctx.addPin(v3(side * (L / 2 + 0.68), floorY + 0.15, z), v3(footX, floorY + 0.2, z), 0.58);
+    const rig = ctx.addPin(v3(side * (L / 2 + 0.42), rootY - 0.3, z), v3(footX, floorY + 0.2, z), 0.5);
     rig.add(leg);
     ctx.addHit(i, hitGeo, side * (L / 2 + shoulder - 0.02), rootY - 0.34, z);
   }
@@ -1151,7 +1151,9 @@ function buildDip(ctx: BuildCtx, model: Model3D, plan: PinPlan): BuilderResult {
   void legGeoL;
   void bodyHex;
   const animate = undefined;
-  return { cameraDir: v3(0.32, 0.86, 0.78), floorY, animate };
+  // A near top-down three-quarter view keeps the pin rows, notch and the
+  // printed part number upright and easy to read for every DIP size.
+  return { cameraDir: v3(0.04, 0.94, 0.62), floorY, fitScale: 0.8, animate };
 }
 
 /* ------------------------------------------------------------------ */
