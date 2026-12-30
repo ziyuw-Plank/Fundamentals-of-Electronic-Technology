@@ -8,7 +8,7 @@ for (const f of files) { try { const m = await import(path.join(dir, f)); docs.p
 const LANGS = ['zh','en','ja','ko'];
 const errs: string[] = [];
 const ids = new Set(docs.map(d => d?.id));
-const engines = new Set(['resistor','capacitor','inductor','transformer','diode','zener','led','photodiode','bjt','mosfet','jfet','opamp','comparator','current-mirror','regulator','crystal','timer555','logic-gate','tri-state','od-gate','transmission-gate','schmitt','latch','flipflop','counter','shift-register','decoder','mux','encoder','adder','magnitude-comparator','seven-segment','memory','dac','adc','lut']);
+const engines = new Set(['resistor','capacitor','inductor','transformer','diode','zener','led','photodiode','bjt','mosfet','jfet','opamp','comparator','current-mirror','regulator','crystal','timer555','logic-gate','tri-state','od-gate','transmission-gate','schmitt','latch','flipflop','counter','shift-register','decoder','mux','encoder','adder','magnitude-comparator','seven-segment','memory','dac','adc','lut','special-diode']);
 const seenOrder = new Map<number,string>();
 function chkLoc(v: any, label: string, d: any) { if (!v || typeof v !== 'object') { errs.push(`${d.id}: ${label} missing`); return; } for (const l of LANGS) if (typeof v[l] !== 'string' || !v[l].trim()) errs.push(`${d.id}: ${label}.${l} empty`); }
 function chkLocList(v: any, label: string, d: any, min=1) { if (!v || typeof v !== 'object') { errs.push(`${d.id}: ${label} missing`); return; } for (const l of LANGS) { if (!Array.isArray(v[l]) || v[l].length < min || v[l].some((x:any)=>!String(x).trim())) errs.push(`${d.id}: ${label}.${l} bad`); } }
@@ -36,12 +36,12 @@ for (const d of docs) {
   if (new Set((d.quiz||[]).map((q:any)=>q.answer)).size === 1) errs.push(`${d.id}: quiz answers all same index ${quizAns}`);
 }
 const sorted = [...seenOrder.keys()].sort((a,b)=>a-b);
-const missingOrders = Array.from({length:45},(_,i)=>i+1).filter(n=>!seenOrder.has(n));
+const missingOrders = Array.from({length:49},(_,i)=>i+1).filter(n=>!seenOrder.has(n));
 console.log('docs', docs.length, 'unique ids', ids.size, 'missing orders', missingOrders.join(',')||'none');
 const counts: Record<string, number> = {};
 for (const d of docs) if (d) counts[d.id] = (counts[d.id]||0)+1;
 console.log('dup ids', Object.entries(counts).filter(([,n])=>n>1));
 console.log('errors', errs.length); errs.slice(0,80).forEach(e=>console.log(' -',e));
-if (errs.length || docs.length !== 45) process.exitCode = 1;
+if (errs.length || docs.length !== 49) process.exitCode = 1;
 // chapters
 try { const ch = await import(path.join(root,'src/data/chapters.ts')); const chs = ch.chapters || ch.default; console.log('chapters', chs.length); for (const c of chs) { for (const id of c.componentIds) if (!ids.has(id)) console.log('CHAPTER missing component', c.id, id); } } catch(e:any) { console.log('CHAPTER import fail', e.message.slice(0,200)); }

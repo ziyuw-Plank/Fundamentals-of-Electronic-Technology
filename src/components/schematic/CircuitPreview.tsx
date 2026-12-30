@@ -969,9 +969,9 @@ function DecoderCircuit() {
           </g>
         );
       })}
-      <Badge x={480} y={62} text="仅 Y5′ = 0" w={104} tone="acc" />
-      <Lbl x={480} y={116} c={MUTED} size={10.5}>Y_i′ = m_i′</Lbl>
-      <Lbl x={480} y={138} c={TEAL} bold size={10.5}>L = (∏Y_i′)′</Lbl>
+      <Badge x={430} y={24} text="仅 Y5′ = 0" w={104} tone="acc" />
+      <Lbl x={486} y={118} c={MUTED} size={10.5}>Y_i′ = m_i′</Lbl>
+      <Lbl x={488} y={142} c={TEAL} bold size={10.5}>L = (∏Y_i′)′</Lbl>
       <Lbl x={480} y={182} c={MUTED} size={9.5} sans>低有效输出</Lbl>
       <Lbl x={480} y={200} c={MUTED} size={9.5} sans>配合与非门</Lbl>
       <Lbl x={280} y={256} c={MUTED} size={10.5} sans>使能：E3=1、E2′=E1′=0；地址 101 → 只有 Y5′ 变低</Lbl>
@@ -1079,7 +1079,7 @@ function SevenSegmentCircuit() {
       <Chip x={68} y={96} label="D C B A" value="0101" tone="logic" w={88} />
       <W d="M112 96 H170" />
       <rect x={170} y={82} width={86} height={56} rx={12} fill="#fff" stroke={INK} strokeOpacity={0.15} />
-      <text x={213} y={106} textAnchor="middle" fontFamily={FONT} fontSize={11.5} fontWeight={700} fill={INK}>74LS48</text>
+      <text x={213} y={106} textAnchor="middle" fontFamily={FONT} fontSize={11.5} fontWeight={700} fill={INK}>74HC4511</text>
       <text x={213} y={124} textAnchor="middle" fontFamily={SANS} fontSize={9.5} fill={MUTED}>BCD→七段译码</text>
       {Object.keys(segs).map((s) => (
         <g key={s}>
@@ -1196,6 +1196,95 @@ function PldCircuit() {
   );
 }
 
+
+function SpecialDiodeCircuit({ kind }: { kind: string }) {
+  if (kind === 'schottky') {
+    const d = [285, 116] as const, s = 0.95;
+    const dl = tp(d[0], d[1], s, 18, 60), dr = tp(d[0], d[1], s, 142, 60);
+    return (
+      <Shell>
+        <AcSource x={95} y={176} label="高频开关信号" />
+        <Sym name="schottky" x={d[0]} y={d[1]} s={s} />
+        <W d={`M95 154 V116 H${n1(dl[0])} M${n1(dr[0])} 116 H450 V168`} />
+        <ResV x={450} y={192} h={48} label="R_L" />
+        <W d="M450 216 V246 H95 V198" />
+        <Flow d="M112 116 H215 M362 116 H450" />
+        <Lbl x={285} y={78} c={ACCENT} bold>肖特基 D_S</Lbl>
+        <Chip x={296} y={46} label="V_F ≈ 0.3 V" tone="acc" w={110} />
+        <Lbl x={300} y={272} c={MUTED} size={10.5} sans>多数载流子导电 · 反向恢复几乎为零</Lbl>
+        <Badge x={452} y={272} text="快恢复 · 低压降整流" w={172} tone="teal" />
+      </Shell>
+    );
+  }
+  if (kind === 'laser') {
+    return (
+      <Shell>
+        <Chip x={64} y={120} label="I_drive" value="恒流驱动" tone="acc" w={82} />
+        <W d="M105 120 H194 M226 120 H246" />
+        <circle cx="210" cy="120" r={16} fill={PAPER} stroke={INK} strokeWidth={2.2} />
+        <path d="M202 120 H218 M210 112 V128" stroke={INK} strokeWidth={2} strokeLinecap="round" />
+        <Sym name="laser" x={330} y={120} s={1.0} />
+        <W d="M410 120 H482 V236 H330 V210" />
+        <W d="M330 170 V178" />
+        <ResV x={330} y={196} h={34} label="R_L" />
+        <W d="M330 213 V236" />
+        <Flow d="M116 120 H190 M414 120 H482" />
+        {[0, 1, 2].map((i) => (
+          <g key={i} stroke={ACCENT} strokeWidth={2.2} fill="none" strokeLinecap="round">
+            <path d={`M${432 + i * 4} ${88 - i * 12} L${488 + i * 4} ${80 - i * 12}`} />
+            <path d={`M${480 + i * 4} ${75 - i * 12} L${490 + i * 4} ${79 - i * 12} L${484 + i * 4} ${86 - i * 12}`} />
+          </g>
+        ))}
+        <Lbl x={476} y={36} c={ACCENT} bold>相干激光</Lbl>
+        <Lbl x={420} y={162} c={MUTED} size={10.5}>只有 I &gt; I_th 才激射</Lbl>
+        <Badge x={144} y={274} text="阈值以上：P ≈ η(I − I_th)" w={220} tone="acc" />
+        <Badge x={432} y={274} text="激光管需恒流 + ESD 保护" w={204} tone="teal" />
+      </Shell>
+    );
+  }
+  if (kind === 'solar') {
+    return (
+      <Shell>
+        <circle cx={82} cy={68} r={22} fill="#fcf0cf" stroke="#e8a520" strokeWidth={2.2} />
+        {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const a = (i * Math.PI) / 4; return <line key={i} x1={82 + Math.cos(a) * 28} y1={68 + Math.sin(a) * 28} x2={82 + Math.cos(a) * 36} y2={68 + Math.sin(a) * 36} stroke="#e8a520" strokeWidth={2.2} strokeLinecap="round" />; })}
+        <W d="M112 112 L166 142 M102 122 L158 156 M94 134 L142 170" a />
+        <Sym name="solar" x={290} y={150} s={1.05} />
+        <W d="M219.8 150 H128 V250 H452 V210 M452 162 V150 H360.2" />
+        <ResV x={452} y={186} h={48} label="R_L" />
+        <Dot x={452} y={150} />
+        <Flow d="M370 150 H440 M445 238 H140" t />
+        <Lbl x={172} y={70} c={ACCENT} bold>光照 G</Lbl>
+        <Lbl x={206} y={140} c={ACCENT} bold size={15}>+</Lbl>
+        <Lbl x={372} y={140} c={INK} bold size={15}>−</Lbl>
+        <Chip x={408} y={74} label="V_oc ≈ 0.6 V / 片" tone="teal" w={150} />
+        <Badge x={452} y={44} text="P = V · I" w={92} tone="acc" />
+        <Badge x={280} y={282} text="光生电动势 → 向外供电（发电器件）" w={292} tone="teal" />
+      </Shell>
+    );
+  }
+  // varactor
+  const v = [330, 180] as const, s = 0.95;
+  const vl = tp(v[0], v[1], s, 18, 60); // anode
+  const vr = tp(v[0], v[1], s, 142, 60); // cathode
+  return (
+    <Shell>
+      <Battery x={95} y={160} label="V_R（反偏）" />
+      <W d="M95 151 V92 H166 M214 92 H450 V180 H272.2" />
+      <ResH x={190} y={92} label="R" w={48} />
+      <W d={`M${n1(vr[0])} 180 H${n1(vr[0])}`} />
+      <W d="M270.2 180 V250 H95 V169" />
+      <Sym name="varactor" x={v[0]} y={v[1]} s={s} />
+      <Flow d="M110 92 H160" t />
+      <Lbl x={330} y={140} c={ACCENT} bold>D_V 变容二极管</Lbl>
+      <Lbl x={330} y={214} c={MUTED} size={10}>反偏：相当于压控电容</Lbl>
+      <Chip x={444} y={124} label="V_R ↑ → C_j ↓" tone="teal" w={128} />
+      <Lbl x={464} y={148} c={MUTED} size={10} anchor="end">用 V_R 调容量，再调频率</Lbl>
+      <Badge x={280} y={282} text="LC 谐振：f₀ = 1 / (2π√(L·C_j))" w={250} tone="ink" />
+    </Shell>
+  );
+}
+
+
 /* ------------------------------ switch ------------------------------ */
 
 export default function CircuitPreview({ doc }: { doc: ComponentDoc }) {
@@ -1240,6 +1329,7 @@ export default function CircuitPreview({ doc }: { doc: ComponentDoc }) {
     case 'dac': return <DacCircuit />;
     case 'adc': return <AdcCircuit />;
     case 'lut': return <PldCircuit />;
+    case 'special-diode': return <SpecialDiodeCircuit kind={String(doc.lab.config?.kind || 'varactor')} />;
     default: return <ResistorCircuit />;
   }
 }

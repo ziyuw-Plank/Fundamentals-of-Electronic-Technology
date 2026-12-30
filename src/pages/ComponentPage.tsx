@@ -27,7 +27,7 @@ import {
 } from 'lucide-react';
 import { useLang, useL } from '../i18n/LanguageContext';
 import { chapters } from '../data/chapters';
-import { getComponent, getNeighbours, getRelatedComponents } from '../data/components';
+import { components, getComponent, getNeighbours, getRelatedComponents } from '../data/components';
 import { useProgress } from '../lib/progress';
 import { cn } from '../lib/utils';
 import { CategoryBadge, CourseBadge, LevelBadge } from '../components/ui/Badges';
@@ -160,7 +160,7 @@ function ComponentContent({ doc }: { doc: NonNullable<ReturnType<typeof getCompo
           )}
           <span className="truncate font-semibold text-ink/80">{pick(doc.name)}</span>
         </nav>
-        <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink/35">No. {String(doc.order).padStart(2, '0')} / 45</div>
+        <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink/35">No. {String(doc.order).padStart(2, '0')} / {components.length}</div>
       </div>
 
       {/* HERO: compact title + both schematic and 3D visible */}

@@ -444,6 +444,37 @@ function CmosMini({ gate, a, b, y, l }: { gate: 'not' | 'nand' | 'nor'; a: boole
 
 /* ------------------------ Gate-level XOR / XNOR ------------------------ */
 
+function BasicComposition({ gate, a, b, y, l }: { gate: 'and' | 'or'; a: boolean; b: boolean; y: boolean; l: (zh: string, en: string, ja?: string, ko?: string) => string }) {
+  const isAnd = gate === 'and';
+  const base = isAnd ? 'NAND' : 'NOR';
+  const outX = 402;
+  return (
+    <svg viewBox="0 0 480 156" className="h-auto w-full" role="img" aria-label={isAnd ? 'AND built from NAND and NOT' : 'OR built from NOR and NOT'}>
+      <rect x="0" y="0" width="480" height="156" rx="14" fill="#fffdf8" />
+      {[a, b].map((val, i) => (
+        <g key={i}>
+          <rect x="16" y={44 + i * 42} width="38" height="28" rx="8" fill={val ? '#0c1a26' : '#e8e3d7'} />
+          <text x="35" y={63 + i * 42} textAnchor="middle" fontFamily="'JetBrains Mono Variable', monospace" fontSize="12" fontWeight="700" fill={val ? '#f4f0e6' : '#0c1a26'}>{String.fromCharCode(65 + i)}={val ? 1 : 0}</text>
+          <line x1="54" y1={58 + i * 42} x2="112" y2={58 + i * 42} stroke={val ? '#0b7d79' : '#94a3b0'} strokeWidth="2.4" strokeLinecap="round" />
+        </g>
+      ))}
+      <rect x="112" y="34" width="92" height="66" rx="12" fill="#0c1a26" />
+      <text x="158" y="62" textAnchor="middle" fill="#f4f0e6" fontFamily="'JetBrains Mono Variable', monospace" fontSize="13" fontWeight="700">{base}</text>
+      <text x="158" y="80" textAnchor="middle" fill="#f4f0e6" fontFamily="'JetBrains Mono Variable', monospace" fontSize="10" opacity="0.65">{isAnd ? "(A·B)′" : "(A+B)′"}</text>
+      <line x1="204" y1="67" x2="254" y2="67" stroke="#1d3345" strokeWidth="2.4" />
+      <circle cx="210" cy="67" r="6" fill="#fffdf8" stroke="#1d3345" strokeWidth="2.2" />
+      <path d="M254 48 L254 86 L292 67 Z" fill="#fffdf8" stroke="#1d3345" strokeWidth="2.4" strokeLinejoin="round" />
+      <circle cx="299" cy="67" r="6" fill="#fffdf8" stroke="#1d3345" strokeWidth="2.2" />
+      <line x1="305" y1="67" x2="356" y2="67" stroke={y ? '#ee5b2b' : '#1d3345'} strokeWidth="2.6" />
+      <circle cx={outX} cy="67" r="13" fill={y ? '#ee5b2b' : '#d9d4c8'} stroke={y ? '#ee5b2b' : '#a9a294'} strokeWidth="2" />
+      <text x={outX} y="72" textAnchor="middle" fill={y ? '#fff' : '#0c1a26'} fontFamily="'JetBrains Mono Variable', monospace" fontSize="12" fontWeight="700">Y={y ? 1 : 0}</text>
+      <text x="158" y="122" textAnchor="middle" fill="#6d7f8e" fontFamily="sans-serif" fontSize="11">{l(`${base} 门`, `${base} gate`, `${base} ゲート`, `${base} 게이트`)}</text>
+      <text x="342" y="122" textAnchor="middle" fill="#6d7f8e" fontFamily="sans-serif" fontSize="11">{l('非门（反相器）', 'NOT (inverter)', 'NOT（インバータ）', 'NOT(인버터)')}</text>
+      <text x="240" y="146" textAnchor="middle" fill="#0b7d79" fontFamily="'JetBrains Mono Variable', monospace" fontSize="10.5" fontWeight="700">{isAnd ? 'Y = ((A·B)′)′ = A·B' : 'Y = ((A+B)′)′ = A+B'}</text>
+    </svg>
+  );
+}
+
 function XorComposition({ gate, a, b, y, l }: { gate: 'xor' | 'xnor'; a: boolean; b: boolean; y: boolean; l: (zh: string, en: string, ja?: string, ko?: string) => string }) {
   const isXnor = gate === 'xnor';
   const aNot = !a;
@@ -714,6 +745,7 @@ export function LogicGateLab({ config }: LabProps) {
 
   const hasCmos = gate === 'not' || gate === 'nand' || gate === 'nor';
   const isXor = gate === 'xor' || gate === 'xnor';
+  const isBasicAndOr = gate === 'and' || gate === 'or';
   const isDeMorgan = gate === 'nand' || gate === 'nor';
 
   return (
@@ -877,8 +909,10 @@ export function LogicGateLab({ config }: LabProps) {
           <div className="mt-3 overflow-x-auto bg-white/50 px-1 py-2">
             {hasCmos ? (
               <CmosMini gate={gate as 'not' | 'nand' | 'nor'} a={a} b={b} y={y} l={l} />
-            ) : (
+            ) : isXor ? (
               <XorComposition gate={gate as 'xor' | 'xnor'} a={a} b={b} y={y} l={l} />
+            ) : (
+              <BasicComposition gate={gate as 'and' | 'or'} a={a} b={b} y={y} l={l} />
             )}
           </div>
           <p className="mt-2 text-[12px] leading-relaxed text-ink/60">
@@ -903,6 +937,13 @@ export function LogicGateLab({ config }: LabProps) {
                       'NOR：PMOS 直列でプルアップ、NMOS 並列でプルダウン。A=B=0 のときだけ 2 つの PMOS が同時に導通して Y を HIGH にし、どちらかの入力が 1 なら対応する NMOS が導通して Y を LOW にします。',
                       'NOR: PMOS 직렬 풀업, NMOS 병렬 풀다운. A=B=0일 때만 두 PMOS가 동시에 도통해 Y를 HIGH로 올리고, 입력 중 하나라도 1이면 해당 NMOS가 도통해 Y를 LOW로 당깁니다.',
                     )
+              : isBasicAndOr
+                ? l(
+                    `${gate === 'and' ? '与门' : '或门'}可以由万能门搭出来：${gate === 'and' ? '与非门' : '或非门'}输出再经过一级非门，双重取反抵消，得到 ${gate === 'and' ? 'Y = A·B' : 'Y = A+B'}。数字集成电路里常这样做，因为同一封装里的多余门可以被利用。`,
+                    `An ${gate === 'and' ? 'AND' : 'OR'} gate can be built from a universal gate: a ${gate === 'and' ? 'NAND' : 'NOR'} followed by a NOT gate cancels the double inversion and gives ${gate === 'and' ? 'Y = A·B' : 'Y = A+B'}. Real designs often reuse spare gates inside the same package this way.`,
+                    `${gate === 'and' ? 'AND' : 'OR'} ゲートは万能ゲートから作れます。${gate === 'and' ? 'NAND' : 'NOR'} の出力に NOT を入れると二重反転が打ち消され、${gate === 'and' ? 'Y = A·B' : 'Y = A+B'} になります。`,
+                    `${gate === 'and' ? 'AND' : 'OR'} 게이트는 만능 게이트로 만들 수 있습니다. ${gate === 'and' ? 'NAND' : 'NOR'} 출력에 NOT을 붙이면 이중 반전이 상쇄되어 ${gate === 'and' ? 'Y = A·B' : 'Y = A+B'}가 됩니다.`,
+                  )
               : l(
                   `${gate === 'xor' ? '异或' : '同或'}可以拆成与、或、非门：先用非门得到 A'、B'，再用两个与门分别求出 A·B' 与 A'·B，最后用或门合并。${gate === 'xnor' ? '在异或输出后再加一级非门，就得到同或。' : '这就是积之和（SOP）标准形式。'}`,
                   `${gate === 'xor' ? 'XOR' : 'XNOR'} can be built from AND, OR and NOT: inverters form A' and B', two AND gates produce A·B' and A'·B, and an OR gate combines them.${gate === 'xnor' ? ' Invert the XOR result once more to get XNOR.' : ' This is the canonical sum-of-products form.'}`,

@@ -68,10 +68,10 @@ const doc: ComponentDoc = {
     {
       title: { zh: '⑤ 主要指标与集成 DAC0832', en: '⑤ Key specifications and the integrated DAC0832', ja: '⑤ 主な指標と集積 DAC0832', ko: '⑤ 주요 지표와 집적 DAC0832' },
       text: {
-        zh: '衡量 DAC 的指标主要有：分辨率（位数 n 或台阶数 $2^n$，位数越多越精细）、转换误差（实际输出与理论值的最大偏差，包括比例系数误差、失调误差和非线性误差；工程上常用 INL/DNL 以 LSB 为单位描述积分/微分非线性）、建立时间（输入码跳变到输出稳定在允许误差内所需时间，受运放压摆率和输出电容影响，高速 DAC 可达 ns 级，DAC0832 约 1 µs）以及单调性。DAC0832 是典型的 8 位 CMOS 倒 T 形 R-2R“乘法型” DAC：16 引脚 DIP，单电源 +5 V～+15 V，内部有输入寄存器和 DAC 寄存器两级锁存（由 ILE、CS′、WR1′、WR2′、XFER′ 控制），可以方便地挂到 8 位微处理器数据总线上实现双缓冲同步更新；它输出的是电流（IOUT1、IOUT2），必须外接运放和反馈电阻才能得到电压，芯片内部也引出了反馈电阻引脚 Rfb 供直接使用。所谓乘法型，是指基准 $V_{REF}$ 可以是随时间变化的模拟信号，输出与数字码和 $V_{REF}$ 的乘积成正比，因而能做可编程增益放大和调制。',
-        en: 'The main DAC specifications are resolution (bit count n or number of steps $2^n$ — more bits means finer steps), conversion error (maximum deviation from the ideal output, made up of gain error, offset error and nonlinearity error; in practice INL and DNL describe integral and differential nonlinearity in LSBs), settling time (time from an input code change until the output settles within tolerance, limited by op-amp slew rate and output capacitance; high-speed DACs reach nanoseconds, the DAC0832 about 1 µs) and monotonicity. The DAC0832 is a classic 8-bit CMOS inverted R-2R multiplying DAC: 16-pin DIP, single supply +5 V to +15 V, with two latches inside — an input register and a DAC register controlled by ILE, CS′, WR1′, WR2′ and XFER′ — so it drops easily onto an 8-bit microprocessor data bus for double-buffered synchronous updates. Its output is a current (IOUT1, IOUT2), so an external op-amp and feedback resistor are needed to obtain a voltage; the chip also brings out an internal feedback resistor pin Rfb. Multiplying means $V_{REF}$ may be a time-varying analog signal, making the output proportional to the product of the digital code and $V_{REF}$ — useful for programmable gain and modulation.',
-        ja: 'DAC の主な指標は、分解能（ビット数 n または段数 $2^n$。ビット数が多いほど細かい）、変換誤差（理想出力からの最大偏差。比例係数誤差、オフセット誤差、非線形誤差からなり、実務では INL／DNL を LSB 単位で用いる）、整定時間（入力符号の変化から出力が許容誤差内に落ち着くまでの時間。オペアンプのスルーレートや出力容量に左右され、高速 DAC では ns 級、DAC0832 では約 1 µs）、単調性などです。DAC0832 は代表的な 8 ビット CMOS 倒 T 形 R-2R「乗算型」DAC です。16 ピン DIP、単電源 +5 V〜+15 V で、内部にILE、CS′、WR1′、WR2′、XFER′ で制御される入力レジスタと DAC レジスタの 2 段ラッチを持ち、8 ビットマイコンのデータバスに直結してダブルバッファ同期更新ができます。出力は電流（IOUT1、IOUT2）なので、電圧にするには外付けオペアンプと帰還抵抗が必要で、内部帰還抵抗端子 Rfb も引き出されています。乗算型とは、基準 $V_{REF}$ に時間変化するアナログ信号を入れられ、出力がディジタル符号と $V_{REF}$ の積に比例することを意味し、プログラマブル利得や変調に使えます。',
-        ko: 'DAC의 주요 지표는 분해능(비트 수 n 또는 계단 수 $2^n$, 비트가 많을수록 세밀함), 변환 오차(이상 출력과의 최대 편차로 비례 계수 오차, 오프셋 오차, 비선형 오차로 구성되며 실무에서는 INL/DNL을 LSB 단위로 씀), 정착 시간(입력 코드가 변한 뒤 출력이 허용 오차 안에 안정될 때까지의 시간으로 연산증폭기 슬루율과 출력 커패시턴스에 좌우됨. 고속 DAC은 ns 수준, DAC0832는 약 1 µs), 단조성 등입니다. DAC0832는 전형적인 8비트 CMOS 반전 T형 R-2R ‘곱셈형’ DAC입니다. 16핀 DIP, 단일 전원 +5 V~+15 V이며, 내부에 ILE, CS′, WR1′, WR2′, XFER′로 제어되는 입력 레지스터와 DAC 레지스터 두 단 래치가 있어 8비트 마이크로프로세서 데이터 버스에 바로 연결해 이중 버퍼 동기 갱신을 할 수 있습니다. 출력은 전류(IOUT1, IOUT2)이므로 전압으로 만들려면 외부 연산증폭기와 귀환 저항이 필요하며, 내부 귀환 저항 단자 Rfb도 밖으로 나와 있습니다. 곱셈형이란 기준 $V_{REF}$에 시간에 따라 변하는 아날로그 신호를 넣을 수 있고 출력이 디지털 코드와 $V_{REF}$의 곱에 비례한다는 뜻으로, 프로그래머블 이득과 변조에 쓰입니다.',
+        zh: '衡量 DAC 的指标主要有：分辨率（位数 n 或台阶数 $2^n$，位数越多越精细）、转换误差（实际输出与理论值的最大偏差，包括比例系数误差、失调误差和非线性误差；工程上常用 INL/DNL 以 LSB 为单位描述积分/微分非线性）、建立时间（输入码跳变到输出稳定在允许误差内所需时间，受运放压摆率和输出电容影响，高速 DAC 可达 ns 级，DAC0832 约 1 µs）以及单调性。DAC0832 是典型的 8 位 CMOS 倒 T 形 R-2R“乘法型” DAC：20 引脚 DIP，单电源 +5 V～+15 V，内部有输入寄存器和 DAC 寄存器两级锁存（由 ILE、CS′、WR1′、WR2′、XFER′ 控制），可以方便地挂到 8 位微处理器数据总线上实现双缓冲同步更新；它输出的是电流（IOUT1、IOUT2），必须外接运放和反馈电阻才能得到电压，芯片内部也引出了反馈电阻引脚 Rfb 供直接使用。所谓乘法型，是指基准 $V_{REF}$ 可以是随时间变化的模拟信号，输出与数字码和 $V_{REF}$ 的乘积成正比，因而能做可编程增益放大和调制。',
+        en: 'The main DAC specifications are resolution (bit count n or number of steps $2^n$ — more bits means finer steps), conversion error (maximum deviation from the ideal output, made up of gain error, offset error and nonlinearity error; in practice INL and DNL describe integral and differential nonlinearity in LSBs), settling time (time from an input code change until the output settles within tolerance, limited by op-amp slew rate and output capacitance; high-speed DACs reach nanoseconds, the DAC0832 about 1 µs) and monotonicity. The DAC0832 is a classic 8-bit CMOS inverted R-2R multiplying DAC: 20-pin DIP, single supply +5 V to +15 V, with two latches inside — an input register and a DAC register controlled by ILE, CS′, WR1′, WR2′ and XFER′ — so it drops easily onto an 8-bit microprocessor data bus for double-buffered synchronous updates. Its output is a current (IOUT1, IOUT2), so an external op-amp and feedback resistor are needed to obtain a voltage; the chip also brings out an internal feedback resistor pin Rfb. Multiplying means $V_{REF}$ may be a time-varying analog signal, making the output proportional to the product of the digital code and $V_{REF}$ — useful for programmable gain and modulation.',
+        ja: 'DAC の主な指標は、分解能（ビット数 n または段数 $2^n$。ビット数が多いほど細かい）、変換誤差（理想出力からの最大偏差。比例係数誤差、オフセット誤差、非線形誤差からなり、実務では INL／DNL を LSB 単位で用いる）、整定時間（入力符号の変化から出力が許容誤差内に落ち着くまでの時間。オペアンプのスルーレートや出力容量に左右され、高速 DAC では ns 級、DAC0832 では約 1 µs）、単調性などです。DAC0832 は代表的な 8 ビット CMOS 倒 T 形 R-2R「乗算型」DAC です。20 ピン DIP、単電源 +5 V〜+15 V で、内部にILE、CS′、WR1′、WR2′、XFER′ で制御される入力レジスタと DAC レジスタの 2 段ラッチを持ち、8 ビットマイコンのデータバスに直結してダブルバッファ同期更新ができます。出力は電流（IOUT1、IOUT2）なので、電圧にするには外付けオペアンプと帰還抵抗が必要で、内部帰還抵抗端子 Rfb も引き出されています。乗算型とは、基準 $V_{REF}$ に時間変化するアナログ信号を入れられ、出力がディジタル符号と $V_{REF}$ の積に比例することを意味し、プログラマブル利得や変調に使えます。',
+        ko: 'DAC의 주요 지표는 분해능(비트 수 n 또는 계단 수 $2^n$, 비트가 많을수록 세밀함), 변환 오차(이상 출력과의 최대 편차로 비례 계수 오차, 오프셋 오차, 비선형 오차로 구성되며 실무에서는 INL/DNL을 LSB 단위로 씀), 정착 시간(입력 코드가 변한 뒤 출력이 허용 오차 안에 안정될 때까지의 시간으로 연산증폭기 슬루율과 출력 커패시턴스에 좌우됨. 고속 DAC은 ns 수준, DAC0832는 약 1 µs), 단조성 등입니다. DAC0832는 전형적인 8비트 CMOS 반전 T형 R-2R ‘곱셈형’ DAC입니다. 20핀 DIP, 단일 전원 +5 V~+15 V이며, 내부에 ILE, CS′, WR1′, WR2′, XFER′로 제어되는 입력 레지스터와 DAC 레지스터 두 단 래치가 있어 8비트 마이크로프로세서 데이터 버스에 바로 연결해 이중 버퍼 동기 갱신을 할 수 있습니다. 출력은 전류(IOUT1, IOUT2)이므로 전압으로 만들려면 외부 연산증폭기와 귀환 저항이 필요하며, 내부 귀환 저항 단자 Rfb도 밖으로 나와 있습니다. 곱셈형이란 기준 $V_{REF}$에 시간에 따라 변하는 아날로그 신호를 넣을 수 있고 출력이 디지털 코드와 $V_{REF}$의 곱에 비례한다는 뜻으로, 프로그래머블 이득과 변조에 쓰입니다.',
       },
     },
     {
@@ -92,7 +92,7 @@ const doc: ComponentDoc = {
     { name: 'IOUT1 / IOUT2', role: { zh: '互补电流输出：IOUT1 接外接运放的反相输入端（虚地），输出电流与数字码 $N$ 成正比；IOUT2 接运放同相端/地。', en: 'Complementary current outputs: IOUT1 feeds the external op-amp’s inverting input (virtual ground) with a current proportional to code $N$; IOUT2 goes to the non-inverting input/ground.', ja: '相補電流出力：IOUT1 は外付けオペアンプの反転入力（仮想接地）へ接続し、ディジタル符号 $N$ に比例した電流を流します。IOUT2 は非反転入力またはグランドへ接続します。', ko: '상보 전류 출력: IOUT1은 외부 연산증폭기 반전 입력(가상 접지)에 연결되어 디지털 코드 $N$에 비례하는 전류를 흘리고, IOUT2는 비반전 입력/접지에 연결합니다.' } },
     { name: 'VREF', role: { zh: '基准电压输入（可正可负）：决定满量程电流大小；乘法型 DAC 中可接交流或可变模拟信号。', en: 'Reference voltage input (may be positive or negative): sets the full-scale current; in a multiplying DAC it can carry an AC or variable analog signal.', ja: '基準電圧入力（正負どちらも可）：フルスケール電流を決めます。乗算型 DAC では交流や可変アナログ信号を入力できます。', ko: '기준 전압 입력(양 또는 음 가능): 풀스케일 전류를 정합니다. 곱셈형 DAC에서는 교류나 가변 아날로그 신호를 넣을 수 있습니다.' } },
     { name: 'Rfb', role: { zh: '片内反馈电阻引脚：接到外接运放的输出端，与内部 R-2R 电阻匹配，省去一只精密外接电阻。', en: 'On-chip feedback resistor terminal: connect to the external op-amp output; it matches the internal R-2R resistors and saves an external precision resistor.', ja: '内蔵帰還抵抗端子：外付けオペアンプの出力へ接続します。内部 R-2R 抵抗と整合しており、外付け精密抵抗を省けます。', ko: '내부 귀환 저항 단자: 외부 연산증폭기 출력에 연결하며 내부 R-2R 저항과 정합되어 외부 정밀 저항을 아낄 수 있습니다.' } },
-    { name: 'VCC / GND', role: { zh: '电源与地：DAC0832 单电源 +5 V～+15 V（常用 +5 V），GND 为 0 V 参考点。', en: 'Supply and ground: the DAC0832 runs from a single +5 V to +15 V supply (often +5 V); GND is the 0 V reference.', ja: '電源とグランド：DAC0832 は単電源 +5 V〜+15 V（多くは +5 V）で動作し、GND が 0 V の基準です。', ko: '전원과 접지: DAC0832는 단일 전원 +5 V~+15 V(흔히 +5 V)로 동작하며 GND가 0 V 기준입니다.' } },
+    { name: 'VCC / AGND / DGND', role: { zh: '电源与地：DAC0832 单电源 +5 V～+15 V（常用 +5 V），GND 为 0 V 参考点。', en: 'Supply and ground: the DAC0832 runs from a single +5 V to +15 V supply (often +5 V); GND is the 0 V reference.', ja: '電源とグランド：DAC0832 は単電源 +5 V〜+15 V（多くは +5 V）で動作し、GND が 0 V の基準です。', ko: '전원과 접지: DAC0832는 단일 전원 +5 V~+15 V(흔히 +5 V)로 동작하며 GND가 0 V 기준입니다.' } },
   ],
   specs: [
     { label: { zh: '分辨率（位数）', en: 'Resolution (bits)', ja: '分解能（ビット数）', ko: '분해능(비트 수)' }, value: { zh: 'DAC0832 为 8 位（$2^8=256$ 级）；常见 8/10/12/16 位', en: 'DAC0832 is 8-bit ($2^8=256$ steps); 8/10/12/16-bit parts are common', ja: 'DAC0832 は 8 ビット（$2^8=256$ 段）。8／10／12／16 ビット品が一般的', ko: 'DAC0832는 8비트($2^8=256$단계), 8/10/12/16비트 제품이 흔함' } },
@@ -100,7 +100,7 @@ const doc: ComponentDoc = {
     { label: { zh: '建立时间', en: 'Settling time', ja: '整定時間', ko: '정착 시간' }, value: { zh: 'DAC0832 约 1 µs；高速 DAC 可达 ns 级', en: 'DAC0832 about 1 µs; high-speed DACs reach nanoseconds', ja: 'DAC0832 は約 1 µs、高速 DAC は ns 級', ko: 'DAC0832 약 1 µs, 고속 DAC은 ns 수준' } },
     { label: { zh: '输出方式', en: 'Output form', ja: '出力形式', ko: '출력 형태' }, value: { zh: '电流输出（IOUT1/IOUT2），需外接运放；可构成单极性或双极性电压输出', en: 'Current output (IOUT1/IOUT2) needing an external op-amp; can form unipolar or bipolar voltage outputs', ja: '電流出力（IOUT1／IOUT2）で外付けオペアンプが必要。単極性・双極性の電圧出力を構成できます', ko: '전류 출력(IOUT1/IOUT2)이라 외부 연산증폭기가 필요하며 단극성 또는 양극성 전압 출력을 만들 수 있음' } },
     { label: { zh: '转换误差', en: 'Conversion error', ja: '変換誤差', ko: '변환 오차' }, value: { zh: '比例系数误差、失调误差、非线性误差；INL/DNL 常以 LSB 或 %FS 表示', en: 'Gain error, offset error and nonlinearity error; INL/DNL are quoted in LSB or %FS', ja: '比例係数誤差、オフセット誤差、非線形誤差。INL／DNL は LSB や %FS で表します', ko: '비례 계수 오차, 오프셋 오차, 비선형 오차. INL/DNL은 보통 LSB 또는 %FS로 표시' } },
-    { label: { zh: '电源与接口（DAC0832）', en: 'Supply and interface (DAC0832)', ja: '電源とインタフェース（DAC0832）', ko: '전원과 인터페이스(DAC0832)' }, value: { zh: '单电源 +5 V～+15 V（常用 +5 V），8 位并行数据，双缓冲锁存，16 引脚 DIP', en: 'Single +5 V to +15 V supply (often +5 V), 8-bit parallel data, double-buffered latches, 16-pin DIP', ja: '単電源 +5 V〜+15 V（多くは +5 V）、8 ビット並列データ、ダブルバッファラッチ、16 ピン DIP', ko: '단일 전원 +5 V~+15 V(흔히 +5 V), 8비트 병렬 데이터, 이중 버퍼 래치, 16핀 DIP' } },
+    { label: { zh: '电源与接口（DAC0832）', en: 'Supply and interface (DAC0832)', ja: '電源とインタフェース（DAC0832）', ko: '전원과 인터페이스(DAC0832)' }, value: { zh: '单电源 +5 V～+15 V（常用 +5 V），8 位并行数据，双缓冲锁存，20 引脚 DIP', en: 'Single +5 V to +15 V supply (often +5 V), 8-bit parallel data, double-buffered latches, 20-pin DIP', ja: '単電源 +5 V〜+15 V（多くは +5 V）、8 ビット並列データ、ダブルバッファラッチ、20 ピン DIP', ko: '단일 전원 +5 V~+15 V(흔히 +5 V), 8비트 병렬 데이터, 이중 버퍼 래치, 20핀 DIP' } },
   ],
   formulas: [
     {
@@ -143,24 +143,28 @@ const doc: ComponentDoc = {
   ],
   examTips: {
     zh: [
+      '课程举例的 AD7533 是 10 位 CMOS 电流开关型乘法 DAC（16 脚 DIP）；本页引脚以常见 8 位 DAC0832（20 脚 DIP，模拟地 AGND 与数字地 DGND 分开）为例，二者都是 R-2R 电流输出型 DAC。',
       'n 位 DAC：$1\\ \\text{LSB}=\\frac{V_{REF}}{2^n}$（$R_f=R$），满量程 $(2^n-1)\\frac{V_{REF}}{2^n}$，略小于 $V_{REF}$；“最大输出可达 $V_{REF}$”是错的。',
       '倒 T 形 R-2R 只有 R、2R 两种阻值，虚地让各 2R 支路电流恒定、可独立叠加：$v_o=-\\frac{V_{REF}R_f}{2^nR}N$；权电阻网络需要 1、2、4、8… 多种阻值，难集成。',
       '典型计算：8 位 DAC 步进 0.02 V，0100 1111₂ = 79 → 输出大小 1.58 V；全 1 码 255 → 5.10 V，比 5.12 V 的基准小 1 LSB。',
       '分辨率看位数/台阶数 $2^n$，转换误差看比例、失调、非线性；建立时间必须远小于码字更新周期，DAC0832 输出电流需外接运放。',
     ],
     en: [
+      'The course also shows the AD7533, a 10-bit CMOS current-switch multiplying DAC (16-pin DIP); this page uses the common 8-bit DAC0832 (20-pin DIP, with separate AGND and DGND) for its pinout — both are R-2R current-output DACs.',
       'n-bit DAC: $1\\ \\text{LSB}=\\frac{V_{REF}}{2^n}$ (with $R_f=R$), full scale $(2^n-1)\\frac{V_{REF}}{2^n}$, slightly below $V_{REF}$; “the maximum output reaches $V_{REF}$” is false.',
       'The inverted R-2R ladder uses only R and 2R, and virtual ground keeps every 2R branch current constant and independently summable: $v_o=-\\frac{V_{REF}R_f}{2^nR}N$. A weighted-resistor network needs 1, 2, 4, 8 … values and is hard to integrate.',
-      'Past-exam calculation: an 8-bit DAC with 0.02 V steps and input 0100 1111₂ = 79 gives 1.58 V magnitude; all ones 255 gives 5.10 V, one LSB below the 5.12 V reference.',
+      'Typical calculation: an 8-bit DAC with 0.02 V steps and input 0100 1111₂ = 79 gives 1.58 V magnitude; all ones 255 gives 5.10 V, one LSB below the 5.12 V reference.',
       'Resolution depends on the bit count / $2^n$ steps, while error covers gain, offset and nonlinearity; settling time must be far shorter than the code update period, and the DAC0832 current output needs an external op-amp.',
     ],
     ja: [
+      '授業で例に挙げる AD7533 は 10 ビット CMOS 電流スイッチ形乗算 DAC（16 ピン DIP）です。このページのピン配置は一般的な 8 ビット DAC0832（20 ピン DIP、アナログ接地 AGND とディジタル接地 DGND が別）で説明していますが、どちらも R-2R 電流出力形 DAC です。',
       'n ビット DAC：$1\\ \\text{LSB}=\\frac{V_{REF}}{2^n}$（$R_f=R$）、フルスケールは $(2^n-1)\\frac{V_{REF}}{2^n}$ で $V_{REF}$ よりわずかに小さい。「最大出力は $V_{REF}$ に達する」は誤りです。',
       '倒 T 形 R-2R は R と 2R の 2 種類だけで、仮想接地により各 2R 枝の電流が一定に保たれ独立に加算できます：$v_o=-\\frac{V_{REF}R_f}{2^nR}N$。重み抵抗網は 1、2、4、8… の多種類が必要で集積化が難しいです。',
       '典型計算：8 ビット DAC でステップ 0.02 V、0100 1111₂ = 79 → 出力の大きさ 1.58 V。全 1 符号 255 → 5.10 V で、5.12 V の基準より 1 LSB 小さいです。',
       '分解能はビット数／段数 $2^n$、変換誤差は比例・オフセット・非線形を見ます。整定時間は符号更新周期より十分短くする必要があり、DAC0832 の電流出力には外付けオペアンプが必要です。',
     ],
     ko: [
+      '수업에서 예로 드는 AD7533은 10비트 CMOS 전류 스위치형 곱셈 DAC(16핀 DIP)입니다. 이 페이지의 핀 배열은 일반적인 8비트 DAC0832(20핀 DIP, 아날로그 접지 AGND와 디지털 접지 DGND 분리)를 예로 들며, 둘 다 R-2R 전류 출력형 DAC입니다.',
       'n비트 DAC: $1\\ \\text{LSB}=\\frac{V_{REF}}{2^n}$($R_f=R$), 풀스케일은 $(2^n-1)\\frac{V_{REF}}{2^n}$로 $V_{REF}$보다 조금 작습니다. “최대 출력이 $V_{REF}$에 도달한다”는 틀렸습니다.',
       '반전 T형 R-2R은 R과 2R 두 가지만 쓰며, 가상 접지 덕분에 각 2R 가지 전류가 일정하게 유지되어 독립적으로 더해집니다: $v_o=-\\frac{V_{REF}R_f}{2^nR}N$. 가중 저항망은 1, 2, 4, 8… 여러 값이 필요해 집적화가 어렵습니다.',
       '대표 계산: 8비트 DAC, 계단 0.02 V, 0100 1111₂ = 79 → 출력 크기 1.58 V. 모두 1인 코드 255 → 5.10 V로 5.12 V 기준보다 1 LSB 작습니다.',
@@ -219,7 +223,7 @@ const doc: ComponentDoc = {
   ],
   related: ['opamp', 'resistor', 'adc', 'counter-74ls160', 'memory'],
   lab: { engine: 'dac' },
-  model3d: { kind: 'dip', label: 'DAC0832', pins: 16, bodyColor: '#1b1e24', accent: '#ee5b2b' },
+  model3d: { kind: 'dip', label: 'DAC0832', pins: 20, bodyColor: '#1b1e24', accent: '#ee5b2b' },
   sources: [
     '数字电子技术 · 第10章 模数与数模转换器（10.1 D/A 转换器）',
     '核心讲义 · 数电 六、半导体存储器与 A/D、D/A 转换（6.2 D/A 转换器）',

@@ -59,10 +59,10 @@ const sevenSegment: ComponentDoc = {
     {
       title: { zh: '④ 译码器 74LS47/74LS48：把 4 位 BCD 变成段驱动', en: '④ Decoders 74LS47/74LS48: turning 4-bit BCD into segment drive', ja: '④ デコーダ 74LS47・74LS48：4 ビット BCD をセグメント駆動に変換', ko: '④ 디코더 74LS47·74LS48: 4비트 BCD를 세그먼트 구동으로 변환' },
       text: {
-        zh: '如果每位都用 8 根 I/O 线直接驱动，4 位数字就要 32 根线；用译码器只需 4 根 BCD 输入线（D、C、B、A，D 为最高位、A 为最低位）。74LS47 与 74LS48 的功能表相同：输入 0000～1001 时按 0～9 的段码输出，输入 1010～1111 这 6 个无效 BCD 码时七段全部熄灭（消隐），避免显示乱码。二者的区别在输出级：74LS47 是低有效集电极开路（OC）输出，段亮时输出低电平灌电流，专门驱动共阳极数码管（段电流从 +5 V 经电阻、LED 流入芯片引脚）；74LS48 是高有效输出并带内部约 2 kΩ 上拉电阻，驱动共阴极数码管（段电流从芯片流出，经 LED、电阻到地）。例如输入 D C B A = 0111（7）时，译码器让 a、b、c 亮，d～g 灭；若输入 1010，则 a～g 全灭。74LS47/48 还有三个控制端：LT′（试灯，低有效，拉低时七段全亮，用于检查坏段）、BI/RBO′（灭灯输入/动态灭零输出）和 RBI′（动态灭零输入，用于多位数中隐藏无意义的前导零）；CMOS 的 74HC4511 也是高有效 BCD-七段译码器，另有锁存使能 LE 与消隐 BL′。',
-        en: 'Driving each digit directly takes eight I/O lines, so four digits would need 32 lines; a decoder needs only four BCD inputs (D, C, B, A, with D the MSB and A the LSB). The 74LS47 and 74LS48 share the same code table: inputs 0000–1001 produce the patterns for 0–9, while the six invalid BCD codes 1010–1111 blank all seven segments so the display does not show garbage. They differ at the outputs: the 74LS47 has active-low open-collector outputs that sink current when a segment is on, made for common-anode displays (current flows from +5 V through resistor and LED into the chip pin); the 74LS48 has active-high outputs with internal pull-ups of about 2 kΩ, made for common-cathode displays (current flows out of the chip through the LED and resistor to ground). For example, with D C B A = 0111 (7) the decoder turns on a, b, c and leaves d–g off; with 1010 it turns all of a–g off. Both chips have three control pins: LT′ (lamp test, active low, forces all segments on to check for dead LEDs), BI/RBO′ (blanking input / ripple-blanking output), and RBI′ (ripple-blanking input, used to hide meaningless leading zeros in multi-digit readouts). The CMOS 74HC4511 is also an active-high BCD-to-seven-segment decoder, with latch enable LE and blanking BL′.',
-        ja: '各桁を直接駆動すると 8 本の I/O 線が必要で、4 桁では 32 本にもなりますが、デコーダなら 4 本の BCD 入力（D、C、B、A。D が最上位、A が最下位）で済みます。74LS47 と 74LS48 のコード表は同じで、0000〜1001 では 0〜9 のパターンを出し、無効な BCD コード 1010〜1111 の 6 通りでは 7 セグメントすべてを消灯（ブランキング）して意味不明な表示を防ぎます。違いは出力段です。74LS47 は低アクティブのオープンコレクタ出力で、点灯セグメントの電流を吸い込む共陽極用（電流は +5 V から抵抗と LED を通ってチップのピンへ流れる）、74LS48 は高アクティブ出力で内部に約 2 kΩ のプルアップを持ち、共陰極用です（電流はチップから LED と抵抗を通ってグラウンドへ流れる）。例えば D C B A = 0111（7）では a、b、c を点灯し d〜g を消灯、1010 では a〜g をすべて消灯します。両チップには制御端子が 3 つあります。LT′（ランプテスト、低アクティブ、低にすると全点灯して断線セグメントを確認）、BI/RBO′（ブランキング入力／リップルブランキング出力）、RBI′（リップルブランキング入力、複数桁で無意味な先頭ゼロを消す）です。CMOS の 74HC4511 も高アクティブの BCD-7 セグメントデコーダで、ラッチイネーブル LE とブランキング BL′ を持ちます。',
-        ko: '각 자리를 직접 구동하면 I/O 선이 8개나 필요해 네 자리면 32개가 됩니다. 디코더를 쓰면 BCD 입력 4개(D, C, B, A, D가 최상위, A가 최하위)면 충분합니다. 74LS47과 74LS48은 코드 표가 같습니다. 입력 0000~1001은 0~9 패턴을 내고, 유효하지 않은 BCD 코드 1010~1111 여섯 가지는 7세그먼트를 모두 소등(블랭킹)해 엉뚱한 표시를 막습니다. 차이는 출력단에 있습니다. 74LS47은 로우 액티브 오픈 컬렉터 출력으로 켜지는 세그먼트 전류를 빨아들이는 공통 양극용이며(전류는 +5 V에서 저항과 LED를 거쳐 칩 핀으로 흐름), 74LS48은 하이 액티브 출력에 내부 약 2 kΩ 풀업을 갖춘 공통 음극용입니다(전류는 칩에서 LED와 저항을 거쳐 접지로 흐름). 예를 들어 D C B A = 0111(7)이면 a, b, c를 켜고 d~g를 끄며, 1010이면 a~g를 모두 끕니다. 두 칩에는 제어 단자가 세 개 있습니다. LT′(램프 테스트, 로우 액티브, 로우로 만들면 전체 점등해 끊어진 세그먼트 확인), BI/RBO′(블랭킹 입력/리플 블랭킹 출력), RBI′(리플 블랭킹 입력, 여러 자리에서 의미 없는 앞자리 0을 숨김)입니다. CMOS 74HC4511도 하이 액티브 BCD-7세그먼트 디코더이며 래치 인에이블 LE와 블랭킹 BL′이 있습니다.',
+        zh: '如果每位都用 8 根 I/O 线直接驱动，4 位数字就要 32 根线；用译码器只需 4 根 BCD 输入线（D、C、B、A，D 为最高位、A 为最低位）。74LS47 与 74LS48 的功能表相同：输入 0000～1001 时按 0～9 的段码输出，输入 1010～1111 这 6 个无效 BCD 码时输出非消隐的杂码（不会自动熄灭）；只有 74HC4511 等带消隐功能的译码器才会把这 6 个码全部消隐。二者的区别在输出级：74LS47 是低有效集电极开路（OC）输出，段亮时输出低电平灌电流，专门驱动共阳极数码管（段电流从 +5 V 经电阻、LED 流入芯片引脚）；74LS48 是高有效输出并带内部约 2 kΩ 上拉电阻，驱动共阴极数码管（段电流从芯片流出，经 LED、电阻到地）。例如输入 D C B A = 0111（7）时，译码器让 a、b、c 亮，d～g 灭；若输入 1010，74LS47/48 输出杂码（74HC4511 则 a～g 全灭）。74LS47/48 还有三个控制端：LT′（试灯，低有效，拉低时七段全亮，用于检查坏段）、BI/RBO′（灭灯输入/动态灭零输出）和 RBI′（动态灭零输入，用于多位数中隐藏无意义的前导零）；CMOS 的 74HC4511 也是高有效 BCD-七段译码器，另有锁存使能 LE 与消隐 BL′。',
+        en: 'Driving each digit directly takes eight I/O lines, so four digits would need 32 lines; a decoder needs only four BCD inputs (D, C, B, A, with D the MSB and A the LSB). The 74LS47 and 74LS48 share the same code table: inputs 0000–1001 produce the patterns for 0–9, while the six invalid BCD codes 1010–1111 produce non-blank garbage patterns (they do not blank automatically; a blanking decoder such as the 74HC4511 turns all segments off for them). They differ at the outputs: the 74LS47 has active-low open-collector outputs that sink current when a segment is on, made for common-anode displays (current flows from +5 V through resistor and LED into the chip pin); the 74LS48 has active-high outputs with internal pull-ups of about 2 kΩ, made for common-cathode displays (current flows out of the chip through the LED and resistor to ground). For example, with D C B A = 0111 (7) the decoder turns on a, b, c and leaves d–g off; with 1010 the 74LS47/48 outputs a non-blank pattern, whereas the 74HC4511 blanks all segments. Both chips have three control pins: LT′ (lamp test, active low, forces all segments on to check for dead LEDs), BI/RBO′ (blanking input / ripple-blanking output), and RBI′ (ripple-blanking input, used to hide meaningless leading zeros in multi-digit readouts). The CMOS 74HC4511 is also an active-high BCD-to-seven-segment decoder, with latch enable LE and blanking BL′.',
+        ja: '各桁を直接駆動すると 8 本の I/O 線が必要で、4 桁では 32 本にもなりますが、デコーダなら 4 本の BCD 入力（D、C、B、A。D が最上位、A が最下位）で済みます。74LS47 と 74LS48 のコード表は同じで、0000〜1001 では 0〜9 のパターンを出し、無効な BCD コード 1010〜1111 の 6 通りでは非消灯のパターンを出力します（自動では消灯しません。74HC4511 などのブランキング付きデコーダは全消灯します）。違いは出力段です。74LS47 は低アクティブのオープンコレクタ出力で、点灯セグメントの電流を吸い込む共陽極用（電流は +5 V から抵抗と LED を通ってチップのピンへ流れる）、74LS48 は高アクティブ出力で内部に約 2 kΩ のプルアップを持ち、共陰極用です（電流はチップから LED と抵抗を通ってグラウンドへ流れる）。例えば D C B A = 0111（7）では a、b、c を点灯し d〜g を消灯、1010 では 74LS47/48 は非消灯パターンを出し、74HC4511 では a〜g をすべて消灯します。両チップには制御端子が 3 つあります。LT′（ランプテスト、低アクティブ、低にすると全点灯して断線セグメントを確認）、BI/RBO′（ブランキング入力／リップルブランキング出力）、RBI′（リップルブランキング入力、複数桁で無意味な先頭ゼロを消す）です。CMOS の 74HC4511 も高アクティブの BCD-7 セグメントデコーダで、ラッチイネーブル LE とブランキング BL′ を持ちます。',
+        ko: '각 자리를 직접 구동하면 I/O 선이 8개나 필요해 네 자리면 32개가 됩니다. 디코더를 쓰면 BCD 입력 4개(D, C, B, A, D가 최상위, A가 최하위)면 충분합니다. 74LS47과 74LS48은 코드 표가 같습니다. 입력 0000~1001은 0~9 패턴을 내고, 유효하지 않은 BCD 코드 1010~1111 여섯 가지는 소등되지 않는 엉뚱한 패턴을 출력합니다(자동으로 꺼지지 않으며, 74HC4511 같은 블랭킹 디코더가 모두 소등합니다). 차이는 출력단에 있습니다. 74LS47은 로우 액티브 오픈 컬렉터 출력으로 켜지는 세그먼트 전류를 빨아들이는 공통 양극용이며(전류는 +5 V에서 저항과 LED를 거쳐 칩 핀으로 흐름), 74LS48은 하이 액티브 출력에 내부 약 2 kΩ 풀업을 갖춘 공통 음극용입니다(전류는 칩에서 LED와 저항을 거쳐 접지로 흐름). 예를 들어 D C B A = 0111(7)이면 a, b, c를 켜고 d~g를 끄며, 1010이면 74LS47/48은 소등되지 않는 패턴을 내고, 74HC4511은 a~g를 모두 끕니다. 두 칩에는 제어 단자가 세 개 있습니다. LT′(램프 테스트, 로우 액티브, 로우로 만들면 전체 점등해 끊어진 세그먼트 확인), BI/RBO′(블랭킹 입력/리플 블랭킹 출력), RBI′(리플 블랭킹 입력, 여러 자리에서 의미 없는 앞자리 0을 숨김)입니다. CMOS 74HC4511도 하이 액티브 BCD-7세그먼트 디코더이며 래치 인에이블 LE와 블랭킹 BL′이 있습니다.',
       },
     },
     {
@@ -77,10 +77,10 @@ const sevenSegment: ComponentDoc = {
     {
       title: { zh: '⑥ 放进完整系统：计数器 → 译码器 → 显示器', en: '⑥ In a complete system: counter → decoder → display', ja: '⑥ システム全体の中では：カウンタ → デコーダ → 表示器', ko: '⑥ 전체 시스템 속에서: 카운터 → 디코더 → 표시기' },
       text: {
-        zh: '典型的数字频率计或计时器这样工作：待测脉冲先由计数器（如 74LS160 十进制计数器）计数，输出 4 位 BCD 码；BCD 码送入 74LS48（共阴极）或 74HC4511，译成 a～g 段驱动信号，经限流电阻点亮数码管；若要显示多位，就把各 BCD 计数器输出分时送到同一片显示译码器，并同步切换位选信号。例如 74LS160 计到 9 后再来一个脉冲回到 0，显示器也就从“9”跳到“0”。需要注意 74LS47/48 只支持 0～9 的 BCD 码，输入 1010～1111 会消隐；如果系统需要显示 A～F（十六进制），就不能靠 74LS47/48，而应由单片机/CPLD 用查表方式直接输出 8 位段码，或选用支持十六进制的译码/显示方案。此外，若要显示负数或带小数点的读数，符号位与小数点通常由独立引脚或额外段码控制，不属于 4 位 BCD 译码器的输出。',
-        en: 'A typical digital frequency meter or timer works like this: the incoming pulses are counted by a counter such as the 74LS160 decade counter, producing a 4-bit BCD code; that code feeds a 74LS48 (common cathode) or 74HC4511, which converts it into a–g segment drives that light the display through current-limiting resistors. For multiple digits, each BCD counter output is fed in turn to one shared display decoder while the digit-select lines switch in step. For example, when the 74LS160 counts to 9 and the next pulse returns it to 0, the display jumps from “9” to “0” with it. Remember that the 74LS47/48 support only BCD 0–9 and blank inputs 1010–1111; if a system must show A–F in hexadecimal, the 74LS47/48 cannot do it — a microcontroller or CPLD should output the 8-bit segment code from a lookup table, or a hexadecimal-capable decoder or display scheme should be used. Likewise, minus signs and decimal points are usually controlled by separate pins or extra segment codes, not by the 4-bit BCD decoder outputs.',
-        ja: '典型的なディジタル周波数計やタイマーは次のように動きます。入力パルスを 74LS160 などの計数器で数えて 4 ビット BCD コードを作り、その BCD コードを 74LS48（共陰極）や 74HC4511 に入れて a〜g のセグメント駆動信号に変え、電流制限抵抗を通して表示器を点灯させます。複数桁なら各 BCD 計数器の出力を順番に 1 個の表示デコーダへ送り、桁選択線を同期して切り替えます。例えば 74LS160 が 9 まで数えたあと次のパルスで 0 に戻れば、表示も「9」から「0」へ変わります。74LS47・48 は 0〜9 の BCD コードのみ対応し、1010〜1111 は消灯することを忘れないでください。16 進数で A〜F を表示したい場合は 74LS47・48 では無理で、マイコンや CPLD がルックアップテーブルから 8 ビットのセグメントコードを直接出力するか、16 進対応のデコーダや表示方式を選びます。また、負号や小数点は通常、4 ビット BCD デコーダの出力ではなく、別のピンや追加のセグメントコードで制御します。',
-        ko: '전형적인 디지털 주파수계나 타이머는 이렇게 동작합니다. 입력 펄스를 74LS160 같은 계수기로 세어 4비트 BCD 코드를 만들고, 그 BCD 코드를 74LS48(공통 음극)이나 74HC4511에 넣어 a~g 세그먼트 구동 신호로 바꾼 뒤 전류 제한 저항을 통해 표시기를 켭니다. 여러 자리라면 각 BCD 계수기 출력을 차례로 표시 디코더 하나에 보내고 자리 선택 선을 동기화해 바꿉니다. 예를 들어 74LS160이 9까지 세고 다음 펄스에서 0으로 돌아가면 표시도 ‘9’에서 ‘0’으로 바뀝니다. 74LS47·48은 0~9 BCD 코드만 지원하며 1010~1111은 소등한다는 점을 기억하세요. 16진수로 A~F를 표시해야 한다면 74LS47·48로는 안 되며, 마이크로컨트롤러나 CPLD가 표를 조회해 8비트 세그먼트 코드를 직접 출력하거나 16진수를 지원하는 디코더·표시 방식을 써야 합니다. 또한 음수 부호와 소수점은 보통 4비트 BCD 디코더 출력이 아니라 별도 핀이나 추가 세그먼트 코드로 제어합니다.',
+        zh: '典型的数字频率计或计时器这样工作：待测脉冲先由计数器（如 74LS160 十进制计数器）计数，输出 4 位 BCD 码；BCD 码送入 74LS48（共阴极）或 74HC4511，译成 a～g 段驱动信号，经限流电阻点亮数码管；若要显示多位，就把各 BCD 计数器输出分时送到同一片显示译码器，并同步切换位选信号。例如 74LS160 计到 9 后再来一个脉冲回到 0，显示器也就从“9”跳到“0”。需要注意 74LS47/48 只保证 0～9 的 BCD 段码，输入 1010～1111 会输出无意义的杂码（74HC4511 则消隐）；如果系统需要稳定显示 A～F（十六进制），不能靠 74LS47/48，应由单片机/CPLD 查表直接输出 8 位段码，或选用支持十六进制的译码/显示方案。此外，若要显示负数或带小数点的读数，符号位与小数点通常由独立引脚或额外段码控制，不属于 4 位 BCD 译码器的输出。',
+        en: 'A typical digital frequency meter or timer works like this: the incoming pulses are counted by a counter such as the 74LS160 decade counter, producing a 4-bit BCD code; that code feeds a 74LS48 (common cathode) or 74HC4511, which converts it into a–g segment drives that light the display through current-limiting resistors. For multiple digits, each BCD counter output is fed in turn to one shared display decoder while the digit-select lines switch in step. For example, when the 74LS160 counts to 9 and the next pulse returns it to 0, the display jumps from “9” to “0” with it. Remember that the 74LS47/48 only guarantee BCD patterns for 0–9; inputs 1010–1111 produce non-blank garbage (the 74HC4511 blanks them). To show A–F reliably in hexadecimal, do not rely on the 74LS47/48 — have a microcontroller or CPLD output the 8-bit segment code from a lookup table, or use a hexadecimal-capable decoder or display scheme. Likewise, minus signs and decimal points are usually controlled by separate pins or extra segment codes, not by the 4-bit BCD decoder outputs.',
+        ja: '典型的なディジタル周波数計やタイマーは次のように動きます。入力パルスを 74LS160 などの計数器で数えて 4 ビット BCD コードを作り、その BCD コードを 74LS48（共陰極）や 74HC4511 に入れて a〜g のセグメント駆動信号に変え、電流制限抵抗を通して表示器を点灯させます。複数桁なら各 BCD 計数器の出力を順番に 1 個の表示デコーダへ送り、桁選択線を同期して切り替えます。例えば 74LS160 が 9 まで数えたあと次のパルスで 0 に戻れば、表示も「9」から「0」へ変わります。74LS47・48 が 0〜9 の BCD パターンを保証するのは 0〜9 までで、1010〜1111 では非消灯の意味不明なパターンが出ます（74HC4511 は消灯）。16 進数で A〜F を表示したい場合は 74LS47・48 では無理で、マイコンや CPLD がルックアップテーブルから 8 ビットのセグメントコードを直接出力するか、16 進対応のデコーダや表示方式を選びます。また、負号や小数点は通常、4 ビット BCD デコーダの出力ではなく、別のピンや追加のセグメントコードで制御します。',
+        ko: '전형적인 디지털 주파수계나 타이머는 이렇게 동작합니다. 입력 펄스를 74LS160 같은 계수기로 세어 4비트 BCD 코드를 만들고, 그 BCD 코드를 74LS48(공통 음극)이나 74HC4511에 넣어 a~g 세그먼트 구동 신호로 바꾼 뒤 전류 제한 저항을 통해 표시기를 켭니다. 여러 자리라면 각 BCD 계수기 출력을 차례로 표시 디코더 하나에 보내고 자리 선택 선을 동기화해 바꿉니다. 예를 들어 74LS160이 9까지 세고 다음 펄스에서 0으로 돌아가면 표시도 ‘9’에서 ‘0’으로 바뀝니다. 74LS47·48은 0~9 BCD 패턴만 보장하며 1010~1111에서는 소등되지 않는 엉뚱한 패턴이 나옵니다(74HC4511은 소등). 16진수로 A~F를 표시해야 한다면 74LS47·48로는 안 되며, 마이크로컨트롤러나 CPLD가 표를 조회해 8비트 세그먼트 코드를 직접 출력하거나 16진수를 지원하는 디코더·표시 방식을 써야 합니다. 또한 음수 부호와 소수점은 보통 4비트 BCD 디코더 출력이 아니라 별도 핀이나 추가 세그먼트 코드로 제어합니다.',
       },
     },
   ],
@@ -115,10 +115,10 @@ const sevenSegment: ComponentDoc = {
     {
       name: 'A B C D',
       role: {
-        zh: '译码器的 4 位 BCD 输入（74LS47/48：A 为最低位引脚 7，B 引脚 1，C 引脚 2，D 为最高位引脚 6）：0000～1001 对应数字 0～9，1010～1111 消隐。',
-        en: '4-bit BCD inputs of the decoder (74LS47/48: A is the LSB on pin 7, B pin 1, C pin 2, D the MSB on pin 6): 0000–1001 select digits 0–9, and 1010–1111 blank the display.',
-        ja: 'デコーダの 4 ビット BCD 入力（74LS47/48：A が最下位でピン 7、B がピン 1、C がピン 2、D が最上位でピン 6）。0000〜1001 が 0〜9、1010〜1111 は消灯です。',
-        ko: '디코더의 4비트 BCD 입력(74LS47/48: A가 최하위 7번 핀, B 1번 핀, C 2번 핀, D가 최상위 6번 핀). 0000~1001은 0~9, 1010~1111은 소등입니다.',
+        zh: '译码器的 4 位 BCD 输入（74LS47/48：A 为最低位引脚 7，B 引脚 1，C 引脚 2，D 为最高位引脚 6）：0000～1001 对应数字 0～9；1010～1111 在 74LS47/48 中输出杂码，在 74HC4511 中消隐。',
+        en: '4-bit BCD inputs of the decoder (74LS47/48: A is the LSB on pin 7, B pin 1, C pin 2, D the MSB on pin 6): 0000–1001 select digits 0–9; 1010–1111 give non-blank patterns on the 74LS47/48 and are blanked by the 74HC4511.',
+        ja: 'デコーダの 4 ビット BCD 入力（74LS47/48：A が最下位でピン 7、B がピン 1、C がピン 2、D が最上位でピン 6）。0000〜1001 が 0〜9、1010〜1111 は 74LS47/48 では非消灯パターン、74HC4511 では消灯です。',
+        ko: '디코더의 4비트 BCD 입력(74LS47/48: A가 최하위 7번 핀, B 1번 핀, C 2번 핀, D가 최상위 6번 핀). 0000~1001은 0~9, 1010~1111은 74LS47/48에서 비소등 패턴, 74HC4511에서 소등입니다.',
       },
     },
     {
@@ -173,7 +173,7 @@ const sevenSegment: ComponentDoc = {
     },
     {
       label: { zh: '译码器 74LS47/74LS48', en: 'Decoders 74LS47/74LS48', ja: 'デコーダ 74LS47/74LS48', ko: '디코더 74LS47/74LS48' },
-      value: { zh: '4 位 BCD → a～g；74LS47 低有效集电极开路（灌电流，约 15 V 耐压）驱动共阳极；74LS48 高有效、内带约 2 kΩ 上拉驱动共阴极；无效码 1010～1111 全灭', en: '4-bit BCD to a–g; 74LS47 active-low open collector (sinks current, about 15 V rating) for common anode; 74LS48 active-high with about 2 kΩ internal pull-ups for common cathode; invalid codes 1010–1111 blank all segments', ja: '4 ビット BCD → a〜g。74LS47 は低アクティブのオープンコレクタ（電流吸い込み、約 15 V 耐圧）で共陽極用、74LS48 は高アクティブで約 2 kΩ の内部プルアップ付きの共陰極用。無効コード 1010〜1111 は全消灯', ko: '4비트 BCD → a~g. 74LS47은 로우 액티브 오픈 컬렉터(전류 싱크, 약 15 V 내압)로 공통 양극용, 74LS48은 하이 액티브에 내부 약 2 kΩ 풀업을 갖춘 공통 음극용. 무효 코드 1010~1111은 전체 소등' },
+      value: { zh: '4 位 BCD → a～g；74LS47 低有效集电极开路（灌电流，约 15 V 耐压）驱动共阳极；74LS48 高有效、内带约 2 kΩ 上拉驱动共阴极；74HC4511 对 1010～1111 全部消隐（74LS47/48 输出杂码）', en: '4-bit BCD to a–g; 74LS47 active-low open collector (sinks current, about 15 V rating) for common anode; 74LS48 active-high with about 2 kΩ internal pull-ups for common cathode; 74HC4511 blanks invalid codes 1010–1111 (the 74LS47/48 output non-blank patterns)', ja: '4 ビット BCD → a〜g。74LS47 は低アクティブのオープンコレクタ（電流吸い込み、約 15 V 耐圧）で共陽極用、74LS48 は高アクティブで約 2 kΩ の内部プルアップ付きの共陰極用。74HC4511 は無効コード 1010〜1111 を全消灯（74LS47/48 は非消灯パターン）', ko: '4비트 BCD → a~g. 74LS47은 로우 액티브 오픈 컬렉터(전류 싱크, 약 15 V 내압)로 공통 양극용, 74LS48은 하이 액티브에 내부 약 2 kΩ 풀업을 갖춘 공통 음극용. 74HC4511은 무효 코드 1010~1111을 전체 소등(74LS47/48은 비소등 패턴)' },
     },
     {
       label: { zh: '动态扫描参数', en: 'Multiplex scanning', ja: 'ダイナミック走査の目安', ko: '동적 스캐닝 기준' },
@@ -286,10 +286,10 @@ const sevenSegment: ComponentDoc = {
     {
       title: { zh: '以为 74LS47/48 能显示 A～F 或让无效码显示 9', en: 'Expecting the 74LS47/48 to show A–F or to display something for invalid codes', ja: '74LS47/48 が A〜F を表示できる、無効コードでも何か表示されると考える', ko: '74LS47/48이 A~F를 표시하거나 무효 코드에서도 무언가 표시한다고 생각한다' },
       text: {
-        zh: '74LS47/48 是 BCD 译码器，只保证 0000～1001 对应 0～9；1010～1111 六个无效码在正常消隐条件下全部输出关断，数码管全灭，并不会显示成“9”或其它数字。要显示十六进制 A～F，应由单片机/CPLD 查表直接输出段码，或使用支持十六进制的专用器件。',
-        en: 'The 74LS47/48 is a BCD decoder guaranteed only for 0000–1001 mapping to 0–9; under normal blanking, the six invalid codes 1010–1111 turn all segments off rather than showing “9” or some other digit. To display hexadecimal A–F, have a microcontroller or CPLD output segment codes from a lookup table, or use a dedicated hexadecimal-capable device.',
-        ja: '74LS47/48 は BCD デコーダで、0000〜1001 が 0〜9 に対応することだけが保証されています。通常のブランキング条件では、無効な 6 コード 1010〜1111 は全セグメントを消灯し、「9」など別の数字にはなりません。16 進数の A〜F を出すには、マイコンや CPLD がテーブルからセグメントコードを直接出力するか、16 進対応の専用素子を使ってください。',
-        ko: '74LS47/48은 BCD 디코더로 0000~1001이 0~9에 대응하는 것만 보장합니다. 정상 블랭킹 조건에서 무효 코드 여섯 가지 1010~1111은 모든 세그먼트를 끌 뿐 ‘9’나 다른 숫자로 표시하지 않습니다. 16진수 A~F를 표시하려면 마이크로컨트롤러나 CPLD가 표에서 세그먼트 코드를 직접 출력하거나 16진수를 지원하는 전용 소자를 쓰세요.',
+        zh: '74LS47/48 是 BCD 译码器，只保证 0000～1001 对应 0～9；1010～1111 六个无效码会输出各自的非消隐杂码，并不会全部熄灭（74HC4511 才会全部消隐）。要显示十六进制 A～F，应由单片机/CPLD 查表直接输出段码，或使用支持十六进制的专用器件。',
+        en: 'The 74LS47/48 is a BCD decoder guaranteed only for 0000–1001 mapping to 0–9; inputs 1010–1111 produce non-blank garbage patterns rather than turning all segments off (the 74HC4511 blanks them instead). To display hexadecimal A–F, have a microcontroller or CPLD output segment codes from a lookup table, or use a dedicated hexadecimal-capable device.',
+        ja: '74LS47/48 は BCD デコーダで、0000〜1001 が 0〜9 に対応することだけが保証されています。無効な 6 コード 1010〜1111 では非消灯の意味不明なパターンが出ます（全消灯するのは 74HC4511 などのブランキング付きデコーダです）。16 進数の A〜F を出すには、マイコンや CPLD がテーブルからセグメントコードを直接出力するか、16 進対応の専用素子を使ってください。',
+        ko: '74LS47/48은 BCD 디코더로 0000~1001이 0~9에 대응하는 것만 보장합니다. 무효 코드 1010~1111은 모든 세그먼트를 끄는 대신 소등되지 않는 엉뚱한 패턴을 출력합니다(74HC4511은 모두 소등). 16진수 A~F를 표시하려면 마이크로컨트롤러나 CPLD가 표에서 세그먼트 코드를 직접 출력하거나 16진수를 지원하는 전용 소자를 쓰세요.',
       },
     },
     {
@@ -306,25 +306,25 @@ const sevenSegment: ComponentDoc = {
     zh: [
       '背熟段码：0=abcdef，1=bc，2=abdeg，3=abcdg，4=bcfg，5=acdfg，6=acdefg，7=abc，8=abcdefg，9=abcdfg；dp 独立。74LS47/48 的 6、9 不带尾巴。',
       '共阴极高有效、公共端接地；共阳极低有效、公共端接正电源。74LS47 低有效 OC 输出配共阳极，74LS48/74HC4511 高有效输出配共阴极。',
-      '无效 BCD 码 1010～1111 使七段全灭（消隐）；LT′ 低有效试灯全亮，BI′ 低有效全灭，RBI′/RBO′ 用于多位数动态灭零。',
+      '无效 BCD 码 1010～1111：74HC4511 全部消隐，74LS47/48 输出非消隐杂码；LT′ 低有效试灯全亮，BI′ 低有效全灭，RBI′/RBO′ 用于多位数动态灭零。',
       '限流电阻 $R=(V_S-V_F-V_{OL})/I_F$；N 位动态扫描每位占空比 1/N，整屏刷新率 $f=1/(N T_{slot})$ 要高于约 50 Hz，峰值电流为平均值的 N 倍。',
     ],
     en: [
       'Memorize the maps: 0 = abcdef, 1 = bc, 2 = abdeg, 3 = abcdg, 4 = bcfg, 5 = acdfg, 6 = acdefg, 7 = abc, 8 = abcdefg, 9 = abcdfg; dp is separate. The 74LS47/48 use no tails on 6 and 9.',
       'Common cathode is active high with COM grounded; common anode is active low with COM to the positive supply. The 74LS47 (active-low open collector) drives common anode; the 74LS48/74HC4511 (active high) drive common cathode.',
-      'Invalid BCD codes 1010–1111 blank all seven segments; LT′ low is lamp test (all on), BI′ low blanks, and RBI′/RBO′ handle leading-zero suppression across digits.',
+      'Invalid BCD codes 1010–1111 are blanked by the 74HC4511 while the 74LS47/48 output non-blank patterns; LT′ low is lamp test (all on), BI′ low blanks, and RBI′/RBO′ handle leading-zero suppression across digits.',
       'Current limiting: $R=(V_S-V_F-V_{OL})/I_F$. For N multiplexed digits each has duty 1/N, frame rate $f=1/(N T_{slot})$ should exceed about 50 Hz, and peak current is N times the average.',
     ],
     ja: [
       '対応表を暗記：0=abcdef、1=bc、2=abdeg、3=abcdg、4=bcfg、5=acdfg、6=acdefg、7=abc、8=abcdefg、9=abcdfg。dp は独立。74LS47/48 の 6 と 9 にはひげがない。',
       '共陰極は高アクティブで COM を接地、共陽極は低アクティブで COM を正電源へ。74LS47（低アクティブ OC）は共陽極用、74LS48・74HC4511（高アクティブ）は共陰極用。',
-      '無効な BCD コード 1010〜1111 は 7 セグメント全消灯。LT′ は Low でランプテスト全点灯、BI′ は Low で全消灯、RBI′/RBO′ は複数桁の先頭ゼロ消去に使う。',
+      '無効な BCD コード 1010〜1111 は 74HC4511 では全消灯（74LS47/48 は非消灯パターン）。LT′ は Low でランプテスト全点灯、BI′ は Low で全消灯、RBI′/RBO′ は複数桁の先頭ゼロ消去に使う。',
       '電流制限 $R=(V_S-V_F-V_{OL})/I_F$。N 桁ダイナミック走査では各桁のデューティ比が 1/N、画面全体のレート $f=1/(N T_{slot})$ は約 50 Hz 以上、ピーク電流は平均の N 倍。',
     ],
     ko: [
       '세그먼트 표를 암기: 0=abcdef, 1=bc, 2=abdeg, 3=abcdg, 4=bcfg, 5=acdfg, 6=acdefg, 7=abc, 8=abcdefg, 9=abcdfg. dp는 별도. 74LS47/48의 6과 9에는 꼬리가 없습니다.',
       '공통 음극은 하이 액티브, COM 접지. 공통 양극은 로우 액티브, COM을 양극 전원에 연결. 74LS47(로우 액티브 OC)은 공통 양극용, 74LS48·74HC4511(하이 액티브)은 공통 음극용입니다.',
-      '무효 BCD 코드 1010~1111은 7세그먼트 전체 소등. LT′는 로우에서 램프 테스트 전체 점등, BI′는 로우에서 전체 소등, RBI′/RBO′는 여러 자리의 앞자리 0 제거에 쓰입니다.',
+      '무효 BCD 코드 1010~1111은 74HC4511에서 전체 소등(74LS47/48은 비소등 패턴). LT′는 로우에서 램프 테스트 전체 점등, BI′는 로우에서 전체 소등, RBI′/RBO′는 여러 자리의 앞자리 0 제거에 쓰입니다.',
       '전류 제한 $R=(V_S-V_F-V_{OL})/I_F$. N자리 동적 스캐닝에서 자리당 듀티비는 1/N, 화면 전체 재생률 $f=1/(N T_{slot})$은 약 50 Hz 이상, 피크 전류는 평균의 N배입니다.',
     ],
   },
@@ -415,7 +415,7 @@ const sevenSegment: ComponentDoc = {
   ],
   related: ['led', 'decoder-74hc138', 'counter-74ls160', 'mux-74hc151', 'magnitude-comparator'],
   lab: { engine: 'seven-segment' },
-  model3d: { kind: 'sevenseg', label: '8.', bodyColor: '#1a1a1a', accent: '#ff3b30' },
+  model3d: { kind: 'sevenseg', label: '8', bodyColor: '#1a1a1a', accent: '#ff3b30' },
   sources: [
     '数字电子技术 · 第4章 组合逻辑电路 · 4.4.2 译码器/数据分配器（显示译码器、共阴/共阳极显示器、74HC4511 功能表）',
     '数字电子技术 · 第4章 组合逻辑电路 · 4.4.2 显示译码器与 4 位动态显示电路',

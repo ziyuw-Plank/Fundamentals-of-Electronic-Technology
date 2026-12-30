@@ -22,6 +22,10 @@ export const ANALOG_SYMBOL_NAMES = [
   'zener',
   'led',
   'photodiode',
+  'varactor',
+  'schottky',
+  'laser',
+  'solar',
   'bjt',
   'mosfet',
   'jfet',
@@ -345,6 +349,60 @@ function PhotodiodeSymbol(props: SymbolInnerProps) {
   );
 }
 
+
+/** Varactor diode — diode with a capacitor plate as the cathode (voltage-variable capacitance). */
+function VaractorSymbol(props: SymbolInnerProps) {
+  return (
+    <SymbolFrame {...props}>
+      <path d="M18 60 H56 M112 60 H142" />
+      <path d="M56 40 V80 L100 60 Z" fill="currentColor" />
+      <path d="M104 36 V84 M116 36 V84" />
+      <Label x={80} y={26}>VD</Label>
+      <DiodePins />
+    </SymbolFrame>
+  );
+}
+
+/** Schottky diode — diode with an S-shaped cathode bar (metal–semiconductor junction). */
+function SchottkySymbol(props: SymbolInnerProps) {
+  return (
+    <SymbolFrame {...props}>
+      <path d="M18 60 H56 M110 60 H142" />
+      <path d="M56 40 V80 L100 60 Z" fill="currentColor" />
+      <path d="M110 38 H100 V49 H110 V71 H100 V82 H90" />
+      <Label x={78} y={26}>DS</Label>
+      <DiodePins />
+    </SymbolFrame>
+  );
+}
+
+/** Laser diode — diode with two coherent-light arrows. */
+function LaserSymbol(props: SymbolInnerProps) {
+  return (
+    <SymbolFrame {...props}>
+      <DiodeBody />
+      <FlowArrow from={[81, 33]} to={[97, 9]} color={ACCENT} />
+      <FlowArrow from={[99, 35]} to={[115, 11]} color={ACCENT} />
+      <Label x={22} y={27} anchor="start">LD</Label>
+      <DiodePins />
+    </SymbolFrame>
+  );
+}
+
+/** Solar cell — illuminated junction that generates a voltage (photovoltaic). */
+function SolarSymbol(props: SymbolInnerProps) {
+  return (
+    <SymbolFrame {...props}>
+      <DiodeBody />
+      <FlowArrow from={[42, 8]} to={[60, 33]} length={9} halfWidth={4.2} />
+      <FlowArrow from={[64, 4]} to={[82, 29]} length={9} halfWidth={4.2} />
+      <text x={30} y={36} textAnchor="middle" fill={ACCENT} stroke="none" fontFamily={LABEL_FONT} fontSize={19} fontWeight={700}>+</text>
+      <text x={124} y={34} textAnchor="middle" fill="currentColor" stroke="none" fontFamily={LABEL_FONT} fontSize={19} fontWeight={700} opacity={0.7}>−</text>
+      <Label x={142} y={86} anchor="end">PV</Label>
+    </SymbolFrame>
+  );
+}
+
 /* -------------------------------------------------------------------------- */
 /*  Transistors                                                               */
 /* -------------------------------------------------------------------------- */
@@ -542,6 +600,10 @@ export const analogSymbols: Record<AnalogSymbolName, FC<SymbolInnerProps>> &
   zener: ZenerSymbol,
   led: LedSymbol,
   photodiode: PhotodiodeSymbol,
+  varactor: VaractorSymbol,
+  schottky: SchottkySymbol,
+  laser: LaserSymbol,
+  solar: SolarSymbol,
   bjt: BjtSymbol,
   mosfet: MosfetSymbol,
   jfet: JfetSymbol,

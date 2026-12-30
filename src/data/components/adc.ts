@@ -123,24 +123,28 @@ const adc: ComponentDoc = {
   ],
   examTips: {
     zh: [
+      '课程举例的 ADC0809 是 8 通道、8 位逐次逼近型 ADC（28 脚 DIP，带 ALE/START/EOC/OE 与 8 路模拟开关）；本页引脚以常见的 ADC0804（20 脚 DIP、单通道差分输入）为例，二者同属 SAR 型，转换原理相同。',
       '四个过程顺序：采样 → 保持 → 量化 → 编码；采样定理 $f_s \\ge 2f_{max}$，工程取 2.5–5 倍并加抗混叠低通滤波。',
       '量化：$\\Delta = V_{FSR}/(2^n - 1)$（或 $V_{REF}/2^n$），四舍五入最大误差 $\\Delta/2$；8 位 0–5 V 的 $\\Delta \\approx 19.6$ mV，误差约 ≤ 9.8 mV。',
       'Flash：$2^n - 1$ 个比较器、最快、分辨率低（8 位需 255 个）；SAR：n 次比较、中等速度、最常用；双积分：慢、精度高、抗 50 Hz、用于万用表；计数型：简单但慢。',
       'SAR 算例：$V_{REF} = 10$ V、8 位、$v_I = 6.84$ V，逐次试码得 10101111 = 175，约 6.836 V，误差小于 1 LSB。',
     ],
     en: [
+      'The course example ADC0809 is an 8-channel, 8-bit SAR ADC (28-pin DIP, with ALE/START/EOC/OE and an 8-channel analog mux); this page uses the common ADC0804 (20-pin DIP, single differential input) for its pinout — both follow the same SAR principle.',
       'Four steps in order: sample → hold → quantize → encode; sampling theorem $f_s \\ge 2f_{max}$, practically 2.5–5× plus an anti-aliasing low-pass filter.',
       'Quantization: $\\Delta = V_{FSR}/(2^n - 1)$ (or $V_{REF}/2^n$), rounded error at most $\\Delta/2$; for 8 bits over 0–5 V, $\\Delta \\approx 19.6$ mV and error ≤ about 9.8 mV.',
       'Flash: $2^n - 1$ comparators, fastest, low resolution (8 bits needs 255); SAR: n comparisons, medium speed, most common; dual-slope: slow, precise, rejects 50 Hz, used in multimeters; counting: simple but slow.',
       'SAR worked example: $V_{REF} = 10$ V, 8 bits, $v_I = 6.84$ V, successive trials give 10101111 = 175, about 6.836 V, error under 1 LSB.',
     ],
     ja: [
+      '授業で例に挙げる ADC0809 は 8 チャネル・8 ビットの逐次比較型 ADC（28 ピン DIP、ALE/START/EOC/OE と 8 系統のアナログスイッチ付き）です。このページのピン配置は一般的な ADC0804（20 ピン DIP、単一差動入力）で説明していますが、どちらも同じ SAR 方式です。',
       '4 過程の順序：サンプリング → 保持 → 量子化 → 符号化。サンプリング定理 $f_s \\ge 2f_{max}$、実際は 2.5〜5 倍にアンチエイリアス用ローパスフィルタを加えます。',
       '量子化：$\\Delta = V_{FSR}/(2^n - 1)$（または $V_{REF}/2^n$）、四捨五入の最大誤差は $\\Delta/2$。8 ビット・0〜5 V では $\\Delta \\approx 19.6$ mV、誤差は約 9.8 mV 以下です。',
       'Flash：$2^n - 1$ 個の比較器・最速・低分解能（8 ビットで 255 個）。SAR：n 回比較・中速・最頻用。双積分：遅い・高精度・50 Hz に強い・テスター用。計数型：簡単だが遅い。',
       'SAR 計算例：$V_{REF} = 10$ V、8 ビット、$v_I = 6.84$ V。逐次試行で 10101111 = 175、約 6.836 V、誤差は 1 LSB 未満です。',
     ],
     ko: [
+      '수업에서 예로 드는 ADC0809는 8채널 8비트 축차 비교형 ADC(28핀 DIP, ALE/START/EOC/OE 및 8채널 아날로그 멀티플렉서 포함)입니다. 이 페이지의 핀 배열은 일반적인 ADC0804(20핀 DIP, 단일 차동 입력)를 예로 들며, 둘 다 같은 SAR 방식입니다.',
       '네 과정 순서: 샘플링 → 유지 → 양자화 → 부호화. 샘플링 정리 $f_s \\ge 2f_{max}$, 실제로는 2.5~5배에 앤티앨리어싱 저역통과 필터를 더합니다.',
       '양자화: $\\Delta = V_{FSR}/(2^n - 1)$(또는 $V_{REF}/2^n$), 반올림 최대 오차 $\\Delta/2$. 8비트·0~5 V에서 $\\Delta \\approx 19.6$ mV, 오차는 약 9.8 mV 이하입니다.',
       'Flash: $2^n - 1$개 비교기·가장 빠름·낮은 분해능(8비트에 255개). SAR: n번 비교·중간 속도·가장 흔함. 이중 적분: 느림·정밀·50 Hz 억제·멀티미터용. 계수형: 간단하지만 느림.',

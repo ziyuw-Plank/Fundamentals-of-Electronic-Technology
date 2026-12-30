@@ -289,24 +289,28 @@ const timer555: ComponentDoc = {
   ],
   examTips: {
     zh: [
+      '集成单稳态触发器 74121：外接定时电阻 R_ext 与电容 C_ext 时输出脉宽 $t_w\approx0.7R_{ext}C_{ext}$（常用 0.69–0.7 倍），同样用于定时、延时与脉冲整形；门电路也可组成单稳态和多谐振荡器，分析时抓住 RC 充放电与阈值翻转。',
       '功能表先看 4 脚：RD′=0 时输出低、7 脚放电导通；RD′=1 时阈值 6 脚（>2/3 VCC 复位）优先于触发 2 脚（<1/3 VCC 置位）；5 脚接 VIC 时阈值为 VIC 和 VIC/2。5 脚不用经 0.01 µF 接地，4 脚不用接高电平。',
       '多谐：$t_H\\approx0.7(R_A+R_B)C$、$t_L\\approx0.7R_BC$、$T\\approx0.7(R_A+2R_B)C$、$f\\approx1.44/[(R_A+2R_B)C]$、$q=(R_A+R_B)/(R_A+2R_B)>50\\%$；$R_B$ 在周期中出现两次。',
       '单稳：$t_w\\approx1.1RC$，只由 R、C 决定，与触发脉冲幅度和宽度无关，但触发负脉冲必须窄于 $t_w$ 并及时回到高电平；推导用 $V_{CC}(1-e^{-t/RC})=2V_{CC}/3$。',
       '施密特：2、6 脚并接作输入，$V_{T+}=\\frac{2}{3}V_{CC}$、$V_{T-}=\\frac{1}{3}V_{CC}$、$\\Delta V_T=\\frac{1}{3}V_{CC}$。典型例：$R_A=15$ kΩ、$R_B=25$ kΩ、$C=0.033$ µF → $T\\approx1.49$ ms（约 1.5 ms）、$f\\approx670$ Hz、$q=40/65\\approx61.5\\%$。',
     ],
     en: [
+      'Integrated monostable 74121: with external timing resistor R_ext and capacitor C_ext the output pulse width is $t_w\approx0.7R_{ext}C_{ext}$ (about 0.69–0.7×), used for timing, delay and pulse shaping; logic gates can also form monostable and astable circuits — analyse them through RC charging/discharging and threshold crossings.',
       'Read the function table from pin 4 first: RD′=0 gives output low and discharge on; with RD′=1 the pin 6 threshold (>2/3 VCC resets) outranks the pin 2 trigger (<1/3 VCC sets); with VIC on pin 5 the thresholds are VIC and VIC/2. Bypass unused pin 5 with 0.01 µF and tie unused pin 4 high.',
       'Astable: $t_H\\approx0.7(R_A+R_B)C$, $t_L\\approx0.7R_BC$, $T\\approx0.7(R_A+2R_B)C$, $f\\approx1.44/[(R_A+2R_B)C]$, $q=(R_A+R_B)/(R_A+2R_B)>50\\%$; $R_B$ appears twice in the period.',
       'Monostable: $t_w\\approx1.1RC$, set only by R and C and independent of trigger amplitude and width, provided the negative trigger pulse is narrower than $t_w$ and returns high promptly; derive it from $V_{CC}(1-e^{-t/RC})=2V_{CC}/3$.',
       'Schmitt: tie pins 2 and 6 as the input, with $V_{T+}=\\frac{2}{3}V_{CC}$, $V_{T-}=\\frac{1}{3}V_{CC}$, and $\\Delta V_T=\\frac{1}{3}V_{CC}$. Exam example: $R_A=15$ kΩ, $R_B=25$ kΩ, $C=0.033$ µF gives $T\\approx1.49$ ms (about 1.5 ms), $f\\approx670$ Hz, and $q=40/65\\approx61.5\\%$.',
     ],
     ja: [
+      '集積単安定マルチバイブレータ 74121：外付けのタイミング抵抗 R_ext とコンデンサ C_ext により出力パルス幅は $t_w\approx0.7R_{ext}C_{ext}$（約 0.69〜0.7 倍）となり、タイミング・遅延・パルス整形に使います。ゲート回路でも単安定・無安定マルチバイブレータを構成でき、RC 充放電としきい値交差で解析します。',
       '機能表は 4 番ピンから読む：RD′=0 なら出力 Low・7 番放電オン。RD′=1 では 6 番ピンの閾値（>2/3 VCC でリセット）が 2 番ピンのトリガ（<1/3 VCC でセット）より優先。5 番ピンに VIC を加えると閾値は VIC と VIC/2。未使用の 5 番は 0.01 µF で接地、4 番は High へ。',
       '無安定：$t_H\\approx0.7(R_A+R_B)C$、$t_L\\approx0.7R_BC$、$T\\approx0.7(R_A+2R_B)C$、$f\\approx1.44/[(R_A+2R_B)C]$、$q=(R_A+R_B)/(R_A+2R_B)>50\\%$。$R_B$ は周期に 2 回現れます。',
       '単安定：$t_w\\approx1.1RC$ は外付け R、C だけで決まり、トリガの振幅・幅には依存しません。ただし負トリガパルスは $t_w$ より短く、速やかに High へ戻すこと。導出は $V_{CC}(1-e^{-t/RC})=2V_{CC}/3$。',
       'シュミット：2、6 番を並接して入力とし、$V_{T+}=\\frac{2}{3}V_{CC}$、$V_{T-}=\\frac{1}{3}V_{CC}$、$\\Delta V_T=\\frac{1}{3}V_{CC}$。典型例：$R_A=15$ kΩ、$R_B=25$ kΩ、$C=0.033$ µF → $T\\approx1.49$ ms（約 1.5 ms）、$f\\approx670$ Hz、$q=40/65\\approx61.5\\%$。',
     ],
     ko: [
+      '집적 단안정 멀티바이브레이터 74121: 외부 타이밍 저항 R_ext와 커패시터 C_ext를 쓰면 출력 펄스 폭이 $t_w\approx0.7R_{ext}C_{ext}$(약 0.69~0.7배)이며 타이밍, 지연, 펄스 정형에 쓰입니다. 논리 게이트로도 단안정·무안정 회로를 만들 수 있고 RC 충방전과 문턱 교차로 분석합니다.',
       '기능표는 4번 핀부터 읽습니다. RD′=0이면 출력 Low·7번 방전 온. RD′=1이면 6번 핀 문턱(>2/3 VCC에서 리셋)이 2번 핀 트리거(<1/3 VCC에서 세트)보다 우선합니다. 5번 핀에 VIC를 가하면 문턱은 VIC와 VIC/2입니다. 안 쓰는 5번은 0.01 µF로 접지, 4번은 High에 연결합니다.',
       '비안정: $t_H\\approx0.7(R_A+R_B)C$, $t_L\\approx0.7R_BC$, $T\\approx0.7(R_A+2R_B)C$, $f\\approx1.44/[(R_A+2R_B)C]$, $q=(R_A+R_B)/(R_A+2R_B)>50\\%$. $R_B$는 주기에 두 번 나타납니다.',
       '단안정: $t_w\\approx1.1RC$는 외부 R, C만으로 정해지고 트리거 진폭·폭에는 무관합니다. 단, 음의 트리거 펄스는 $t_w$보다 짧고 빨리 High로 돌아와야 합니다. 유도는 $V_{CC}(1-e^{-t/RC})=2V_{CC}/3$.',

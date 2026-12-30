@@ -40,6 +40,7 @@ const registry: Record<string, LabComponent> = {
   dac: lazy(() => import('./DacLab')),
   adc: lazy(() => import('./AdcLab')),
   lut: lazy(() => import('./LutLab')),
+  'special-diode': lazy(() => import('./SpecialDiodeLab')),
 };
 
 function LabFallback() {
