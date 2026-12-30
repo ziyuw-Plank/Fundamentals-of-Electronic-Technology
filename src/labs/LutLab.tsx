@@ -573,9 +573,8 @@ export function LutLab(_props: LabProps) {
   const minterms = tt.map((v, i) => (v ? i : -1)).filter((i) => i >= 0);
   const names = ['A', 'B', 'C'].slice(0, nIn);
 
-  const fnOptions: { value: FnName; label: string }[] = (nIn === 3
-    ? (['and', 'or', 'xor', 'nand', 'maj'] as const)
-    : (['and', 'or', 'xor', 'nand'] as const)
+  const fnOptions: { value: FnName; label: string }[] = (
+    ['and', 'or', 'xor', 'nand', 'maj'] as const
   ).map((f) => ({
     value: f as FnName,
     label: f === 'maj' ? L('多数表决 MAJ', 'MAJORITY', '多数決 MAJ', '다수결 MAJ') : f.toUpperCase(),
@@ -609,7 +608,6 @@ export function LutLab(_props: LabProps) {
 
   const pickFn = (f: FnName) => {
     if (f === 'custom') return;
-    if (f === 'maj' && nIn === 2) return;
     setFn(f);
     setTt(lutFor(nIn, f));
   };

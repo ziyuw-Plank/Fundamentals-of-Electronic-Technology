@@ -33,10 +33,10 @@ const doc: ComponentDoc = {
     ko: '네 개의 좌석이 한 줄로 놓여 있고, 각 좌석 앞에 교통정리 요원(4선택 멀티플렉서)이 서 있다고 상상해 보세요. 호루라기가 울릴 때마다 좌석은 자기 자리를 유지하거나(유지), 왼쪽 이웃을 받아들이거나(오른쪽 시프트), 오른쪽 이웃을 받아들이거나(왼쪽 시프트), 문으로 한꺼번에 들어오는 네 사람을 받아들일 수 있습니다(병렬 로드). 모드 핀 S1과 S0는 요원의 지시 카드이고, CP의 상승 에지가 호루라기입니다. 호루라기가 울리기 전에는 아무도 움직이지 않습니다.',
   },
   overview: {
-    zh: '74HC194 是 4 位双向通用移位寄存器：内部有 4 个共用时钟的 D 触发器，每个触发器的 D 输入前都有一个由 S1、S0 控制的四选一开关，因此只需两个模式端加一个时钟，就能切换保持、右移、左移和并行置数四种模式。它解决的核心问题是“串行位流”与“并行数据”之间的互相转换：单片机串口接收、LED 点阵驱动、I/O 扩展和并串发送都离不开它；把 Q3 接回 DSR，或经反相器接回 DSR，还能构成环形计数器和扭环形计数器。使用上有两个关键提醒：74HC194 的输出没有三态控制，不能直接挂到共享总线上；上电时触发器状态不确定，必须先通过异步清零 MR′ 或并行置数赋予确定初态。',
-    en: 'The 74HC194 is a 4-bit bidirectional universal shift register. Inside are four D flip-flops sharing one clock, each preceded by a 4-to-1 multiplexer controlled by S1 and S0, so just two mode pins and a clock select hold, shift right, shift left, or parallel load. Its reason to exist is converting between serial bit streams and parallel words: UART/SPI reception, LED matrix driving, I/O expansion, and parallel-to-serial transmission all rely on this idea, and feeding Q3 (or its complement) back to DSR turns it into ring or Johnson counters. Two practical caveats matter: the outputs are always driven and have no tri-state control, so sharing a bus needs external tri-state buffers; and the flip-flops power up in an unknown state, so always initialize with the asynchronous clear MR′ or a parallel load.',
-    ja: '74HC194 は 4 ビット双方向ユニバーサルシフトレジスタです。内部には 1 つのクロックを共有する 4 個の D フリップフロップがあり、それぞれの D 入力の前に S1・S0 で制御される 4 択マルチプレクサがあります。そのため、モード端子 2 本とクロックだけで保持・右シフト・左シフト・並列ロードを選べます。存在意義は「シリアルビット列」と「パラレルデータ」を相互変換することにあります。UART/SPI の受信、LED マトリクスの駆動、I/O 拡張、パラレル・シリアル変換はすべてこの考え方を使い、Q3（またはその反転）を DSR に戻せばリングカウンタやジョンソンカウンタにもなります。実用上の注意は 2 点です。出力は常にドライブされ三態制御がないので、バス共有には外付けのトライステートバッファが必要です。また電源投入時のフリップフロップ状態は不定なので、非同期クリア MR′ か並列ロードで必ず初期状態を決めてください。',
-    ko: '74HC194는 4비트 양방향 범용 시프트 레지스터입니다. 내부에는 하나의 클록을 공유하는 D 플립플롭 네 개가 있고, 각각의 D 입력 앞에 S1과 S0로 제어되는 4선택 멀티플렉서가 있습니다. 그래서 모드 핀 두 개와 클록만으로 유지, 오른쪽 시프트, 왼쪽 시프트, 병렬 로드를 고를 수 있습니다. 존재 이유는 직렬 비트 열과 병렬 데이터를 서로 바꾸는 것입니다. UART/SPI 수신, LED 매트릭스 구동, I/O 확장, 병렬-직렬 전송이 모두 이 원리를 쓰며, Q3 또는 그 반전을 DSR로 되돌리면 링 카운터나 존슨 카운터가 됩니다. 실용적인 주의점이 두 가지 있습니다. 출력은 항상 구동되어 3상태 제어가 없으므로 버스를 공유하려면 외부 3상태 버퍼가 필요합니다. 또한 전원을 켰을 때 플립플롭 상태는 정해져 있지 않으므로 비동기 클리어 MR′이나 병렬 로드로 반드시 초기 상태를 정해야 합니다.',
+    zh: '74HC194 是 4 位双向通用移位寄存器：内部有 4 个共用时钟的 D 触发器，每个触发器的 D 输入前都有一个由 S1、S0 控制的四选一开关，因此只需两个模式端加一个时钟，就能切换保持、右移、左移和并行置数四种模式。它解决的核心问题是“串行位流”与“并行数据”之间的互相转换：单片机串口接收、LED 点阵驱动、I/O 扩展和并串发送都离不开它；把 Q3 接回 DSR，或经反相器接回 DSR，还能构成环形计数器和扭环形计数器。使用上有两个关键提醒：74HC194 的输出没有三态控制，不能直接挂到共享总线上；上电时触发器状态不确定，必须先通过异步清零 MR′（也写作 CLR′）或并行置数赋予确定初态。',
+    en: 'The 74HC194 is a 4-bit bidirectional universal shift register. Inside are four D flip-flops sharing one clock, each preceded by a 4-to-1 multiplexer controlled by S1 and S0, so just two mode pins and a clock select hold, shift right, shift left, or parallel load. Its reason to exist is converting between serial bit streams and parallel words: UART/SPI reception, LED matrix driving, I/O expansion, and parallel-to-serial transmission all rely on this idea, and feeding Q3 (or its complement) back to DSR turns it into ring or Johnson counters. Two practical caveats matter: the outputs are always driven and have no tri-state control, so sharing a bus needs external tri-state buffers; and the flip-flops power up in an unknown state, so always initialize with the asynchronous clear MR′ (also written CLR′) or a parallel load.',
+    ja: '74HC194 は 4 ビット双方向ユニバーサルシフトレジスタです。内部には 1 つのクロックを共有する 4 個の D フリップフロップがあり、それぞれの D 入力の前に S1・S0 で制御される 4 択マルチプレクサがあります。そのため、モード端子 2 本とクロックだけで保持・右シフト・左シフト・並列ロードを選べます。存在意義は「シリアルビット列」と「パラレルデータ」を相互変換することにあります。UART/SPI の受信、LED マトリクスの駆動、I/O 拡張、パラレル・シリアル変換はすべてこの考え方を使い、Q3（またはその反転）を DSR に戻せばリングカウンタやジョンソンカウンタにもなります。実用上の注意は 2 点です。出力は常にドライブされ三態制御がないので、バス共有には外付けのトライステートバッファが必要です。また電源投入時のフリップフロップ状態は不定なので、非同期クリア MR′（CLR′ とも書きます）か並列ロードで必ず初期状態を決めてください。',
+    ko: '74HC194는 4비트 양방향 범용 시프트 레지스터입니다. 내부에는 하나의 클록을 공유하는 D 플립플롭 네 개가 있고, 각각의 D 입력 앞에 S1과 S0로 제어되는 4선택 멀티플렉서가 있습니다. 그래서 모드 핀 두 개와 클록만으로 유지, 오른쪽 시프트, 왼쪽 시프트, 병렬 로드를 고를 수 있습니다. 존재 이유는 직렬 비트 열과 병렬 데이터를 서로 바꾸는 것입니다. UART/SPI 수신, LED 매트릭스 구동, I/O 확장, 병렬-직렬 전송이 모두 이 원리를 쓰며, Q3 또는 그 반전을 DSR로 되돌리면 링 카운터나 존슨 카운터가 됩니다. 실용적인 주의점이 두 가지 있습니다. 출력은 항상 구동되어 3상태 제어가 없으므로 버스를 공유하려면 외부 3상태 버퍼가 필요합니다. 또한 전원을 켰을 때 플립플롭 상태는 정해져 있지 않으므로 비동기 클리어 MR′(CLR′라고도 씀)이나 병렬 로드로 반드시 초기 상태를 정해야 합니다.',
   },
   principle: [
     {
@@ -114,10 +114,10 @@ const doc: ComponentDoc = {
     {
       name: 'MR′',
       role: {
-        zh: '引脚 1，异步主复位（低有效）：MR′=0 时不顾时钟和模式，立即把 Q0～Q3 清零为 0000；正常工作时必须接高电平。',
-        en: 'Pin 1, asynchronous master reset (active low): MR′=0 forces Q0–Q3 to 0000 immediately, ignoring the clock and mode; keep it high for normal operation.',
-        ja: 'ピン 1、非同期マスタリセット（低アクティブ）。MR′=0 でクロックやモードに関係なく Q0〜Q3 をただちに 0000 にします。通常動作ではハイに保ちます。',
-        ko: '1번 핀, 비동기 마스터 리셋(액티브 로우). MR′=0이면 클록과 모드에 관계없이 Q0~Q3가 즉시 0000이 됩니다. 정상 동작에서는 하이로 유지합니다.',
+        zh: '引脚 1，异步主复位（低有效，数据手册标为 MR′，教材也常写作 CLR′ 或 RD′）：为 0 时不顾时钟和模式，立即把 Q0～Q3 清零为 0000；正常工作时必须接高电平。',
+        en: 'Pin 1, asynchronous master reset (active low; labelled MR′ in the datasheet and also written CLR′ or RD′ in textbooks): MR′=0 forces Q0–Q3 to 0000 immediately, ignoring the clock and mode; keep it high for normal operation.',
+        ja: 'ピン 1、非同期マスタリセット（低アクティブ。データシート表記は MR′ で、教科書では CLR′ や RD′ とも書きます）。MR′=0 でクロックやモードに関係なく Q0〜Q3 をただちに 0000 にします。通常動作ではハイに保ちます。',
+        ko: '1번 핀, 비동기 마스터 리셋(액티브 로우. 데이터시트 표기는 MR′이며 교재에서는 CLR′ 또는 RD′로도 씁니다). MR′=0이면 클록과 모드에 관계없이 Q0~Q3가 즉시 0000이 됩니다. 정상 동작에서는 하이로 유지합니다.',
       },
     },
     {

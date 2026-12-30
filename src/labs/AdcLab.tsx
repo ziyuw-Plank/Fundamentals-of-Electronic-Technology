@@ -440,9 +440,9 @@ export function AdcLab(_props: LabProps) {
               <div className="lab-panel space-y-4 p-4">
                 <Slider
                   label={L('输入电压 Vin', 'Input voltage Vin', '入力電圧 Vin', '입력 전압 Vin')}
-                  value={vin}
+                  value={Math.min(vin, vref)}
                   min={0}
-                  max={5}
+                  max={vref}
                   step={0.05}
                   unit="V"
                   color="teal"
@@ -456,13 +456,14 @@ export function AdcLab(_props: LabProps) {
                   label={L('参考电压 VREF', 'Reference voltage VREF', '基準電圧 VREF', '기준 전압 VREF')}
                   value={vref}
                   min={2.5}
-                  max={8}
+                  max={5}
                   step={0.1}
                   unit="V"
                   color="signal"
                   digits={1}
                   onChange={(v) => {
                     setVref(v);
+                    setVin((prev) => Math.min(prev, v));
                     restart();
                   }}
                 />

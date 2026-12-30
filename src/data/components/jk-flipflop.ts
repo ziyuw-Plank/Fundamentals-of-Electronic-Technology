@@ -144,7 +144,7 @@ const doc: ComponentDoc = {
       role: {
         zh: '正电源：74LS109A 为 16 脚封装的 16 脚，要求 $5\\text{ V}\\pm5\\%$；引脚旁就近接 0.1 µF 去耦电容到地。',
         en: 'Positive supply: pin 16 of the 16-pin 74LS109A, requiring $5\\text{ V}\\pm5\\%$; place a 0.1 µF decoupling capacitor to ground close to the pin.',
-        ja: '正電源。16 ピン封筒の 74LS109A では 16 番ピンで、$5\\text{ V}\\pm5\\%$ が必要です。ピンの近くに 0.1 µF のデカップリングコンデンサを接地します。',
+        ja: '正電源。16 ピン パッケージの 74LS109A では 16 番ピンで、$5\\text{ V}\\pm5\\%$ が必要です。ピンの近くに 0.1 µF のデカップリングコンデンサを接地します。',
         ko: '양의 전원. 16핀 패키지 74LS109A의 16번 핀으로 $5\\text{ V}\\pm5\\%$가 필요하며, 핀 가까이에 0.1 µF 디커플링 커패시터를 접지로 연결합니다.',
       },
     },
@@ -153,7 +153,7 @@ const doc: ComponentDoc = {
       role: {
         zh: '参考地：16 脚封装的 8 脚（0 V），所有 TTL 输入电平以它为基准。',
         en: 'Ground reference: pin 8 of the 16-pin package (0 V); all TTL input levels are measured relative to it.',
-        ja: '基準グラウンド。16 ピン封筒では 8 番ピン（0 V）で、すべての TTL 入力レベルはこれを基準に測ります。',
+        ja: '基準グラウンド。16 ピン パッケージでは 8 番ピン（0 V）で、すべての TTL 入力レベルはこれを基準に測ります。',
         ko: '기준 접지. 16핀 패키지의 8번 핀(0 V)이며 모든 TTL 입력 레벨이 이를 기준으로 측정됩니다.',
       },
     },

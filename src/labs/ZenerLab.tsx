@@ -566,7 +566,7 @@ export default function ZenerLab(_props: LabProps) {
                 status === 'overcurrent' && 'border-[#b23a1b]/25 bg-[#fde5df]/70 text-ink/70',
               )}
             >
-              <span className="font-semibold text-ink/85">{statusView.label}：</span>
+              <span className="font-semibold text-ink/85">{statusView.label}{L('：', ': ', '：', ': ')}</span>
               {statusView.hint}
             </div>
 
