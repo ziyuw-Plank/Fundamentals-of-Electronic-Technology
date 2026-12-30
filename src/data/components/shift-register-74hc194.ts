@@ -91,7 +91,7 @@ const doc: ComponentDoc = {
       text: {
         zh: '环形计数器：在右移模式（S1S0=01）下把 DSR 接到 Q3。若初态置为 1000，状态按 1000→0100→0010→0001→1000 循环，4 位只有 4 个有效状态，输出是依次出现的单脉冲“节拍”，很适合做四相时钟或步进电机相序。问题在于 4 位共有 16 个状态，其余 12 个是无效状态，一旦上电掉进去就会死循环，所以必须用并行置数或清零赋予有效初态，必要时加自启动修正逻辑。扭环形（Johnson）计数器把反相后的 Q3′ 接回 DSR，初态 0000 时状态为 0000→1000→1100→1110→1111→0111→0011→0001→0000，共 2N=8 个有效状态；相邻状态只变一位，译码时不会产生竞争毛刺，而且 4 位可做 8 分频，常用作无毛刺的相位发生器和分频器。',
         en: 'Ring counter: in right-shift mode (S1S0=01), connect DSR to Q3. Starting from 1000, the states cycle 1000→0100→0010→0001→1000. Four bits give only 4 valid states, producing a single pulse that walks around the outputs — ideal for four-phase clocks or stepper-motor phase sequencing. The catch is that 4 bits have 16 codes and the other 12 are unused; if power-up lands in one of them the loop never recovers, so initialize with a parallel load or clear and add self-start logic if needed. A Johnson (twisted-ring) counter feeds the inverted output Q3′ back to DSR instead. Starting from 0000 it visits 0000→1000→1100→1110→1111→0111→0011→0001→0000, giving 2N=8 valid states. Adjacent states differ in only one bit, so decoding is glitch-free, and four bits divide the clock by 8 — a favorite for glitch-free phase generators and dividers.',
-        ja: 'リングカウンタ：右シフトモード（S1S0=01）で DSR を Q3 に接続します。初期状態を 1000 にすると、状態は 1000→0100→0010→0001→1000 と巡回します。4 ビットで有効状態は 4 つだけで、出力には 1 つのパルスが順番に現れるため、4 相クロックやステッピングモータの相順序に向いています。注意点は、4 ビットには 16 状態あり残り 12 状態は無効で、電源投入時にそこへ入ると抜け出せなくなることです。並列ロードやクリアで有効な初期状態を与え、必要なら自己起動の補正論理を加えます。ジョンソン（扭環形）カウンタでは、反転出力 Q3′ を DSR に戻します。初期状態 0000 から 0000→1000→1100→1110→1111→0111→0011→0001→0000 と進み、有効状態は 2N=8 個です。隣り合う状態は 1 ビットしか変わらないのでデコードで競合毛が生じにくく、4 ビットで 8 分周にもなります。グリッチのない位相発生器や分周器としてよく使われます。',
+        ja: 'リングカウンタ：右シフトモード（S1S0=01）で DSR を Q3 に接続します。初期状態を 1000 にすると、状態は 1000→0100→0010→0001→1000 と巡回します。4 ビットで有効状態は 4 つだけで、出力には 1 つのパルスが順番に現れるため、4 相クロックやステッピングモータの相順序に向いています。注意点は、4 ビットには 16 状態あり残り 12 状態は無効で、電源投入時にそこへ入ると抜け出せなくなることです。並列ロードやクリアで有効な初期状態を与え、必要なら自己起動の補正論理を加えます。ジョンソンカウンタでは、反転出力 Q3′ を DSR に戻します。初期状態 0000 から 0000→1000→1100→1110→1111→0111→0011→0001→0000 と進み、有効状態は 2N=8 個です。隣り合う状態は 1 ビットしか変わらないのでデコードでグリッチが生じにくく、4 ビットで 8 分周にもなります。グリッチのない位相発生器や分周器としてよく使われます。',
         ko: '링 카운터: 오른쪽 시프트 모드(S1S0=01)에서 DSR을 Q3에 연결합니다. 초기 상태를 1000으로 두면 상태는 1000→0100→0010→0001→1000으로 순환합니다. 4비트에서 유효 상태는 4개뿐이며 출력에는 단일 펄스가 차례로 나타나므로 4상 클록이나 스테핑 모터의 상 순서에 알맞습니다. 문제는 4비트에 16개 상태가 있고 나머지 12개는 무효 상태라서, 전원을 켤 때 그곳에 들어가면 빠져나오지 못한다는 점입니다. 병렬 로드나 클리어로 유효한 초기 상태를 넣고, 필요하면 자동 복귀 보정 논리를 추가하세요. 존슨(꼬인 링) 카운터는 반전 출력 Q3′를 DSR로 되돌립니다. 초기 상태 0000에서 0000→1000→1100→1110→1111→0111→0011→0001→0000으로 진행하며 유효 상태는 2N=8개입니다. 이웃한 상태가 1비트만 다르므로 디코딩에서 경쟁 글리치가 생기지 않고, 4비트로 8분주가 됩니다. 글리치 없는 위상 발생기와 분주기로 즐겨 쓰입니다.',
       },
     },
@@ -376,7 +376,7 @@ const doc: ComponentDoc = {
       question: {
         zh: '用一片 74HC194 构成 4 位扭环形（Johnson）计数器（Q3′ 接回 DSR，右移模式），它有多少个有效状态？',
         en: 'A 4-bit Johnson (twisted-ring) counter is built from one 74HC194 by feeding Q3′ back to DSR in right-shift mode. How many valid states does it have?',
-        ja: '74HC194 1 個で 4 ビットのジョンソン（扭環形）カウンタを作ります（右シフトモードで Q3′ を DSR に戻す）。有効状態はいくつですか？',
+        ja: '74HC194 1 個で 4 ビットのジョンソンカウンタを作ります（右シフトモードで Q3′ を DSR に戻す）。有効状態はいくつですか？',
         ko: '74HC194 하나로 4비트 존슨(꼬인 링) 카운터를 만듭니다(오른쪽 시프트 모드에서 Q3′를 DSR로 궤환). 유효 상태는 모두 몇 개일까요?',
       },
       options: {

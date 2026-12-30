@@ -11,7 +11,6 @@ import { cn } from '../lib/utils';
 /* ------------------------------------------------------------------ */
 
 const INK = '#0c1a26';
-const WIRE = '#233746';
 const SIGNAL = '#ee5b2b';
 const TEAL = '#0b7d79';
 const LOGIC = '#3d5bd9';

@@ -55,7 +55,7 @@ function fmtWatt(w: number): string {
 }
 function fmtWattParts(w: number): { value: string; unit: string } {
   if (w >= 1e-3) return { value: (w * 1e3).toFixed(2), unit: 'mW' };
-  if (w >= 1e-6) return { value: (w * 1e3).toFixed(2), unit: 'µW' };
+  if (w >= 1e-6) return { value: (w * 1e6).toFixed(2), unit: 'µW' };
   return { value: (w * 1e9).toFixed(2), unit: 'nW' };
 }
 function fmtTime(s: number): string {
@@ -160,7 +160,9 @@ export function OdGateLab({ config }: LabProps) {
   const slowRise = tr > trBudget * (1 + 1e-9);
   const verdict: 'good' | 'warn' | 'bad' = overCurrent || vohFail ? 'bad' : slowRise ? 'warn' : 'good';
 
-  const setScenario = (s: 'release' | 'g1' | 'g2' | 'both') => {
+  type OdScenario = 'release' | 'g1' | 'g2' | 'both' | 'custom';
+  const setScenario = (s: OdScenario) => {
+    if (s === 'custom') return;
     if (s === 'release') {
       setA(false);
       setB(false);
@@ -183,7 +185,7 @@ export function OdGateLab({ config }: LabProps) {
       setD(true);
     }
   };
-  const scenario: 'release' | 'g1' | 'g2' | 'both' | 'custom' = g1Low && g2Low ? 'both' : g1Low && !g2Low ? 'g1' : !g1Low && g2Low ? 'g2' : !g1Low && !g2Low ? 'release' : 'custom';
+  const scenario: OdScenario = g1Low && g2Low ? 'both' : g1Low && !g2Low ? 'g1' : !g1Low && g2Low ? 'g2' : !g1Low && !g2Low ? 'release' : 'custom';
 
   /* ------------------------------ texts ------------------------------ */
 
@@ -241,15 +243,11 @@ export function OdGateLab({ config }: LabProps) {
   const busChipText = `W = ${busV.toFixed(2)} V · ${anyLow ? 'LOW' : 'HIGH'}`;
 
   const currentPaths: string[] = [];
-  if (g1Low) currentPaths.push('M330,170 H214 V286');
-  if (g2Low) currentPaths.push('M330,170 H434 V286');
-  const rpFlow = anyLow ? (
-    <g>
-      <CurrentPath d="M330,42 V62" show />
-      <CurrentPath d="M330,122 V170" show />
-      <CurrentPath d="M330,170 H330" show={false} />
-    </g>
-  ) : null;
+  if (anyLow) {
+    currentPaths.push('M330,42 V62', 'M330,122 V170');
+    if (g1Low) currentPaths.push('M330,170 H214 V286');
+    if (g2Low) currentPaths.push('M330,170 H434 V286');
+  }
 
   const schematic = (
     <svg viewBox="0 0 680 420" className="mx-auto h-auto w-full min-w-[600px] max-w-[780px]" role="img" aria-label="Open-drain wired-AND circuit with pull-up resistor">
@@ -280,7 +278,6 @@ export function OdGateLab({ config }: LabProps) {
         <rect x={310} y={54} width={40} height={76} rx={9} fill="none" stroke={verdict === 'bad' ? RED : AMBER} strokeWidth={2} opacity={0.5} className="animate-pulse-soft" />
       )}
       <rect x={318} y={62} width={24} height={60} rx={3} fill="#fffdf8" stroke={verdict === 'bad' ? RED : verdict === 'warn' ? AMBER : INK} strokeWidth={2.4} />
-      {rpFlow}
       <text x={352} y={86} fontSize={11.5} fontWeight={700} fontFamily={MONO} fill={INK}>Rp</text>
       <text x={352} y={102} fontSize={12} fontWeight={700} fontFamily={MONO} fill={verdict === 'bad' ? RED : verdict === 'warn' ? '#9a6408' : '#4f6272'}>
         {fmtOhm(rp)}
@@ -303,8 +300,6 @@ export function OdGateLab({ config }: LabProps) {
       {/* wired-AND bus */}
       <line x1={110} y1={170} x2={628} y2={170} stroke={anyLow ? '#8c9aa5' : TEAL} strokeWidth={4.6} strokeLinecap="round" opacity={anyLow ? 0.55 : 1} />
       <text x={112} y={160} fontSize={10} fontWeight={700} fontFamily={MONO} fill="#4f6272">W</text>
-      {anyLow && <CurrentPath d="M330,42 V62" show />}
-      {anyLow && <CurrentPath d="M330,122 V170" show />}
       {currentPaths.map((p, i) => (
         <CurrentPath key={i} d={p} show />
       ))}
@@ -524,7 +519,7 @@ export function OdGateLab({ config }: LabProps) {
               value={pPart.value}
               unit={pPart.unit}
               tone={anyLow ? 'signal' : 'ink'}
-              hint={anyLow ? `VCC ${l('供出', 'supplies', 'からの供給', '공급')} ${fmtWatt(pSupply)}` : `VCC ${l('供出', 'supplies', 'からの供給', '공급')} ${fmtWatt(pSupply)}`}
+              hint={`VCC ${l('供出', 'supplies', 'からの供給', '공급')} ${fmtWatt(pSupply)}`}
             />
             <Readout
               label={l('上升时间 t_r', 'Rise time t_r', '立上り時間 t_r', '상승 시간 t_r')}
@@ -649,15 +644,15 @@ export function OdGateLab({ config }: LabProps) {
               </div>
             </div>
             <div className="mt-2.5">
-              <Segmented
+              <Segmented<OdScenario>
                 options={[
                   { value: 'release', label: l('全部释放', 'All released', 'すべて解放', '모두 릴리스') },
                   { value: 'g1', label: l('① 下拉', '① sinks', '① 引下げ', '① 당김') },
                   { value: 'g2', label: l('② 下拉', '② sinks', '② 引下げ', '② 당김') },
                   { value: 'both', label: l('都下拉', 'Both sink', '両方引下げ', '둘 다 당김') },
                 ]}
-                value={scenario === 'custom' ? ('' as 'release') : scenario}
-                onChange={(v) => setScenario(v)}
+                value={scenario}
+                onChange={setScenario}
                 size="sm"
               />
             </div>

@@ -517,7 +517,7 @@ export function resolvePinPlan(model: Model3D, pins?: Pin[]): PinPlan {
       frame = 'AXIAL';
       break;
     default:
-      frame = kind.toUpperCase();
+      frame = 'PART';
   }
 
   return { kind, count, pins: resolved, frame, radialVariant, compactAll };

@@ -616,7 +616,7 @@ export default function CapacitorLab(_props: LabProps) {
                 <span className="text-xs font-semibold text-ink/70">
                   {L('储能进度 E / Emax', 'Stored energy E / Emax', '蓄積エネルギー E / Emax', '저장 에너지 E / Emax')}
                 </span>
-                <span className="font-mono text-xs font-bold text-ink">{Math.round(eRatio * 100)}%</span>
+                <span className="font-mono text-xs font-bold text-ink">{Math.min(100, Math.max(0, Math.round(eRatio * 100)))}%</span>
               </div>
               <div className="mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-ink/10">
                 <div
@@ -790,18 +790,19 @@ export default function CapacitorLab(_props: LabProps) {
           <div className="lg:col-span-5">
             <div className="rounded-2xl border border-ink/10 bg-white/70 p-4">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                <PanelTitle>{L('连接方式', 'Connection', '接続方式', '연결 방식')}</PanelTitle>
-                <div className="-mt-3">
-                  <Segmented
-                    size="sm"
-                    value={combo}
-                    onChange={setCombo}
-                    options={[
-                      { value: 'series', label: L('串联', 'Series', '直列', '직렬') },
-                      { value: 'parallel', label: L('并联', 'Parallel', '並列', '병렬') },
-                    ]}
-                  />
-                </div>
+                <span className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-ink/40">
+                  <span className="h-px w-3 bg-ink/25" />
+                  {L('连接方式', 'Connection', '接続方式', '연결 방식')}
+                </span>
+                <Segmented
+                  size="sm"
+                  value={combo}
+                  onChange={setCombo}
+                  options={[
+                    { value: 'series', label: L('串联', 'Series', '直列', '직렬') },
+                    { value: 'parallel', label: L('并联', 'Parallel', '並列', '병렬') },
+                  ]}
+                />
               </div>
               <div className="space-y-4">
                 <Slider

@@ -42,7 +42,7 @@ export function darken(color: THREE.Color, t: number): THREE.Color {
 
 export type Mat = THREE.MeshStandardMaterial | THREE.MeshPhysicalMaterial;
 
-export function metalMat(color: THREE.Color | string, roughness = 0.26, envIntensity = 1.2): THREE.MeshStandardMaterial {
+export function metalMat(color: THREE.ColorRepresentation, roughness = 0.26, envIntensity = 1.2): THREE.MeshStandardMaterial {
   return new THREE.MeshStandardMaterial({
     color: color instanceof THREE.Color ? color : new THREE.Color(color),
     metalness: 1,
@@ -52,7 +52,7 @@ export function metalMat(color: THREE.Color | string, roughness = 0.26, envInten
 }
 
 export function plasticMat(
-  color: THREE.Color | string,
+  color: THREE.ColorRepresentation,
   roughness = 0.5,
   clearcoat = 0.35,
   clearcoatRoughness = 0.35,
@@ -67,7 +67,7 @@ export function plasticMat(
   });
 }
 
-export function glossMat(color: THREE.Color | string, roughness = 0.16, clearcoat = 1): THREE.MeshPhysicalMaterial {
+export function glossMat(color: THREE.ColorRepresentation, roughness = 0.16, clearcoat = 1): THREE.MeshPhysicalMaterial {
   return new THREE.MeshPhysicalMaterial({
     color: color instanceof THREE.Color ? color : new THREE.Color(color),
     metalness: 0.02,
@@ -78,7 +78,7 @@ export function glossMat(color: THREE.Color | string, roughness = 0.16, clearcoa
   });
 }
 
-export function matteMat(color: THREE.Color | string, roughness = 0.72): THREE.MeshStandardMaterial {
+export function matteMat(color: THREE.ColorRepresentation, roughness = 0.72): THREE.MeshStandardMaterial {
   return new THREE.MeshStandardMaterial({
     color: color instanceof THREE.Color ? color : new THREE.Color(color),
     metalness: 0.04,

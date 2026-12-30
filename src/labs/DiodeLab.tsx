@@ -103,7 +103,7 @@ function FlowDots({
 
 /* ------------------------- diode physics --------------------------- */
 
-const DIODE_IS25 = 1.2e-10; // A at 25 °C
+const DIODE_IS25 = 2.5e-10; // A at 25 °C
 const DIODE_N = 1.6; // ideality factor
 const KB_OVER_Q = 8.617333262e-5; // V/K
 
@@ -649,7 +649,6 @@ function DiodeTestSchematic({ vD, iD, region }: { vD: number; iD: number; region
   const forward = region === 'forward';
   const reverse = region === 'reverse';
   const cur = formatCurrent(iD);
-  const flowOpacity = forward ? 1 : 0.28;
   const arrowVisible = Math.abs(iD) > 1e-5;
 
   return (
@@ -661,12 +660,12 @@ function DiodeTestSchematic({ vD, iD, region }: { vD: number; iD: number; region
       </g>
 
       {/* animated current dots (clockwise when forward) */}
-      <FlowDots d="M64,34 H356 V118 H64 V100" color="#ee5b2b" duration={forward ? 1.1 : 2.4} opacity={flowOpacity} />
+      <FlowDots d="M64,34 H356 V118 H64 V100" color="#ee5b2b" duration={1.1} opacity={forward ? 1 : 0} />
 
-      {/* source */}
+      {/* source (terminal signs follow the sign of v_D) */}
       <circle cx={64} cy={76} r={24} fill="#fffdf8" stroke="#233746" strokeWidth={2} />
-      <text x={54} y={72} fontSize={13} fontWeight={800} fill="#c84016">+</text>
-      <text x={54} y={90} fontSize={13} fontWeight={800} fill="#2b4152">−</text>
+      <text x={54} y={72} fontSize={13} fontWeight={800} fill={vD >= 0 ? '#c84016' : '#2b4152'}>{vD >= 0 ? '+' : '−'}</text>
+      <text x={54} y={90} fontSize={13} fontWeight={800} fill={vD >= 0 ? '#2b4152' : '#c84016'}>{vD >= 0 ? '−' : '+'}</text>
       <text x={74} y={80} fontSize={9.5} fontWeight={600} fill="rgba(12,26,38,0.5)" fontFamily="'JetBrains Mono Variable', monospace">v_D</text>
       <text x={64} y={142} textAnchor="middle" fontSize={11} fontWeight={700} fill="#0c1a26" fontFamily="'JetBrains Mono Variable', monospace">
         v_D = {fmt(vD, 2)} V
@@ -1295,7 +1294,6 @@ function RectifierSchematic({
           <path d="M180,62 H400" />
           <path d="M340,62 V200" />
           <path d="M58,154 V200 H400" />
-          {useC && <path d="M262,62 V118 M262,146 V200" />}
         </g>
 
         {/* animated current */}
@@ -1356,13 +1354,12 @@ function RectifierSchematic({
       <g className="schematic-wire">
         <path d="M96,54 H400" />
         <path d="M96,204 H400" />
-        <path d="M96,132 V100 M96,86 V54" />
-        <path d="M96,204 V166 M96,150 V132" />
-        <path d="M212,132 V100 M212,86 V54" />
-        <path d="M212,204 V166 M212,150 V132" />
+        <path d="M96,132 V103 M96,83 V54" />
+        <path d="M96,204 V178 M96,158 V132" />
+        <path d="M212,132 V103 M212,83 V54" />
+        <path d="M212,204 V178 M212,158 V132" />
         <path d="M96,132 H135 M173,132 H212" />
         <path d="M368,54 V204" />
-        {useC && <path d="M284,54 V115 M284,143 V204" />}
       </g>
 
       {/* animated current */}

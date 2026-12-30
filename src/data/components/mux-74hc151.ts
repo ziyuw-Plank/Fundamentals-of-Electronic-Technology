@@ -34,8 +34,8 @@ const doc: ComponentDoc = {
   },
   overview: {
     zh: '74HC151 是 8 选 1 数据选择器（多路开关）：在 3 位地址 S2、S1、S0 的控制下，把 D0～D7 八路数据中的一路送到输出 Y，同时提供反相输出 Y′。它有一个低有效使能端 E′：E′=0 时正常选择，被选中的输入 Di 直通 Y；E′=1 时不论地址和数据如何，固定 Y=0、Y′=1，便于多片级联扩展。它把“多路分时共享一条线”变成现实，广泛用于多通道数据采集、并串转换和逻辑函数发生；由于 $Y=\\sum m_iD_i$，只要把数据端按真值表接 0、1 或变量，它也能实现任意组合逻辑函数，是理解 FPGA 查找表（LUT）的最好模型。使用时要记得 E′ 必须接地才工作，未使用的数据输入端不能悬空。',
-    en: 'The 74HC151 is an 8-to-1 data selector (multiplexer): under the control of the 3-bit address S2, S1, S0 it routes one of the eight data inputs D0–D7 to output Y, and simultaneously provides the complementary output Y′. Its active-low enable E′ gates the chip: with E′=0 the selected Di passes straight to Y, while E′=1 forces Y=0 and Y′=1 regardless of address and data, which makes cascading easy. Multiplexers let many sources share one line in time, so they appear in multi-channel data acquisition, parallel-to-serial conversion, and logic function generation. Because $Y=\\sum m_iD_i$, tying the data pins to 0, 1, or variables turns the 74HC151 into any combinational function of three or even more variables — the clearest model of an FPGA look-up table (LUT). Two practical reminders: E′ must be tied low for normal operation, and unused data inputs must never float.',
-    ja: '74HC151 は 8 入力 1 選択のデータセレクタ（マルチプレクサ）です。3 ビットのアドレス S2、S1、S0 に従って D0〜D7 の 8 本から 1 本を選び、出力 Y へ送ると同時に反転出力 Y′ も提供します。低アクティブ使能 E′ はチップの開閉を司り、E′=0 なら選ばれた Di がそのまま Y に出て、E′=1 ならアドレスやデータに関係なく Y=0、Y′=1 に固定されます。多片カスケードがしやすいのはこのためです。マルチプレクサは多数の信号を時間分割で 1 本の線に載せるので、多チャネルデータ収集、パラレル・シリアル変換、論理関数生成に使われます。$Y=\\sum m_iD_i$ なので、データ端子を 0、1、または変数につなぐだけで 3 変数以上の任意の組合せ関数を作れ、FPGA のルックアップテーブル（LUT）を理解する最良の模型になります。実用上の注意は 2 点で、通常動作では E′ を Low に固定し、使わないデータ入力は浮かせてはいけません。',
+    en: 'The 74HC151 is an 8-to-1 data selector (multiplexer): under the control of the 3-bit address S2, S1, S0 it routes one of the eight data inputs D0–D7 to output Y, and simultaneously provides the complementary output Y′. Its active-low enable E′ gates the chip: with E′=0 the selected Di passes straight to Y, while E′=1 forces Y=0 and Y′=1 regardless of address and data, which makes cascading easy. Multiplexers let many sources share one line in time, so they appear in multi-channel data acquisition, parallel-to-serial conversion, and logic function generation. Because $Y=\\sum m_iD_i$, tying the data pins to 0, 1, or variables lets it realize any three-variable combinational function (or more variables by placing the extras on data pins) — the clearest model of an FPGA look-up table (LUT). Two practical reminders: E′ must be tied low for normal operation, and unused data inputs must never float.',
+    ja: '74HC151 は 8 入力 1 選択のデータセレクタ（マルチプレクサ）です。3 ビットのアドレス S2、S1、S0 に従って D0〜D7 の 8 本から 1 本を選び、出力 Y へ送ると同時に反転出力 Y′ も提供します。低アクティブ・イネーブル E′ はチップの開閉を司り、E′=0 なら選ばれた Di がそのまま Y に出て、E′=1 ならアドレスやデータに関係なく Y=0、Y′=1 に固定されます。多片カスケードがしやすいのはこのためです。マルチプレクサは多数の信号を時間分割で 1 本の線に載せるので、多チャネルデータ収集、パラレル・シリアル変換、論理関数生成に使われます。$Y=\\sum m_iD_i$ なので、データ端子を 0、1、または変数につなぐだけで 3 変数以上の任意の組合せ関数を作れ、FPGA のルックアップテーブル（LUT）を理解する最良の模型になります。実用上の注意は 2 点で、通常動作では E′ を Low に固定し、使わないデータ入力は浮かせてはいけません。',
     ko: '74HC151은 8선택 데이터 선택기(멀티플렉서)입니다. 3비트 주소 S2, S1, S0에 따라 D0~D7 여덟 입력 중 하나를 출력 Y로 보내고, 동시에 반전 출력 Y′도 제공합니다. 액티브 로우 인에이블 E′는 칩의 개폐를 담당해 E′=0이면 선택된 Di가 그대로 Y로 나가고, E′=1이면 주소와 데이터에 관계없이 Y=0, Y′=1로 고정되어 여러 칩을 캐스케이드하기 쉽습니다. 멀티플렉서는 여러 신호를 시간 분할로 한 가닥 선에 싣기 때문에 다채널 데이터 수집, 병렬-직렬 변환, 논리 함수 생성에 쓰입니다. $Y=\\sum m_iD_i$이므로 데이터 핀을 0, 1 또는 변수에 연결하기만 해도 3변수 이상의 임의 조합 함수를 만들 수 있어 FPGA 룩업 테이블(LUT)을 이해하는 가장 좋은 모델입니다. 실용적인 주의점은 두 가지로, 정상 동작에서는 E′를 로우로 묶어야 하고 쓰지 않는 데이터 입력은 떠 있게 두면 안 됩니다.',
   },
   principle: [
@@ -43,13 +43,13 @@ const doc: ComponentDoc = {
       title: {
         zh: '① 多路选择与使能：地址指向哪一路，哪一路就上车',
         en: '① Selection and enable: the address decides which input gets on the bus',
-        ja: '① 選択と使能：アドレスが指す入力だけが出力へ乗る',
+        ja: '① 選択とイネーブル：アドレスが指す入力だけが出力へ乗る',
         ko: '① 선택과 인에이블: 주소가 가리키는 입력만 출력으로 간다',
       },
       text: {
         zh: '数据选择器的任务是在 n 位地址控制下，从 2^n 路数据中选出一路送到公共输出；8 选 1 需要 3 位地址 S2S1S0（S2 最高位）和 8 个数据输入 D0～D7。74HC151 有原码输出 Y 和反码输出 Y′ 两个互补输出，外加一个低有效使能 E′。当 E′=0 时，若 S2S1S0 的二进制值为 i，则 Y=Di、Y′=Di′；例如 S2S1S0=101（i=5）时 Y=D5，若 D5=1 则 Y=1、Y′=0。当 E′=1 时芯片被禁止，无论地址和数据是什么都有 Y=0、Y′=1。',
         en: 'A data selector picks one of 2^n data inputs under the control of an n-bit address and delivers it to a common output; an 8-to-1 device needs three address bits S2S1S0 (S2 is the MSB) and eight data inputs D0–D7. The 74HC151 provides both the true output Y and the complementary output Y′, plus an active-low enable E′. With E′=0, if the binary value of S2S1S0 is i, then Y=Di and Y′=Di′; for S2S1S0=101 (i=5), Y=D5, so D5=1 gives Y=1 and Y′=0. With E′=1 the chip is disabled and Y=0, Y′=1 no matter what the address and data are.',
-        ja: 'データセレクタは n ビットのアドレスに従って 2^n 本のデータ入力から 1 本を選び、共通の出力へ送る回路です。8 入力 1 選択には 3 ビットのアドレス S2S1S0（S2 が最上位）と 8 本のデータ入力 D0〜D7 が必要です。74HC151 には正転出力 Y と反転出力 Y′ の相補出力があり、さらに低アクティブ使能 E′ が付いています。E′=0 のとき、S2S1S0 の 2 進値が i なら Y=Di、Y′=Di′ です。例えば S2S1S0=101（i=5）なら Y=D5 で、D5=1 のとき Y=1、Y′=0 になります。E′=1 ではチップが禁止され、アドレスやデータに関係なく Y=0、Y′=1 です。',
+        ja: 'データセレクタは n ビットのアドレスに従って 2^n 本のデータ入力から 1 本を選び、共通の出力へ送る回路です。8 入力 1 選択には 3 ビットのアドレス S2S1S0（S2 が最上位）と 8 本のデータ入力 D0〜D7 が必要です。74HC151 には正転出力 Y と反転出力 Y′ の相補出力があり、さらに低アクティブ・イネーブル E′ が付いています。E′=0 のとき、S2S1S0 の 2 進値が i なら Y=Di、Y′=Di′ です。例えば S2S1S0=101（i=5）なら Y=D5 で、D5=1 のとき Y=1、Y′=0 になります。E′=1 ではチップが禁止され、アドレスやデータに関係なく Y=0、Y′=1 です。',
         ko: '데이터 선택기는 n비트 주소에 따라 2^n개 데이터 입력 중 하나를 골라 공통 출력으로 보내는 회로입니다. 8선택에는 3비트 주소 S2S1S0(S2가 최상위)와 8개 데이터 입력 D0~D7이 필요합니다. 74HC151에는 정상 출력 Y와 반전 출력 Y′의 상보 출력이 있고, 액티브 로우 인에이블 E′가 더해집니다. E′=0일 때 S2S1S0의 이진값이 i이면 Y=Di, Y′=Di′입니다. 예를 들어 S2S1S0=101(i=5)이면 Y=D5이고, D5=1이면 Y=1, Y′=0입니다. E′=1이면 칩이 비활성되어 주소와 데이터에 관계없이 Y=0, Y′=1입니다.',
       },
     },
@@ -119,7 +119,7 @@ const doc: ComponentDoc = {
       text: {
         zh: '一路 8 选 1 不够时可以扩展。位扩展（同时传多位）：两片 74HC151 共用 S2S1S0 和 E′，两片的 Y 分别作为 2 位数据的第 0 位和第 1 位，就得到 2 位 8 选 1。字扩展（增加通道数）：用系统最高位地址 S3 控制两片的 E′（S3 直接接一片的 E′，经反相接另一片的 E′），两片仍共用低 3 位 S2S1S0；被禁止的那片 Y 固定为 0，所以两片 Y 用或门合并即得 16 选 1。74HC151 是组合电路，没有输入锁存，地址多位同时翻转时输出可能有短暂毛刺，后接计数器或锁存器时要同步采样；多片共用输出时也要保证任何时候只有一片被使能，避免冲突。',
         en: 'When one 8-to-1 is not enough, expand. For bit expansion (several bits at once), two 74HC151s share S2S1S0 and E′, and their Y outputs become bit 0 and bit 1 of a 2-bit 8-to-1 selector. For word expansion (more channels), let the system’s top address bit S3 control the two E′ pins (S3 directly to one E′, inverted to the other) while both chips share the low three select bits S2S1S0; the disabled chip holds Y=0, so OR-ing the two Y outputs gives a 16-to-1 selector. The 74HC151 is purely combinational with no input latches, so simultaneous address transitions can produce brief output glitches — sample synchronously when feeding counters or latches, and make sure only one chip is enabled at a time when outputs are combined.',
-        ja: '8 択 1 個で足りないときは拡張します。ビット拡張（複数ビットを同時に選ぶ）では、2 個の 74HC151 が S2S1S0 と E′ を共有し、それぞれの Y を 2 ビットデータの第 0 位・第 1 位にすれば、2 ビット 8 択になります。語拡張（チャネル数を増やす）では、システムの最上位アドレス S3 で 2 個の E′ を制御し（S3 を一方の E′ へ直接、反転して他方の E′ へ）、両チップは下位 3 ビット S2S1S0 を共有します。禁止されたチップの Y は 0 に固定されるので、2 つの Y を OR ゲートでまとめれば 16 択 1 になります。74HC151 は入力ラッチを持たない純粋な組合せ回路なので、複数アドレスが同時に変わると出力に短いグリッチが出ることがあります。カウンタやラッチへ渡すときは同期サンプリングし、出力をまとめるときは常に 1 個だけが使能されるようにしてください。',
+        ja: '8 択 1 個で足りないときは拡張します。ビット拡張（複数ビットを同時に選ぶ）では、2 個の 74HC151 が S2S1S0 と E′ を共有し、それぞれの Y を 2 ビットデータの第 0 位・第 1 位にすれば、2 ビット 8 択になります。ワード拡張（チャネル数を増やす）では、システムの最上位アドレス S3 で 2 個の E′ を制御し（S3 を一方の E′ へ直接、反転して他方の E′ へ）、両チップは下位 3 ビット S2S1S0 を共有します。禁止されたチップの Y は 0 に固定されるので、2 つの Y を OR ゲートでまとめれば 16 択 1 になります。74HC151 は入力ラッチを持たない純粋な組合せ回路なので、複数アドレスが同時に変わると出力に短いグリッチが出ることがあります。カウンタやラッチへ渡すときは同期サンプリングし、出力をまとめるときは常に 1 個だけがイネーブルされるようにしてください。',
         ko: '8선택 하나로 부족하면 확장합니다. 비트 확장(여러 비트를 동시에 선택)에서는 74HC151 두 개가 S2S1S0와 E′를 공유하고 각각의 Y를 2비트 데이터의 0번째, 1번째 비트로 쓰면 2비트 8선택이 됩니다. 워드 확장(채널 수 늘리기)에서는 시스템 최상위 주소 S3로 두 E′를 제어하고(S3를 한쪽 E′에 직접, 반전해 다른 쪽 E′에 연결), 두 칩은 하위 3비트 S2S1S0를 공유합니다. 비활성 칩의 Y는 0으로 고정되므로 두 Y를 OR 게이트로 합치면 16선택 1이 됩니다. 74HC151은 입력 래치가 없는 순수 조합 회로라서 여러 주소가 동시에 바뀌면 출력에 짧은 글리치가 생길 수 있습니다. 카운터나 래치로 보낼 때는 동기적으로 샘플링하고, 출력을 합칠 때는 항상 한 칩만 인에이블되게 하세요.',
       },
     },
@@ -157,7 +157,7 @@ const doc: ComponentDoc = {
       role: {
         zh: '引脚 7，低有效使能：E′=0（接地）时正常选择，Y=Di；E′=1（接高）时禁止，强制 Y=0、Y′=1。',
         en: 'Pin 7, active-low enable: E′=0 (ground) enables selection, Y=Di; E′=1 (high) disables the chip and forces Y=0, Y′=1.',
-        ja: 'ピン 7、低アクティブ使能。E′=0（GND）で通常選択となり Y=Di、E′=1（ハイ）で禁止され Y=0、Y′=1 に固定されます。',
+        ja: 'ピン 7、低アクティブ・イネーブル。E′=0（GND）で通常選択となり Y=Di、E′=1（ハイ）で禁止され Y=0、Y′=1 に固定されます。',
         ko: '7번 핀, 액티브 로우 인에이블. E′=0(GND)이면 정상 선택으로 Y=Di이고, E′=1(하이)이면 비활성되어 Y=0, Y′=1로 고정됩니다.',
       },
     },
@@ -175,7 +175,7 @@ const doc: ComponentDoc = {
       role: {
         zh: '引脚 5，原码输出：正常工作时 Y=Di；禁止时 Y=0。可直接作为逻辑函数输出或数据输出。',
         en: 'Pin 5, true output: Y=Di when enabled; Y=0 when disabled. Use it directly as a logic-function or data output.',
-        ja: 'ピン 5、正転出力。使能時は Y=Di、禁止時は Y=0 です。論理関数の出力やデータ出力としてそのまま使えます。',
+        ja: 'ピン 5、正転出力。イネーブル時は Y=Di、禁止時は Y=0 です。論理関数の出力やデータ出力としてそのまま使えます。',
         ko: '5번 핀, 정상 출력. 인에이블 시 Y=Di이고 비활성 시 Y=0입니다. 논리 함수 출력이나 데이터 출력으로 바로 쓸 수 있습니다.',
       },
     },
@@ -184,7 +184,7 @@ const doc: ComponentDoc = {
       role: {
         zh: '引脚 6，反码输出：正常工作时 Y′=Di′，始终与 Y 互补；禁止时 Y′=1。需要反相信号时可省去外接反相器。',
         en: 'Pin 6, complementary output: Y′=Di′ when enabled and always the complement of Y; Y′=1 when disabled. It saves an external inverter when you need the inverted signal.',
-        ja: 'ピン 6、反転出力。使能時は Y′=Di′ で常に Y と相補、禁止時は Y′=1 です。反転信号が必要なときに外付けインバータを省けます。',
+        ja: 'ピン 6、反転出力。イネーブル時は Y′=Di′ で常に Y と相補、禁止時は Y′=1 です。反転信号が必要なときに外付けインバータを省けます。',
         ko: '6번 핀, 반전 출력. 인에이블 시 Y′=Di′이며 항상 Y와 상보이고, 비활성 시 Y′=1입니다. 반전 신호가 필요할 때 외부 인버터를 아낄 수 있습니다.',
       },
     },
@@ -205,11 +205,11 @@ const doc: ComponentDoc = {
     },
     {
       label: { zh: '逻辑规模', en: 'Logic size', ja: '論理規模', ko: '논리 규모' },
-      value: { zh: '3 位选择 → 8 选 1，互补输出 Y / Y′，1 个低有效使能', en: '3 select bits → 8-to-1, complementary outputs Y / Y′, one active-low enable', ja: '3 ビット選択 → 8 択 1、相補出力 Y / Y′、低アクティブ使能 1 本', ko: '3비트 선택 → 8선택 1, 상보 출력 Y / Y′, 액티브 로우 인에이블 1개' },
+      value: { zh: '3 位选择 → 8 选 1，互补输出 Y / Y′，1 个低有效使能', en: '3 select bits → 8-to-1, complementary outputs Y / Y′, one active-low enable', ja: '3 ビット選択 → 8 択 1、相補出力 Y / Y′、低アクティブ・イネーブル 1 本', ko: '3비트 선택 → 8선택 1, 상보 출력 Y / Y′, 액티브 로우 인에이블 1개' },
     },
     {
       label: { zh: '传输延迟 tpd', en: 'Propagation delay tpd', ja: '伝搬遅延 tpd', ko: '전파 지연 tpd' },
-      value: { zh: '5 V 时约 10～20 ns', en: 'About 10–20 ns at 5 V', ja: '5 V で約 10〜20 ns', ko: '5 V에서 약 10~20 ns' },
+      value: { zh: '5 V 时约 15～25 ns', en: 'About 15–25 ns at 5 V', ja: '5 V で約 15〜25 ns', ko: '5 V에서 약 15~25 ns' },
     },
     {
       label: { zh: '输出驱动能力', en: 'Output drive', ja: '出力駆動能力', ko: '출력 구동 능력' },
@@ -236,12 +236,12 @@ const doc: ComponentDoc = {
       },
     },
     {
-      title: { zh: '使能控制关系', en: 'Enable behavior', ja: '使能による制御', ko: '인에이블 동작' },
+      title: { zh: '使能控制关系', en: 'Enable behavior', ja: 'イネーブルによる制御', ko: '인에이블 동작' },
       tex: String.raw`E^{\prime}=0:\ Y=\sum m_iD_i,\ Y^{\prime}=\overline{Y};\qquad E^{\prime}=1:\ Y=0,\ Y^{\prime}=1`,
       note: {
         zh: 'E′ 低有效。禁止时不论地址和数据，Y 恒为 0、Y′ 恒为 1；正常时 Y′ 始终是 Y 的反相。',
         en: 'E′ is active low. When disabled, Y=0 and Y′=1 regardless of address and data; when enabled, Y′ is always the inverse of Y.',
-        ja: 'E′ は低アクティブです。禁止時はアドレスやデータに関係なく Y=0、Y′=1 で、使能時は Y′ が常に Y の反転です。',
+        ja: 'E′ は低アクティブです。禁止時はアドレスやデータに関係なく Y=0、Y′=1 で、イネーブル時は Y′ が常に Y の反転です。',
         ko: 'E′는 액티브 로우입니다. 비활성 시 주소와 데이터에 관계없이 Y=0, Y′=1이고, 인에이블 시 Y′는 항상 Y의 반전입니다.',
       },
     },
@@ -309,7 +309,7 @@ const doc: ComponentDoc = {
       text: {
         zh: '像血型相容、权限判定这类“输入组合 → 是/否”的规则，可以用“部分变量接地址、剩余变量接数据端”的查表法直接实现；需要同时选多位数据时两片共用地址做位扩展，需要更多通道时用高位地址控制 E′ 做字扩展，两片即可组成 16 选 1。',
         en: 'Rules that map input combinations to yes/no, such as blood-type compatibility or permission checks, can be looked up directly by putting some variables on the address pins and the rest on data pins. For multi-bit data, two chips share the address for bit expansion; for more channels, a high address bit steers E′ for word expansion, and two chips form a 16-to-1 selector.',
-        ja: '血液型適合や権限判定のように「入力の組み合わせ → 可／不可」を返す規則は、一部の変数をアドレスへ、残りをデータ端子へ置く表引きで直接実現できます。複数ビットを同時に選ぶときは 2 個がアドレスを共有してビット拡張し、チャネルを増やすときは上位アドレスで E′ を制御して語拡張すれば、2 個で 16 択 1 になります。',
+        ja: '血液型適合や権限判定のように「入力の組み合わせ → 可／不可」を返す規則は、一部の変数をアドレスへ、残りをデータ端子へ置く表引きで直接実現できます。複数ビットを同時に選ぶときは 2 個がアドレスを共有してビット拡張し、チャネルを増やすときは上位アドレスで E′ を制御してワード拡張すれば、2 個で 16 択 1 になります。',
         ko: '혈액형 적합이나 권한 판정처럼 “입력 조합 → 예/아니오”를 내는 규칙은 일부 변수를 주소에, 나머지를 데이터 핀에 놓는 표 찾기로 바로 구현할 수 있습니다. 여러 비트를 동시에 고를 때는 두 칩이 주소를 공유해 비트 확장을 하고, 채널을 늘릴 때는 상위 주소로 E′를 제어해 워드 확장을 하며, 두 칩으로 16선택 1을 만듭니다.',
       },
     },
@@ -320,7 +320,7 @@ const doc: ComponentDoc = {
       text: {
         zh: 'E′ 是低有效使能：悬空或接高时芯片被禁止，输出永远 Y=0、Y′=1，看起来像“输入全没反应”。正常使用必须把 E′ 接 GND；CMOS 输入悬空还会引入噪声和额外功耗。',
         en: 'E′ is active low: floating or tied high disables the chip, so Y stays 0 and Y′ stays 1 and every input seems dead. Tie E′ to GND for normal use; a floating CMOS input also picks up noise and wastes current.',
-        ja: 'E′ は低アクティブ使能です。浮かせたりハイに固定したりするとチップが禁止され、Y=0、Y′=1 のままになり「入力がまったく効かない」ように見えます。通常は E′ を GND へ。CMOS 入力を浮かせるとノイズや余分な消費電流の原因にもなります。',
+        ja: 'E′ は低アクティブ・イネーブルです。浮かせたりハイに固定したりするとチップが禁止され、Y=0、Y′=1 のままになり「入力がまったく効かない」ように見えます。通常は E′ を GND へ。CMOS 入力を浮かせるとノイズや余分な消費電流の原因にもなります。',
         ko: 'E′는 액티브 로우 인에이블입니다. 떠 있거나 하이에 묶이면 칩이 비활성되어 Y=0, Y′=1로 고정되고 입력이 전혀 먹지 않는 것처럼 보입니다. 정상 사용에서는 E′를 GND에 묶으세요. CMOS 입력을 떠 있게 두면 노이즈와 불필요한 전류도 생깁니다.',
       },
     },
@@ -425,7 +425,7 @@ const doc: ComponentDoc = {
       question: {
         zh: '74HC151 的使能端 E′=1（禁止），此时输出 Y 和 Y′ 是？',
         en: 'The enable of a 74HC151 is E′=1 (disabled). What are outputs Y and Y′?',
-        ja: '74HC151 の使能 E′=1（禁止）のとき、出力 Y と Y′ は？',
+        ja: '74HC151 のイネーブル E′=1（禁止）のとき、出力 Y と Y′ は？',
         ko: '74HC151의 인에이블 E′=1(비활성)일 때 출력 Y와 Y′는?',
       },
       options: {
@@ -436,7 +436,7 @@ const doc: ComponentDoc = {
       },
       answer: 3,
       explain: {
-        zh: 'E′ 高有效禁止时，无论 S2S1S0 和数据端是什么，芯片强制 Y=0、Y′=1，所以选 Y=0、Y′=1。Y 跟随 D0 是 E′=0 且地址 000 时的情况；Y=1、Y′=0 是把两个输出说反；Y=0、Y′=0 违反两者始终互补的关系。',
+        zh: 'E′ 为高电平（禁止）时，无论 S2S1S0 和数据端是什么，芯片强制 Y=0、Y′=1，所以选 Y=0、Y′=1。Y 跟随 D0 是 E′=0 且地址 000 时的情况；Y=1、Y′=0 是把两个输出说反；Y=0、Y′=0 违反两者始终互补的关系。',
         en: 'When E′ is high the chip is disabled and forces Y=0, Y′=1 regardless of S2S1S0 and the data inputs, so Y=0, Y′=1 is correct. Y following D0 would require E′=0 with address 000; Y=1, Y′=0 swaps the two outputs; Y=0, Y′=0 violates the fact that the outputs are always complementary.',
         ja: 'E′ がハイで禁止されると、S2S1S0 やデータ入力に関係なく Y=0、Y′=1 に固定されるので、Y=0、Y′=1 が正解です。Y が D0 に従うのは E′=0 でアドレス 000 のとき、Y=1・Y′=0 は 2 出力を逆にしたもの、Y=0・Y′=0 は常に相補という関係に反します。',
         ko: 'E′가 하이이면 칩이 비활성되어 S2S1S0와 데이터 입력에 관계없이 Y=0, Y′=1로 고정되므로 Y=0, Y′=1이 정답입니다. Y가 D0를 따르려면 E′=0이고 주소가 000이어야 하며, Y=1·Y′=0은 두 출력을 바꾼 것이고, Y=0·Y′=0은 항상 상보라는 관계를 어깁니다.',

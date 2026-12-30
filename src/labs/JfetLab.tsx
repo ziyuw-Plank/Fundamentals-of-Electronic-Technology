@@ -1,4 +1,4 @@
-import { useId, useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Plot, type PlotMarker, type PlotSeries } from '../components/lab/Plot';
 import { Readout, Slider, StatusPill } from '../components/lab/ui';
 import { useL } from '../i18n/LanguageContext';
@@ -335,7 +335,6 @@ const PRESETS: { key: PresetKey; vgsOff: number; vgs: number; idss: number; vds:
 
 export function JfetLab({ config }: LabProps = {}) {
   const L = useL();
-  const uid = useId().replace(/:/g, '');
 
   const initVgsOff = clamp(cnum(config, 'vgsOff', -4), VGS_OFF_MIN, VGS_OFF_MAX);
   const [vgsOff, setVgsOff] = useState(initVgsOff);
@@ -624,7 +623,13 @@ export function JfetLab({ config }: LabProps = {}) {
                   value={fx(id, 2)}
                   unit="mA"
                   tone="teal"
-                  hint={region === 'triode' ? 'ID = IDSS(2·Vov·VDS − VDS²)/VGS(off)²' : 'ID = IDSS(1 − VGS/VGS(off))²'}
+                  hint={
+                    region === 'cutoff'
+                      ? L('VGS ≤ VGS(off) → ID = 0', 'VGS ≤ VGS(off) → ID = 0', 'VGS ≤ VGS(off) → ID = 0', 'VGS ≤ VGS(off) → ID = 0')
+                      : region === 'triode'
+                        ? 'ID = IDSS(2·Vov·VDS − VDS²)/VGS(off)²'
+                        : 'ID = IDSS(1 − VGS/VGS(off))²'
+                  }
                 />
                 <Readout
                   label={L('漏源电压 VDS', 'Drain–source voltage VDS', 'ドレイン–ソース間電圧 VDS', '드레인–소스 전압 VDS')}
@@ -686,7 +691,10 @@ export function JfetLab({ config }: LabProps = {}) {
                           { text: `Vov = VGS − VGS(off) = ${fx(vgs, 2)} − (${fx(vgsOff, 2)}) = ${fx(vov, 2)} V` },
                           { text: `VDS = ${fx(vds, 2)} V < Vov  →  ${L('可变电阻区', 'triode region', '可変抵抗領域', '가변 저항 영역')}`, tone: 'volt' },
                           { text: `ID = ${fx(idss, 1)} × (2×${fx(vov, 2)}×${fx(vds, 2)} − ${fx(vds, 2)}²) / ${fx(vpo, 2)}² = ${fx(id, 2)} mA` },
-                          { text: `gm(恒流公式) = gm0·(1 − VGS/VGSoff) = ${fx(gm, 2)} mS`, tone: 'signal' },
+                          {
+                            text: `${L('gm（恒流公式）', 'gm (constant-region formula)', 'gm（定電流領域の式）', 'gm(정전류 영역 공식)')} = gm0·(1 − VGS/VGSoff) = ${fx(gm, 2)} mS`,
+                            tone: 'signal',
+                          },
                         ]
                       : [
                           { text: `VGS = ${fx(vgs, 2)} V,  VGS(off) = ${fx(vgsOff, 2)} V,  Vov = ${fx(vov, 2)} V` },

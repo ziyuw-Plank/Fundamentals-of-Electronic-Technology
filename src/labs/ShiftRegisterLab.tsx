@@ -154,7 +154,7 @@ function SvgBit({
 /* 74HC194 live schematic                                              */
 /* ------------------------------------------------------------------ */
 
-function RegDiagram({
+export function RegDiagram({
   q,
   d,
   s1,
@@ -370,7 +370,7 @@ function RegDiagram({
 /* State history trace (last 12 clock events)                          */
 /* ------------------------------------------------------------------ */
 
-function RegTrace({ history, l }: { history: RegRec[]; l: LFn }) {
+export function RegTrace({ history, l }: { history: RegRec[]; l: LFn }) {
   const W = 900;
   const G = 58;
   const R = 14;

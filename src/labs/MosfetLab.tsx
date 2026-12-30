@@ -968,7 +968,13 @@ export function MosfetLab({ config }: LabProps = {}) {
                     value={fx(q.id, 2)}
                     unit="mA"
                     tone="teal"
-                    hint={q.region === 'triode' ? 'ID = Kn[2VovVDS − VDS²](1 + λVDS)' : 'ID = Kn·Vov²·(1 + λVDS)'}
+                    hint={
+                      q.region === 'cutoff'
+                        ? L('VGS ≤ VT → ID = 0', 'VGS ≤ VT → ID = 0', 'VGS ≤ VT → ID = 0', 'VGS ≤ VT → ID = 0')
+                        : q.region === 'triode'
+                          ? 'ID = Kn[2VovVDS − VDS²](1 + λVDS)'
+                          : 'ID = Kn·Vov²·(1 + λVDS)'
+                    }
                   />
                   <Readout
                     label={L('漏源电压 VDS', 'Drain–source voltage VDS', 'ドレイン–ソース間電圧 VDS', '드레인–소스 전압 VDS')}
@@ -1228,7 +1234,13 @@ export function MosfetLab({ config }: LabProps = {}) {
                     value={fx(gm, 2)}
                     unit="mS"
                     tone="teal"
-                    hint={qAmp.region === 'saturation' ? 'gm = 2·Kn·(VGS − VT)' : qAmp.region === 'triode' ? 'gm = 2·Kn·VDS（线性区）' : 'VGS ≤ VT → gm = 0'}
+                    hint={
+                      qAmp.region === 'saturation'
+                        ? 'gm = 2·Kn·(VGS − VT)'
+                        : qAmp.region === 'triode'
+                          ? L('gm = 2·Kn·VDS（可变电阻区）', 'gm = 2·Kn·VDS (triode region)', 'gm = 2·Kn·VDS（可変抵抗領域）', 'gm = 2·Kn·VDS(가변 저항 영역)')
+                          : L('VGS ≤ VT → gm = 0', 'VGS ≤ VT → gm = 0', 'VGS ≤ VT → gm = 0', 'VGS ≤ VT → gm = 0')
+                    }
                   />
                   <Readout
                     label={L('输入电阻 Ri', 'Input resistance Ri', '入力抵抗 Ri', '입력 저항 Ri')}
@@ -1328,7 +1340,7 @@ export function MosfetLab({ config }: LabProps = {}) {
               <div className="mt-3">
                 {biasBad ? (
                   <div className="rounded-xl border border-[#b23a1b]/20 bg-[#fde5df] px-3.5 py-2.5 text-[11.5px] leading-relaxed text-[#8f2d12]">
-                    <span className="font-semibold">{L('偏置警告', 'Bias warning', 'バイアス警告', '바이어스 경고')}：</span>
+                    <span className="font-semibold">{L('偏置警告：', 'Bias warning: ', 'バイアス警告：', '바이어스 경고: ')}</span>
                     {qAmp.region === 'cutoff'
                       ? L(
                           `VGS = ${fx(vgs, 2)} V ≤ VT = ${fx(vt, 2)} V，沟道尚未形成，ID = 0、gm = 0，没有放大作用。请增大 VGS。`,
@@ -1345,7 +1357,7 @@ export function MosfetLab({ config }: LabProps = {}) {
                   </div>
                 ) : clipped ? (
                   <div className="rounded-xl border border-[#98600b]/20 bg-[#fdf1d7] px-3.5 py-2.5 text-[11.5px] leading-relaxed text-[#7a4c08]">
-                    <span className="font-semibold">{L('削波提示', 'Clipping note', 'クリッピング', '클리핑 안내')}：</span>
+                    <span className="font-semibold">{L('削波提示：', 'Clipping note: ', 'クリッピング：', '클리핑 안내: ')}</span>
                     {L(
                       `理想峰值 |Av|·vin,pk = ${fx(peakIdeal, 2)} V，超过 Q 点至 0 V / VDD 的较小裕量 ${fx(headroom, 2)} V。波形在 vDS = 0 V（进入可变电阻区）或 VDD = ${fx(vdd, 1)} V（截止）处被削平；实际在 vDS 接近 Vov 时已开始失真。`,
                       `The ideal peak |Av|·vin,pk = ${fx(peakIdeal, 2)} V exceeds the smaller headroom ${fx(headroom, 2)} V between Q and 0 V / VDD. The waveform flattens at vDS = 0 V (into the ohmic region) or VDD = ${fx(vdd, 1)} V (cutoff); real distortion starts as vDS approaches Vov.`,
@@ -1355,7 +1367,7 @@ export function MosfetLab({ config }: LabProps = {}) {
                   </div>
                 ) : (
                   <div className="rounded-xl border border-current/15 bg-current-soft/70 px-3.5 py-2.5 text-[11.5px] leading-relaxed text-current-dark">
-                    <span className="font-semibold">{L('线性放大', 'Linear operation', 'リニア増幅', '선형 증폭')}：</span>
+                    <span className="font-semibold">{L('线性放大：', 'Linear operation: ', 'リニア増幅：', '선형 증폭: ')}</span>
                     {L(
                       `理想峰值 |Av|·vin,pk = ${fx(peakIdeal, 3)} V，小于 Q 点至 0 V / VDD 的最小裕量 ${fx(headroom, 2)} V，波形无削波。`,
                       `The ideal peak |Av|·vin,pk = ${fx(peakIdeal, 3)} V is below the smaller headroom ${fx(headroom, 2)} V between Q and 0 V / VDD, so the output is unclipped.`,

@@ -1,81 +1,85 @@
 import { useId, useState, type ReactNode } from 'react';
-import { RotateCcw } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Flame, PowerOff, RotateCcw, ShieldCheck, Zap } from 'lucide-react';
 import { Plot } from '../components/lab/Plot';
-import { Readout, Segmented, Slider, StatusPill } from '../components/lab/ui';
+import { LabFrame, Readout, Segmented, Slider, StatusPill } from '../components/lab/ui';
 import { useL } from '../i18n/LanguageContext';
 import { clamp, cn, fmt } from '../lib/utils';
 import type { LabProps } from './types';
 
 /* ------------------------------------------------------------------ */
-/* ZenerLab — Zener diode shunt regulator with load-line analysis      */
+/* ZenerLab — reverse-breakdown shunt regulator operating point       */
 /* ------------------------------------------------------------------ */
 
-const ZENER_CSS = `
-@keyframes zenerlab-flow { to { stroke-dashoffset: -36; } }
-@keyframes zenerlab-pulse { 0%, 100% { opacity: .3; } 50% { opacity: .82; } }
-.zl-flow { animation: zenerlab-flow 1.2s linear infinite; }
-.zl-pulse { animation: zenerlab-pulse 2.2s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .zl-flow, .zl-pulse { animation: none; } }
+const INK = '#233746';
+const SIGNAL = '#ee5b2b';
+const TEAL = '#0b7d79';
+
+const RZ = 6; // zener dynamic resistance (Ω)
+const PZ_MAX = 0.5; // rated zener dissipation (W)
+const IZ_MIN = 1e-3; // minimum current for stiff regulation (A)
+
+const VZ_OPTIONS = [3.3, 4.7, 5.1, 6.2, 7.5, 9.1, 12];
+
+const DEFAULTS = { vin: 15, r: 470, rl: 1000, vz: 5.1 };
+
+const FLOW_CSS = `
+@keyframes zenerlab-flow { to { stroke-dashoffset: -28; } }
+@keyframes zenerlab-glow { 0%, 100% { opacity: .28; } 50% { opacity: .7; } }
+.zl-flow { animation: zenerlab-flow 1s linear infinite; }
+.zl-glow { animation: zenerlab-glow 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .zl-flow, .zl-glow { animation: none; } }
 `;
 
-const IZ_MIN_MA = 5;
-const IZ_MAX_MA = 40;
-const RZ = 4; // Zener dynamic resistance in breakdown (Ω)
-const VZ_OPTIONS = [3.3, 4.7, 5.1, 6.2, 9.1, 12];
+/* ----------------------------- helpers ----------------------------- */
 
-type ZenerStatus = 'reg' | 'off' | 'heavy' | 'danger';
-
-function splitCurrent(a: number): { value: string; unit: string } {
-  const abs = Math.abs(a);
-  if (abs === 0) return { value: '0', unit: 'mA' };
-  if (abs >= 1) return { value: fmt(a, 2), unit: 'A' };
-  if (abs >= 1e-3) return { value: fmt(a * 1e3, 2), unit: 'mA' };
-  return { value: fmt(a * 1e6, 1), unit: 'µA' };
+function Sub({ children }: { children: ReactNode }) {
+  return <sub className="text-[0.72em] font-semibold">{children}</sub>;
 }
 
-function fmtOhms(v: number): string {
-  if (v >= 1000) return `${fmt(v / 1000, 2)} kΩ`;
-  return `${fmt(v, 0)} Ω`;
+function splitI(i: number): [string, string] {
+  const a = Math.abs(i);
+  if (a >= 1) return [fmt(i, 3), 'A'];
+  if (a >= 1e-3) return [fmt(i * 1e3, 2), 'mA'];
+  if (a >= 1e-6) return [fmt(i * 1e6, 2), 'µA'];
+  return [fmt(i * 1e9, 2), 'nA'];
 }
 
-interface ZenerSolution {
-  status: ZenerStatus;
-  vout: number;
-  ir: number; // A
-  il: number; // A
-  iz: number; // A
-  pz: number; // W
-  vth: number;
-  rth: number;
+function splitP(p: number): [string, string] {
+  const a = Math.abs(p);
+  if (a >= 1) return [fmt(p, 2), 'W'];
+  if (a >= 1e-3) return [fmt(p * 1e3, 1), 'mW'];
+  return [fmt(p * 1e6, 1), 'µW'];
 }
 
-function solveZener(vin: number, r: number, rl: number, vz: number): ZenerSolution {
-  const vth = (vin * rl) / (r + rl);
-  const rth = (r * rl) / (r + rl);
-  if (vth <= vz) {
-    const vout = vth;
-    const ir = vin / (r + rl);
-    const il = vout / rl;
-    return { status: 'off', vout, ir, il, iz: 0, pz: 0, vth, rth };
+function fmtOhm(r: number): string {
+  if (r >= 1000) return `${fmt(r / 1000, 2)} kΩ`;
+  return `${fmt(r, 0)} Ω`;
+}
+
+function niceCeil(v: number): number {
+  if (!(v > 0) || !Number.isFinite(v)) return 1;
+  const exp = Math.floor(Math.log10(v));
+  const base = 10 ** exp;
+  const f = v / base;
+  const nice = f <= 1 ? 1 : f <= 1.5 ? 1.5 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 3 ? 3 : f <= 4 ? 4 : f <= 5 ? 5 : f <= 6 ? 6 : f <= 8 ? 8 : 10;
+  return nice * base;
+}
+
+function zigzagH(x0: number, y: number, len: number, amp = 9): string {
+  const lead = 11;
+  const zx0 = x0 + lead;
+  const zx1 = x0 + len - lead;
+  const seg = (zx1 - zx0) / 6;
+  let d = `M${x0},${y} L${zx0},${y}`;
+  for (let i = 0; i < 6; i++) {
+    d += ` L${(zx0 + seg * (i + 0.5)).toFixed(1)},${y + (i % 2 === 0 ? -amp : amp)}`;
   }
-  // Breakdown: vout = vz + rz * iz, iz = (vin - vout)/r - vout/rl
-  const vout = (vz + (RZ * vin) / r) / (1 + RZ / r + RZ / rl);
-  const ir = (vin - vout) / r;
-  const il = vout / rl;
-  const iz = ir - il;
-  if (iz <= 0) {
-    const vo = vth;
-    const i = vin / (r + rl);
-    return { status: 'off', vout: vo, ir: i, il: vo / rl, iz: 0, pz: 0, vth, rth };
-  }
-  const izMA = iz * 1e3;
-  const status: ZenerStatus = izMA > IZ_MAX_MA ? 'danger' : izMA >= IZ_MIN_MA ? 'reg' : 'heavy';
-  return { status, vout, ir, il, iz, pz: vout * iz, vth, rth };
+  d += ` L${zx1},${y} L${x0 + len},${y}`;
+  return d;
 }
 
-/* ------------------------- schematic ------------------------------- */
-
-function FlowDots({ d, color = '#ee5b2b', duration = 1.2, opacity = 1, width = 3.2 }: { d: string; color?: string; duration?: number; opacity?: number; width?: number }) {
+function FlowDots({ d, color, duration, opacity, width = 3.2 }: { d: string; color: string; duration: number; opacity: number; width?: number }) {
+  if (opacity <= 0.01) return null;
   return (
     <path
       d={d}
@@ -83,417 +87,568 @@ function FlowDots({ d, color = '#ee5b2b', duration = 1.2, opacity = 1, width = 3
       stroke={color}
       strokeWidth={width}
       strokeLinecap="round"
-      strokeDasharray="0.5 17.5"
+      strokeDasharray="0.5 13.5"
+      opacity={opacity}
       className="zl-flow"
-      style={{ animationDuration: `${duration}s`, opacity }}
+      style={{ animationDuration: `${duration}s` }}
     />
   );
 }
 
-function ZenerSchematic({ s, vin, r, rl, vz }: { s: ZenerSolution; vin: number; r: number; rl: number; vz: number }) {
+type ZStatus = 'regulating' | 'cutoff' | 'overload' | 'overcurrent';
+
+/* ------------------------------------------------------------------ */
+/* Schematic                                                           */
+/* ------------------------------------------------------------------ */
+
+function ZenerSchematic({
+  vin,
+  r,
+  rl,
+  vz,
+  vout,
+  iR,
+  iZ,
+  iL,
+  on,
+  status,
+}: {
+  vin: number;
+  r: number;
+  rl: number;
+  vz: number;
+  vout: number;
+  iR: number;
+  iZ: number;
+  iL: number;
+  on: boolean;
+  status: ZStatus;
+}) {
   const L = useL();
   const uid = useId().replace(/:/g, '');
-  const zenerOn = s.iz > 1e-9;
-  const zColor = s.status === 'danger' ? '#b23a1b' : s.status === 'heavy' ? '#e8a520' : '#ee5b2b';
-  const zStroke = s.status === 'danger' ? '#8f2c13' : s.status === 'heavy' ? '#a56f0b' : '#c84016';
-  const izMA = s.iz * 1e3;
-  const iR = splitCurrent(s.ir);
-  const iZ = splitCurrent(s.iz);
-  const iL = splitCurrent(s.il);
-  const zFlowDuration = clamp(2.2 - izMA / 25, 0.65, 2.2);
-  const mainFlowDuration = clamp(2.2 - (s.ir * 1e3) / 40, 0.7, 2.2);
-  const dim = !zenerOn;
+  const [irV, irU] = splitI(iR);
+  const [izV, izU] = splitI(iZ);
+  const [ilV, ilU] = splitI(iL);
+
+  const zenerColor = on ? (status === 'overcurrent' ? '#b23a1b' : '#c84016') : '#7c8b96';
+  const zenerFill = on ? (status === 'overcurrent' ? '#f6b8a6' : '#f9c9b5') : '#fffdf8';
+
+  const zFlow = clamp(Math.abs(iZ) / 0.025, 0, 1);
+  const lFlow = clamp(Math.abs(iL) / 0.025, 0, 1);
+  const zDur = clamp(0.42 / Math.sqrt(zFlow + 0.05), 0.42, 2.6);
+  const lDur = clamp(0.42 / Math.sqrt(lFlow + 0.05), 0.42, 2.6);
+  const zOp = on && iZ > 5e-6 ? clamp(0.45 + 0.55 * Math.sqrt(zFlow), 0.45, 1) : 0;
+  const lOp = iL > 5e-6 ? clamp(0.4 + 0.6 * Math.sqrt(lFlow), 0.4, 1) : 0;
 
   return (
-    <svg viewBox="0 0 492 248" className="h-auto w-full" role="img" aria-label={L('稳压管稳压电路', 'Zener regulator circuit', 'ツェナー安定化回路', '제너 안정화 회로')}>
+    <svg
+      viewBox="0 0 460 268"
+      className="h-auto w-full"
+      role="img"
+      aria-label={L('齐纳稳压电路', 'Zener regulator circuit', 'ツェナー定電圧回路', '제너 정전압 회로')}
+    >
+      <defs>
+        <filter id={`${uid}-glow`} x="-80%" y="-80%" width="260%" height="260%">
+          <feGaussianBlur stdDeviation="9" />
+        </filter>
+      </defs>
+
       {/* wires */}
       <g className="schematic-wire">
-        <path d="M52,106 V54 H122" />
-        <path d="M178,54 H376 V204 H52 V150" />
-        <path d="M262,54 V100 M262,132 V204" />
-        <path d="M376,54 V94 M376,150 V204" />
-        <path d="M158,204 V214" />
+        <path d="M62,119 V74 H146" />
+        <path d={zigzagH(146, 74, 78)} />
+        <path d="M224,74 H306" />
+        <path d="M306,74 V128" />
+        <path d="M306,152 V214" />
+        <path d="M306,74 H392 V126" />
+        <path d="M392,170 V214" />
+        <path d="M62,169 V214 H392" />
       </g>
+
       {/* ground */}
-      <g stroke="#233746" strokeLinecap="round">
-        <line x1={146} y1={214} x2={170} y2={214} strokeWidth={2} />
-        <line x1={151} y1={220} x2={165} y2={220} strokeWidth={2} />
-        <line x1={155.5} y1={226} x2={160.5} y2={226} strokeWidth={2} />
+      <g stroke={INK} strokeWidth={2} strokeLinecap="round">
+        <line x1={230} y1={214} x2={230} y2={224} />
+        <line x1={214} y1={224} x2={246} y2={224} />
+        <line x1={220} y1={230} x2={240} y2={230} />
+        <line x1={226} y1={236} x2={234} y2={236} />
       </g>
+
+      {/* zener glow */}
+      {on && (
+        <circle
+          cx={306}
+          cy={140}
+          r={30}
+          fill={status === 'overcurrent' ? '#e0522b' : SIGNAL}
+          filter={`url(#${uid}-glow)`}
+          opacity={status === 'overcurrent' ? 0.6 : 0.34}
+          className={status === 'overcurrent' ? 'zl-glow' : undefined}
+        />
+      )}
 
       {/* animated currents */}
-      <FlowDots d="M52,54 H376 V204 H52 V150" duration={mainFlowDuration} opacity={0.95} />
-      {zenerOn && <FlowDots d="M262,54 V204" duration={zFlowDuration} opacity={izMA >= IZ_MIN_MA ? 1 : 0.5} />}
+      <FlowDots d="M226,74 H306 V128" color={SIGNAL} duration={zDur} opacity={zOp} />
+      <FlowDots d="M306,74 H392 V126" color={TEAL} duration={lDur} opacity={lOp} />
+      <FlowDots d="M392,214 H62 V169" color={TEAL} duration={lDur} opacity={lOp * 0.8} />
+      <FlowDots d="M62,74 H146" color={SIGNAL} duration={zDur} opacity={lOp > 0 || zOp > 0 ? 1 : 0} />
 
       {/* source */}
-      <circle cx={52} cy={128} r={22} fill="#fffdf8" stroke="#233746" strokeWidth={2} />
-      <text x={42} y={124} fontSize={13} fontWeight={800} fill="#c84016">+</text>
-      <text x={42} y={142} fontSize={13} fontWeight={800} fill="#2b4152">−</text>
-      <text x={52} y={132} dx={9} fontSize={9.5} fontWeight={700} fill="rgba(12,26,38,0.5)" fontFamily="'JetBrains Mono Variable', monospace">V</text>
-      <text x={22} y={192} fontSize={11} fontWeight={700} fill="#0c1a26" fontFamily="'JetBrains Mono Variable', monospace">
-        V_in = {fmt(vin, 1)} V
+      <circle cx={62} cy={144} r={25} fill="#fffdf8" stroke={INK} strokeWidth={2} />
+      <text x={51} y={140} fontSize={14} fontWeight={800} fill="#c84016">+</text>
+      <text x={51} y={158} fontSize={15} fontWeight={800} fill="#2b4152">−</text>
+      <text x={76} y={108} fontSize={10.5} fontWeight={700} fill="rgba(12,26,38,0.55)" fontFamily="'JetBrains Mono Variable', monospace">
+        Vin
+      </text>
+      <text x={76} y={196} fontSize={11} fontWeight={700} fill="#a56f0b" fontFamily="'JetBrains Mono Variable', monospace">
+        Vin = {fmt(vin, 1)} V
       </text>
 
       {/* series resistor R */}
-      <rect x={122} y={42} width={56} height={24} rx={2.5} fill="#fffdf8" stroke="#233746" strokeWidth={2} />
-      <line x1={130} y1={54} x2={170} y2={54} stroke="rgba(35,55,70,0.25)" strokeWidth={5} />
-      <text x={150} y={59} textAnchor="middle" fontSize={11} fontWeight={800} fill="#233746" fontFamily="'JetBrains Mono Variable', monospace" paintOrder="stroke" stroke="#fffdf8" strokeWidth={4}>R</text>
-      <text x={150} y={84} textAnchor="middle" fontSize={10.5} fontWeight={700} fill="#0c1a26" fontFamily="'JetBrains Mono Variable', monospace">
-        {fmtOhms(r)}
+      <text x={185} y={38} textAnchor="middle" fontSize={11} fontWeight={700} fill={INK} fontFamily="'JetBrains Mono Variable', monospace">
+        R = {fmtOhm(r)}
       </text>
-      <text x={218} y={38} textAnchor="middle" fontSize={10.5} fontWeight={700} fill="#c84016" fontFamily="'JetBrains Mono Variable', monospace">
-        I_R = {iR.value} {iR.unit}
+      <text x={185} y={52} textAnchor="middle" fontSize={9.5} fontWeight={600} fill="rgba(12,26,38,0.5)" fontFamily="'JetBrains Mono Variable', monospace">
+        I_R = {irV} {irU}
       </text>
-      {/* arrow heads on top rail */}
-      {[196, 210, 224].map((x) => (
-        <path key={x} d={`M${x},48 l7,6 l-7,6`} fill="none" stroke="#ee5b2b" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" opacity={0.85} />
-      ))}
 
-      {/* node */}
-      <circle cx={262} cy={54} r={3.6} className="schematic-node" />
-      <circle cx={262} cy={54} r={8} fill="#ee5b2b" opacity={0.14} />
-
-      {/* Zener diode */}
-      {zenerOn && <circle cx={262} cy={118} r={22} fill={zColor} opacity={0.17} className="zl-pulse" />}
-      <line x1={262} y1={100} x2={262} y2={106} stroke="#233746" strokeWidth={2} />
+      {/* zener diode: cathode at top node, anode at ground */}
       <polygon
-        points="250,131 274,131 262,107"
-        fill={zenerOn ? zColor : '#fffdf8'}
-        stroke={zenerOn ? zStroke : '#233746'}
-        strokeWidth={2}
+        points="306,128 291,152 321,152"
+        fill={zenerFill}
+        stroke={zenerColor}
+        strokeWidth={2.2}
         strokeLinejoin="round"
-        opacity={dim ? 0.55 : 1}
       />
-      {/* Zener cathode bar with bent ends */}
       <polyline
-        points="246,100 250,104 274,104 278,100"
+        points="291,133 296,128 316,128 321,123"
         fill="none"
-        stroke={zenerOn ? zStroke : '#233746'}
-        strokeWidth={2.6}
+        stroke={zenerColor}
+        strokeWidth={2.8}
         strokeLinecap="round"
         strokeLinejoin="round"
-        opacity={dim ? 0.6 : 1}
       />
-      <line x1={262} y1={131} x2={262} y2={132} stroke="#233746" strokeWidth={2} />
-      <text x={288} y={100} fontSize={10.5} fontWeight={700} fill={zenerOn ? zStroke : 'rgba(12,26,38,0.45)'} fontFamily="'JetBrains Mono Variable', monospace">
-        D_Z
+      <text x={292} y={114} textAnchor="end" fontSize={11} fontWeight={700} fill={on ? '#c84016' : '#7c8b96'} fontFamily="'JetBrains Mono Variable', monospace">
+        I_Z = {izV} {izU}
       </text>
-      <text x={288} y={114} fontSize={10} fontWeight={600} fill="rgba(12,26,38,0.6)" fontFamily="'JetBrains Mono Variable', monospace">
+      <text x={292} y={172} textAnchor="end" fontSize={10.5} fontWeight={700} fill="rgba(12,26,38,0.6)" fontFamily="'JetBrains Mono Variable', monospace">
         V_Z = {fmt(vz, 1)} V
-      </text>
-      <text x={288} y={128} fontSize={9} fontWeight={600} fill={zenerOn ? zStroke : 'rgba(12,26,38,0.45)'}>
-        {zenerOn ? L('反向击穿 · 稳压', 'in breakdown', '降伏・安定', '항복·안정') : L('未击穿 · 截止', 'off', '未降伏', '차단')}
-      </text>
-      <text x={288} y={164} fontSize={10.5} fontWeight={700} fill={zenerOn ? '#c84016' : 'rgba(12,26,38,0.42)'} fontFamily="'JetBrains Mono Variable', monospace">
-        I_Z = {iZ.value} {iZ.unit}
       </text>
 
       {/* load resistor RL */}
-      <rect x={364} y={94} width={24} height={56} rx={2.5} fill="#fffdf8" stroke="#233746" strokeWidth={2} />
-      <line x1={376} y1={102} x2={376} y2={142} stroke="rgba(35,55,70,0.25)" strokeWidth={5} />
-      <text x={400} y={116} fontSize={10.5} fontWeight={700} fill="#233746" fontFamily="'JetBrains Mono Variable', monospace">R_L</text>
-      <text x={400} y={130} fontSize={10.5} fontWeight={700} fill="#0c1a26" fontFamily="'JetBrains Mono Variable', monospace">
-        {fmtOhms(rl)}
-      </text>
-      <text x={400} y={146} fontSize={10.5} fontWeight={700} fill="#075b58" fontFamily="'JetBrains Mono Variable', monospace">
-        I_L = {iL.value} {iL.unit}
+      <rect x={380} y={126} width={24} height={44} rx={3} fill="#fffdf8" stroke={TEAL} strokeWidth={2.2} />
+      <line x1={392} y1={126} x2={392} y2={170} stroke={TEAL} strokeWidth={2} strokeDasharray="2 6" opacity={0.55} />
+      <text x={412} y={142} fontSize={11} fontWeight={700} fill="#075b58" fontFamily="'JetBrains Mono Variable', monospace">R_L</text>
+      <text x={412} y={157} fontSize={10} fontWeight={600} fill="rgba(12,26,38,0.6)" fontFamily="'JetBrains Mono Variable', monospace">{fmtOhm(rl)}</text>
+      <text x={402} y={190} textAnchor="start" fontSize={10} fontWeight={700} fill="#075b58" fontFamily="'JetBrains Mono Variable', monospace">
+        {ilV} {ilU}
       </text>
 
-      {/* output voltage tag */}
-      <text x={446} y={24} textAnchor="end" fontSize={11.5} fontWeight={700} fill="#075b58" fontFamily="'JetBrains Mono Variable', monospace">
-        V_o = {fmt(s.vout, 2)} V
+      {/* output node + label */}
+      <circle cx={306} cy={74} r={4} fill={INK} />
+      <circle cx={392} cy={74} r={3.4} fill={INK} />
+      <circle cx={306} cy={214} r={3.4} fill={INK} />
+      <circle cx={392} cy={214} r={3.4} fill={INK} />
+      <text x={306} y={62} textAnchor="middle" fontSize={11.5} fontWeight={800} fill={on ? '#075b58' : '#a56f0b'} fontFamily="'JetBrains Mono Variable', monospace">
+        Vout = {fmt(vout, 2)} V
       </text>
-      <text x={396} y={72} fontSize={12} fontWeight={800} fill="#c84016">+</text>
-      <text x={396} y={198} fontSize={12} fontWeight={800} fill="#2b4152">−</text>
-
     </svg>
   );
 }
 
-/* ------------------------------ root ------------------------------- */
+/* ------------------------------------------------------------------ */
+/* Lab                                                                 */
+/* ------------------------------------------------------------------ */
 
-export function ZenerLab({ config }: LabProps) {
+export default function ZenerLab(_props: LabProps) {
   const L = useL();
-  const num = (v: unknown, fb: number, lo: number, hi: number) => (typeof v === 'number' && Number.isFinite(v) ? clamp(v, lo, hi) : fb);
+  const [vin, setVin] = useState(DEFAULTS.vin);
+  const [r, setR] = useState(DEFAULTS.r);
+  const [rl, setRl] = useState(DEFAULTS.rl);
+  const [vz, setVz] = useState(DEFAULTS.vz);
 
-  const [vin, setVin] = useState(() => num(config?.vin, 12, 8, 24));
-  const [r, setR] = useState(() => num(config?.r, 470, 100, 2000));
-  const [rl, setRl] = useState(() => num(config?.rl, 1000, 200, 10000));
-  const [vz, setVz] = useState(() => {
-    const c = num(config?.vz, 5.1, 3.3, 12);
-    return VZ_OPTIONS.reduce((best, opt) => (Math.abs(opt - c) < Math.abs(best - c) ? opt : best), VZ_OPTIONS[0]);
-  });
-
-  const s = solveZener(vin, r, rl, vz);
-  const izMA = s.iz * 1e3;
-  const pzMW = s.pz * 1000;
-  const iR = splitCurrent(s.ir);
-  const iL = splitCurrent(s.il);
-  const iZ = splitCurrent(s.iz);
-
-  const statusView: Record<ZenerStatus, { label: string; tone: 'good' | 'neutral' | 'warn' | 'bad' }> = {
-    reg: { label: L('稳压正常', 'Regulation OK', '安定化 OK', '안정화 정상'), tone: 'good' },
-    off: { label: L('稳压管截止', 'Zener off', 'ツェナーオフ', '제너 차단'), tone: 'neutral' },
-    heavy: { label: L('负载过重 · 失去稳压', 'Load too heavy · no regulation', '負荷過大・安定化不能', '부하 과다 · 안정화 불가'), tone: 'warn' },
-    danger: { label: L('电流过大 · 危险', 'Overcurrent · danger', '過電流・危険', '과전류 · 위험'), tone: 'bad' },
-  };
-
-  const hint =
-    s.status === 'reg'
-      ? L(
-          `I_Z = ${fmt(izMA, 2)} mA，位于 5–40 mA 安全区。稳压管工作于反向击穿区，输出被钳位在 V_Z 附近（V_o = V_Z + r_z·I_Z）。`,
-          `I_Z = ${fmt(izMA, 2)} mA, safely inside 5–40 mA. The Zener is in reverse breakdown and clamps the output near V_Z (V_o = V_Z + r_z·I_Z).`,
-          `I_Z = ${fmt(izMA, 2)} mA で 5–40 mA の安全領域内です。ツェナーは逆降伏領域にあり、出力は V_Z 付近にクランプされます（V_o = V_Z + r_z·I_Z）。`,
-          `I_Z = ${fmt(izMA, 2)} mA로 5–40 mA 안전 범위 안입니다. 제너가 역방향 항복 영역에서 출력을 V_Z 근처로 고정합니다(V_o = V_Z + r_z·I_Z).`,
-        )
-      : s.status === 'off'
-        ? vin <= vz
-          ? L(
-              `输入电压 ${fmt(vin, 1)} V 不高于稳压值 ${fmt(vz, 1)} V，稳压管无法击穿。输出由 R 与 R_L 分压得到 ${fmt(s.vout, 2)} V。`,
-              `The input ${fmt(vin, 1)} V is not above V_Z = ${fmt(vz, 1)} V, so the Zener cannot break down. Output is set by the R–R_L divider: ${fmt(s.vout, 2)} V.`,
-              `入力 ${fmt(vin, 1)} V が V_Z = ${fmt(vz, 1)} V を超えないため、ツェナーは降伏しません。出力は R と R_L の分圧で ${fmt(s.vout, 2)} V です。`,
-              `입력 ${fmt(vin, 1)} V가 V_Z = ${fmt(vz, 1)} V보다 높지 않아 제너가 항복하지 못합니다. 출력은 R–R_L 분압으로 ${fmt(s.vout, 2)} V입니다.`,
-            )
-          : L(
-              `开路分压 V_th = V_in·R_L/(R+R_L) = ${fmt(s.vth, 2)} V，低于 V_Z = ${fmt(vz, 1)} V，稳压管未击穿。此时输出仅 ${fmt(s.vout, 2)} V——减小 R、提高 V_in 或减轻负载（增大 R_L）才能稳压。`,
-              `The open-circuit divider voltage V_th = V_in·R_L/(R+R_L) = ${fmt(s.vth, 2)} V sits below V_Z = ${fmt(vz, 1)} V, so the Zener stays off. The output is only ${fmt(s.vout, 2)} V — reduce R, raise V_in or lighten the load (larger R_L) to restore regulation.`,
-              `無負荷時の分圧 V_th = V_in·R_L/(R+R_L) = ${fmt(s.vth, 2)} V が V_Z = ${fmt(vz, 1)} V より低いため、ツェナーはオフのままです。出力は ${fmt(s.vout, 2)} V しかありません。R を小さく、V_in を高く、または負荷を軽く（R_L を大きく）すると安定化します。`,
-              `개방 분압 V_th = V_in·R_L/(R+R_L) = ${fmt(s.vth, 2)} V가 V_Z = ${fmt(vz, 1)} V보다 낮아 제너가 꺼져 있습니다. 출력은 ${fmt(s.vout, 2)} V뿐입니다. R을 줄이거나 V_in을 높이거나 부하를 가볍게(R_L 증가) 해야 안정화됩니다.`,
-            )
-        : s.status === 'heavy'
-          ? L(
-              `稳压管已击穿，但 I_Z 仅 ${fmt(izMA, 2)} mA，低于 5 mA 拐点电流：负载过重（或 R 偏大），稳压管接近截止，实际电压将明显跌落。请减小 R、提高 V_in 或增大 R_L。`,
-              `The Zener conducts, but I_Z is only ${fmt(izMA, 2)} mA — below the 5 mA knee current. The load is too heavy (or R too large); in practice the output will sag below V_Z. Reduce R, raise V_in or increase R_L.`,
-              `ツェナーは導通していますが、I_Z は ${fmt(izMA, 2)} mA と 5 mA のニー電流を下回ります。負荷過大（または R が大きすぎ）で、実際の出力は V_Z より大きく低下します。R を小さく、V_in を高く、または R_L を大きくしてください。`,
-              `제너가 도통하지만 I_Z가 ${fmt(izMA, 2)} mA로 5 mA 니 전류보다 낮습니다. 부하가 너무 무겁거나 R이 큽니다. 실제 출력은 V_Z 아래로 떨어집니다. R을 줄이거나 V_in을 높이거나 R_L을 키우세요.`,
-            )
-          : L(
-              `I_Z = ${fmt(izMA, 1)} mA，超过 40 mA 安全上限；稳压管功耗达 ${fmt(pzMW, 0)} mW，可能过热损坏。请增大 R 或降低 V_in。`,
-              `I_Z = ${fmt(izMA, 1)} mA exceeds the 40 mA safe limit; the Zener dissipates ${fmt(pzMW, 0)} mW and may overheat. Increase R or lower V_in.`,
-              `I_Z = ${fmt(izMA, 1)} mA は 40 mA の安全上限を超え、ツェナーの消費電力は ${fmt(pzMW, 0)} mW に達します。過熱破損の恐れがあるため、R を大きくするか V_in を下げてください。`,
-              `I_Z = ${fmt(izMA, 1)} mA가 40 mA 안전 한도를 초과합니다. 제너 소비전력이 ${fmt(pzMW, 0)} mW에 달해 과열로 손상될 수 있습니다. R을 키우거나 V_in을 낮추세요.`,
-            );
-
-  // plot scaling
-  const xMax = vz <= 6.2 ? 10 : 14;
-  const xTicks = xMax === 10 ? [0, 2, 4, 6, 8, 10] : [0, 2, 4, 6, 8, 10, 12, 14];
-  const yMax = izMA > 110 ? 240 : izMA > 50 ? 120 : 60;
-  const yMin = -yMax * 0.035;
-  const yTicks = yMax === 60 ? [0, 10, 20, 30, 40, 50, 60] : yMax === 120 ? [0, 20, 40, 60, 80, 100, 120] : [0, 40, 80, 120, 160, 200, 240];
-
-  const zenerPts: [number, number][] = [[0, 0], [vz, 0]];
-  const steps = 48;
-  for (let i = 0; i <= steps; i++) {
-    const iMa = (yMax * 1.05 * i) / steps;
-    zenerPts.push([vz + (RZ * iMa) / 1000, iMa]);
+  /* --- piecewise-linear zener operating point --- */
+  const offV = (vin * rl) / (r + rl);
+  let on = false;
+  let iz = 0;
+  let vout = offV;
+  if (vin > vz) {
+    const num = vin - vz - (r * vz) / rl;
+    const den = r + RZ * (1 + r / rl);
+    const izSolve = num / den;
+    if (izSolve > 0) {
+      on = true;
+      iz = izSolve;
+      vout = vz + iz * RZ;
+    }
   }
-  const loadLineY0 = (s.vth / s.rth) * 1000;
-  const loadLinePts: [number, number][] = [
-    [0, loadLineY0],
-    [s.vth, 0],
-  ];
-  const markerY = clamp(izMA, 0, yMax * 0.98);
-  const markerX = clamp(s.vout, 0, xMax);
+  const il = vout / rl;
+  const iR = (vin - vout) / r;
+  const pz = vout * iz;
+  const pr = iR * iR * r;
+
+  const status: ZStatus = on
+    ? pz > PZ_MAX
+      ? 'overcurrent'
+      : iz < IZ_MIN
+        ? 'overload'
+        : 'regulating'
+    : vin <= vz
+      ? 'cutoff'
+      : 'overload';
 
   const reset = () => {
-    setVin(12);
-    setR(470);
-    setRl(1000);
-    setVz(5.1);
+    setVin(DEFAULTS.vin);
+    setR(DEFAULTS.r);
+    setRl(DEFAULTS.rl);
+    setVz(DEFAULTS.vz);
   };
 
-  const toneForIz = s.status === 'reg' ? 'good' : s.status === 'off' ? 'ink' : s.status === 'heavy' ? 'warn' : 'warn';
+  const [irV, irU] = splitI(iR);
+  const [izV, izU] = splitI(iz);
+  const [ilV, ilU] = splitI(il);
+  const [pzV, pzU] = splitP(pz);
+
+  const statusView = {
+    regulating: {
+      label: L('稳压中', 'Regulating', '定電圧動作', '정전압 동작'),
+      tone: 'good' as const,
+      icon: <ShieldCheck className="h-3.5 w-3.5" />,
+      hint: L(
+        '齐纳管反向击穿，电流在 1 mA 与额定功耗之间，输出电压被钳位在 V_Z 附近，负载变化时基本不变。',
+        'The zener is in reverse breakdown with current between 1 mA and its power limit, so the output stays clamped near V_Z even as the load changes.',
+        'ツェナーが逆降伏し、電流が 1 mA から定格電力の範囲にあれば、出力は V_Z 付近に固定され、負荷が変わってもほぼ一定です。',
+        '제너가 역방향 항복 상태에서 전류가 1 mA와 정격 전력 사이에 있으면 출력이 V_Z 근처로 고정되어 부하가 변해도 거의 일정합니다.',
+      ),
+    },
+    cutoff: {
+      label: L('截止（未击穿）', 'Cutoff (not broken down)', 'カットオフ（未降伏）', '차단(항복 전)'),
+      tone: 'neutral' as const,
+      icon: <PowerOff className="h-3.5 w-3.5" />,
+      hint: L(
+        '输入电压 Vin 低于齐纳电压 V_Z，齐纳管无法反向击穿，相当于开路；输出只是 R 与 R_L 的分压，随负载明显变化。',
+        'Vin is below V_Z, so the zener never breaks down and behaves as an open circuit. The output is merely the R–R_L divider voltage and varies strongly with load.',
+        '入力電圧 Vin がツェナー電圧 V_Z より低いためツェナーは降伏せず、開放と等価です。出力は R と R_L の分圧電圧で、負荷により大きく変動します。',
+        '입력 전압 Vin이 제너 전압 V_Z보다 낮아 제너가 항복하지 않고 개방과 같습니다. 출력은 R과 R_L의 분압 전압이며 부하에 따라 크게 변합니다.',
+      ),
+    },
+    overload: {
+      label: L('过载（稳压失效）', 'Overload (regulation lost)', '過負荷（定電圧不能）', '과부하(정전압 불가)'),
+      tone: 'warn' as const,
+      icon: <AlertTriangle className="h-3.5 w-3.5" />,
+      hint: on
+        ? L(
+            '齐纳电流不足 1 mA，接近击穿拐点，动态电阻变大，输出电压开始随负载明显下降，稳压效果变差。',
+            'Zener current is below 1 mA near the breakdown knee, so dynamic resistance rises, the output sags with load, and regulation becomes poor.',
+            'ツェナー電流が 1 mA を下回り降伏の膝付近にあるため動抵抗が増え、負荷とともに出力が下がって定電圧性能が悪化します。',
+            '제너 전류가 1 mA 미만으로 항복 무릎 근처에 있어 동저항이 커지고 부하에 따라 출력이 떨어져 정전압 성능이 나빠집니다.',
+          )
+        : L(
+            'Vin 高于 V_Z，但 R 过大或 R_L 过小（负载过重），齐纳管分不到电流而截止，输出跌出稳压区。应减小 R 或减轻负载。',
+            'Vin exceeds V_Z, but R is too large or R_L too small (load too heavy): the zener is starved and turns off, so the output falls out of regulation. Reduce R or lighten the load.',
+            'Vin は V_Z より高いものの、R が大きすぎるか R_L が小さすぎる（過負荷）ため、ツェナーに電流が回らずオフになり出力が定電圧範囲を外れます。R を小さくするか負荷を軽くします。',
+            'Vin은 V_Z보다 높지만 R이 너무 크거나 R_L이 너무 작아(과부하) 제너에 전류가 부족해 꺼지고 출력이 정전압 범위를 벗어납니다. R을 줄이거나 부하를 가볍게 하세요.',
+          ),
+    },
+    overcurrent: {
+      label: L('过流（超额定功耗）', 'Overcurrent (over rated power)', '過電流（定格電力超過）', '과전류(정격 전력 초과)'),
+      tone: 'bad' as const,
+      icon: <Flame className="h-3.5 w-3.5" />,
+      hint: L(
+        '齐纳功耗 P_Z 超过 0.5 W 额定值，结温升高，管子可能过热损坏；应增大限流电阻 R、降低 Vin 或减轻负载。',
+        'Zener dissipation exceeds the 0.5 W rating, junction temperature rises and the device may fail from overheating. Increase R, lower Vin, or lighten the load.',
+        'ツェナー消費電力が定格 0.5 W を超えており、接合温度が上昇して熱破壊の恐れがあります。R を大きくするか Vin を下げるか負荷を軽くします。',
+        '제너 소비전력이 정격 0.5 W를 넘어 접합 온도가 상승하고 과열로 파손될 수 있습니다. R을 키우거나 Vin을 낮추거나 부하를 가볍게 하세요.',
+      ),
+    },
+  }[status];
+
+  /* --- I–V plot: zener characteristic + source/load line --- */
+  const yMax = niceCeil(Math.max((vin / r) * 1000, iz * 1000 * 1.35, 8));
+  const zenerPts: [number, number][] = [
+    [0, 0],
+    [vz, 0],
+  ];
+  const vTop = Math.min(25, vz + (yMax / 1000) * RZ * 1.1);
+  for (let k = 1; k <= 24; k++) {
+    const v = vz + ((vTop - vz) * k) / 24;
+    zenerPts.push([v, ((v - vz) / RZ) * 1000]);
+  }
+  const loadLine: [number, number][] = [
+    [0, (vin / r) * 1000],
+    [offV, 0],
+  ];
+  const qMarker = { x: vout, y: iz * 1000, color: TEAL, r: 5.5, ring: true, label: 'Q' };
+  const vocOk = offV > vz + 1e-6;
+  const izOk = iz >= IZ_MIN;
+  const pzOk = pz <= PZ_MAX;
+
+  const checkRow = (ok: boolean, label: ReactNode, value: ReactNode) => (
+    <div className="flex items-center justify-between gap-3 rounded-lg border border-ink/[0.08] bg-white/65 px-2.5 py-2">
+      <span className="flex min-w-0 items-center gap-2">
+        {ok ? (
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#1e7a43]" />
+        ) : (
+          <AlertTriangle className="h-4 w-4 shrink-0 text-signal" />
+        )}
+        <span className="text-[11.5px] leading-snug text-ink/70">{label}</span>
+      </span>
+      <span className={cn('shrink-0 font-mono text-[11px] font-bold', ok ? 'text-[#1e6b39]' : 'text-signal-dark')}>{value}</span>
+    </div>
+  );
 
   return (
     <div className="space-y-4">
-      <style>{ZENER_CSS}</style>
-      <div className="grid gap-4 lg:grid-cols-12">
-        {/* controls */}
-        <div className="space-y-4 lg:col-span-4">
-          <div className="lab-panel space-y-5 p-4 sm:p-5">
-            <div className="flex items-start justify-between gap-2">
+      <style>{FLOW_CSS}</style>
+      <LabFrame>
+        {/* header */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/10 bg-white/50 px-4 py-3.5 sm:px-5">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-signal/10 text-signal-dark">
+              <Zap size={19} />
+            </span>
+            <div className="min-w-0">
+              <h3 className="font-display text-base font-bold leading-tight text-ink sm:text-lg">
+                {L('齐纳稳压二极管实验台', 'Zener Regulator Bench', 'ツェナー定電圧ラボ', '제너 정전압 실험대')}
+              </h3>
+              <p className="mt-0.5 text-xs leading-snug text-ink/55">
+                {L(
+                  '调节输入电压、限流电阻与负载，观察反向击穿如何把输出钳位在 V_Z 附近。',
+                  'Adjust input voltage, series resistance and load to see reverse breakdown clamp the output near V_Z.',
+                  '入力電圧・直列抵抗・負荷を変え、逆降伏が出力を V_Z 付近に固定する様子を観察します。',
+                  '입력 전압, 직렬 저항, 부하를 조절하며 역방향 항복이 출력을 V_Z 근처로 고정하는 모습을 관찰하세요.',
+                )}
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <StatusPill tone={statusView.tone}>
+              {statusView.icon}
+              {statusView.label}
+            </StatusPill>
+            <button
+              type="button"
+              onClick={reset}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-ink/15 bg-white/70 px-3 py-1.5 text-xs font-semibold text-ink/70 transition hover:border-ink/35 hover:text-ink"
+            >
+              <RotateCcw size={13} />
+              {L('重置', 'Reset', 'リセット', '초기화')}
+            </button>
+          </div>
+        </div>
+
+        <div className="grid gap-4 p-4 sm:p-5 lg:grid-cols-12">
+          {/* ------------------------- controls ------------------------- */}
+          <div className="space-y-4 lg:col-span-4">
+            <div className="lab-panel space-y-5 p-4 sm:p-5">
               <div>
                 <div className="eyebrow text-[10px]">{L('实验参数', 'Controls', '実験パラメータ', '실험 파라미터')}</div>
-                <h3 className="mt-1 font-display text-base font-bold leading-tight">{L('稳压管并联稳压器', 'Zener shunt regulator', 'ツェナーシャントレギュレータ', '제너 션트 레귤레이터')}</h3>
+                <h4 className="mt-1 font-display text-base font-bold">{L('调节参数', 'Operating conditions', '動作条件', '동작 조건')}</h4>
               </div>
-              <button
-                type="button"
-                onClick={reset}
-                className="inline-flex shrink-0 items-center gap-1 rounded-full border border-ink/10 bg-white/70 px-2.5 py-1 text-[11px] font-semibold text-ink/60 transition-colors hover:border-ink/30 hover:text-ink"
-              >
-                <RotateCcw className="h-3 w-3" />
-                {L('重置', 'Reset', 'リセット', '초기화')}
-              </button>
+
+              <Slider
+                label={L('输入电压 Vin', 'Input voltage Vin', '入力電圧 Vin', '입력 전압 Vin')}
+                value={vin}
+                min={8}
+                max={24}
+                step={0.5}
+                unit="V"
+                digits={1}
+                color="volt"
+                onChange={setVin}
+                hint={`V_Z = ${fmt(vz, 1)} V`}
+              />
+
+              <div>
+                <div className="mb-2 text-xs font-medium text-ink/65">
+                  {L('齐纳稳压值 V_Z', 'Zener voltage V_Z', 'ツェナー電圧 V_Z', '제너 전압 V_Z')}
+                </div>
+                <Segmented<number>
+                  size="sm"
+                  value={vz}
+                  onChange={setVz}
+                  options={VZ_OPTIONS.map((v) => ({ value: v, label: `${v} V` }))}
+                />
+              </div>
+
+              <Slider
+                label={L('限流电阻 R', 'Series resistor R', '直列抵抗 R', '직렬 저항 R')}
+                value={r}
+                min={100}
+                max={2000}
+                step={10}
+                unit="Ω"
+                digits={0}
+                onChange={setR}
+                hint={L('小 → 大电流', 'small → more current', '小 → 電流大', '작음 → 전류 큼')}
+              />
+
+              <Slider
+                label={L('负载电阻 R_L', 'Load resistance R_L', '負荷抵抗 R_L', '부하 저항 R_L')}
+                value={rl}
+                min={200}
+                max={10000}
+                step={50}
+                unit="Ω"
+                digits={0}
+                color="teal"
+                onChange={setRl}
+                hint={`${fmtOhm(rl)} · ${L('重载 ← → 轻载', 'heavy ← → light', '重負荷 ← → 軽負荷', '무거움 ← → 가벼움')}`}
+              />
+
+              <div className="rounded-xl border border-ink/10 bg-white/65 px-3 py-2.5 text-[11.5px] leading-relaxed text-ink/65">
+                <span className="font-semibold text-ink/80">{L('模型：', 'Model: ', 'モデル：', '모델: ')}</span>
+                {L(
+                  `反向击穿后 V_out = V_Z + I_Z·r_z，r_z = ${RZ} Ω；未击穿时齐纳等效为开路。额定功耗 0.5 W。`,
+                  `once broken down, V_out = V_Z + I_Z·r_z with r_z = ${RZ} Ω; below breakdown the zener is an open circuit. Rated dissipation 0.5 W.`,
+                  `逆降伏後は V_out = V_Z + I_Z·r_z（r_z = ${RZ} Ω）、未降伏時は開放と等価です。定格電力 0.5 W。`,
+                  `역방향 항복 후 V_out = V_Z + I_Z·r_z(r_z = ${RZ} Ω), 항복 전에는 개방과 같습니다. 정격 전력 0.5 W.`,
+                )}
+              </div>
             </div>
 
-            <Slider
-              label={L('输入电压 V_in', 'Input voltage V_in', '入力電圧 V_in', '입력 전압 V_in')}
-              value={vin}
-              min={8}
-              max={24}
-              step={0.5}
-              unit="V"
-              digits={1}
-              onChange={setVin}
-              hint={L('未稳压的直流输入', 'unregulated DC input', '未安定の直流入力', '비안정 DC 입력')}
-            />
-
-            <div>
-              <div className="mb-2 flex items-center justify-between">
-                <span className="text-xs font-medium text-ink/65">{L('稳压值 V_Z', 'Zener voltage V_Z', 'ツェナー電圧 V_Z', '제너 전압 V_Z')}</span>
-                <span className="lab-value">{fmt(vz, 1)} V</span>
+            {/* design check */}
+            <div className="lab-panel space-y-2 p-4 sm:p-5">
+              <h4 className="font-display text-sm font-bold">{L('设计检查', 'Design check', '設計チェック', '설계 점검')}</h4>
+              {checkRow(
+                vocOk,
+                L('空载分压 Voc > V_Z（能否击穿）', 'Open-circuit divider Voc > V_Z (can it break down?)', '無負荷分圧 Voc > V_Z（降伏できるか）', '무부하 분압 Voc > V_Z(항복 가능?)'),
+                `${fmt(offV, 2)} V ${vocOk ? '>' : '≤'} ${fmt(vz, 1)} V`,
+              )}
+              {checkRow(
+                izOk,
+                L('齐纳电流 I_Z ≥ 1 mA（稳压刚度）', 'Zener current I_Z ≥ 1 mA (stiff regulation)', 'ツェナー電流 I_Z ≥ 1 mA（定電圧の硬さ）', '제너 전류 I_Z ≥ 1 mA(정전압 강도)'),
+                `${izV} ${izU}`,
+              )}
+              {checkRow(
+                pzOk,
+                L('齐纳功耗 P_Z ≤ 0.5 W（热限制）', 'Zener power P_Z ≤ 0.5 W (thermal limit)', 'ツェナー電力 P_Z ≤ 0.5 W（熱制限）', '제너 전력 P_Z ≤ 0.5 W(열 제한)'),
+                `${pzV} ${pzU}`,
+              )}
+              <div className="pt-1 text-[10.5px] leading-relaxed text-ink/50">
+                {L(
+                  '限流电阻还承担 (Vin − Vout)²/R 的功耗，实际应选 0.25 W 以上并留余量。',
+                  'R also dissipates (Vin − Vout)²/R; in practice pick a 0.25 W (or larger) part with margin.',
+                  'R は (Vin − Vout)²/R も消費するため、実際は 0.25 W 以上の抵抗を余裕をもって選びます。',
+                  'R은 (Vin − Vout)²/R의 전력도 소비하므로 실제로는 0.25 W 이상 저항을 여유 있게 선택합니다.',
+                )}
               </div>
-              <Segmented<number>
-                size="sm"
-                value={vz}
-                onChange={setVz}
-                options={VZ_OPTIONS.map((v) => ({ value: v, label: `${v} V` }))}
+            </div>
+          </div>
+
+          {/* ---------------------- schematic + plot ---------------------- */}
+          <div className="space-y-4 lg:col-span-8">
+            <div className="lab-panel p-4 sm:p-5">
+              <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div className="eyebrow text-[10px]">{L('实时电路', 'Live circuit', 'ライブ回路', '실시간 회로')}</div>
+                  <h4 className="mt-0.5 font-display text-base font-bold">{L('并联型齐纳稳压电路', 'Shunt zener regulator', 'シャント型ツェナー定電圧回路', '션트 제너 정전압 회로')}</h4>
+                </div>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ink/60">
+                  <span className="inline-flex items-center gap-1.5"><span className="inline-block h-1 w-4 rounded-full bg-signal" />{L('齐纳支路电流', 'Zener branch', 'ツェナー支路', '제너 가지')}</span>
+                  <span className="inline-flex items-center gap-1.5"><span className="inline-block h-1 w-4 rounded-full bg-current" />{L('负载电流', 'Load current', '負荷電流', '부하 전류')}</span>
+                </div>
+              </div>
+              <ZenerSchematic vin={vin} r={r} rl={rl} vz={vz} vout={vout} iR={iR} iZ={iz} iL={il} on={on} status={status} />
+              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[10.5px] text-ink/50">
+                <span>KVL: Vin = I_R·R + Vout</span>
+                <span>KCL: I_R = I_Z + I_L</span>
+                <span>P_R = {fmt(pr * 1000, pr * 1000 < 100 ? 1 : 0)} mW</span>
+              </div>
+            </div>
+
+            {/* status strip + readouts */}
+            <div
+              className={cn(
+                'rounded-2xl border px-4 py-3 text-[11.5px] leading-relaxed',
+                status === 'regulating' && 'border-[#1e6b39]/20 bg-[#e4f3e8]/70 text-ink/70',
+                status === 'cutoff' && 'border-ink/10 bg-white/65 text-ink/65',
+                status === 'overload' && 'border-[#98600b]/25 bg-[#fdf1d7]/70 text-ink/70',
+                status === 'overcurrent' && 'border-[#b23a1b]/25 bg-[#fde5df]/70 text-ink/70',
+              )}
+            >
+              <span className="font-semibold text-ink/85">{statusView.label}：</span>
+              {statusView.hint}
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-5">
+              <Readout
+                label={<>V<Sub>out</Sub></>}
+                value={fmt(vout, 2)}
+                unit="V"
+                tone={on ? 'teal' : 'warn'}
+                hint={on ? `V_Z + I_Z·r_z` : L('R 与 R_L 分压', 'R–R_L divider', 'R と R_L の分圧', 'R–R_L 분압')}
+              />
+              <Readout
+                label={<>I<Sub>R</Sub></>}
+                value={irV}
+                unit={irU}
+                tone="ink"
+                hint="(Vin − Vout) / R"
+              />
+              <Readout
+                label={<>I<Sub>Z</Sub></>}
+                value={izV}
+                unit={izU}
+                tone={on ? 'signal' : 'ink'}
+                hint={on ? `I_R − I_L` : L('齐纳截止：0', 'zener off: 0', 'ツェナーオフ：0', '제너 오프: 0')}
+              />
+              <Readout
+                label={<>I<Sub>L</Sub></>}
+                value={ilV}
+                unit={ilU}
+                tone="teal"
+                hint="Vout / R_L"
+              />
+              <Readout
+                label={<>P<Sub>Z</Sub></>}
+                value={pzV}
+                unit={pzU}
+                tone={pzOk ? 'volt' : 'signal'}
+                hint={`${L('上限', 'limit', '上限', '상한')} 0.5 W · ${Math.round((pz / PZ_MAX) * 100)}%`}
+                className="col-span-2 sm:col-span-1"
               />
             </div>
 
-            <Slider
-              label={L('限流电阻 R', 'Series resistor R', '直列抵抗 R', '직렬 저항 R')}
-              value={r}
-              min={100}
-              max={2000}
-              step={10}
-              unit="Ω"
-              digits={0}
-              color="volt"
-              onChange={setR}
-              hint={L('决定 I_R = (V_in − V_o)/R', 'sets I_R = (V_in − V_o)/R', 'I_R = (V_in − V_o)/R を決める', 'I_R = (V_in − V_o)/R 결정')}
-            />
-
-            <Slider
-              label={L('负载电阻 R_L', 'Load resistance R_L', '負荷抵抗 R_L', '부하 저항 R_L')}
-              value={rl}
-              min={200}
-              max={10000}
-              step={100}
-              unit="Ω"
-              digits={0}
-              color="teal"
-              onChange={setRl}
-              hint={L('重载 ← → 轻载', 'heavy ← → light', '重負荷 ← → 軽負荷', '무거움 ← → 가벼움')}
-            />
-
-            <div className="rounded-xl border border-ink/10 bg-white/65 px-3 py-3 text-[11.5px] leading-relaxed text-ink/70">
-                <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-ink/40">{L('稳压条件', 'Design check', '安定化の条件', '안정화 조건')}</div>
-                <div className="space-y-1 font-mono text-[11.5px]">
-                  <div>V_in &gt; V_Z　<span className="text-ink/45">({fmt(vin, 1)} V {vin > vz ? '✓' : '✗'})</span></div>
-                  <div>I_Z = (V_in − V_o)/R − V_o/R_L ∈ [5, 40] mA</div>
-                  <div>P_Z = V_o · I_Z　<span className="text-ink/45">({fmt(pzMW, 0)} mW)</span></div>
+            {/* reverse I–V + load line */}
+            <div className="lab-panel p-4 sm:p-5">
+              <div className="mb-2 flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
+                <div>
+                  <div className="eyebrow text-[10px]">{L('图解法', 'Graphical solution', '図式解法', '도해 해법')}</div>
+                  <h4 className="mt-0.5 font-display text-base font-bold">{L('反向伏安特性与负载线', 'Reverse I–V characteristic & load line', '逆方向 V–I 特性と負荷線', '역방향 V–I 특성과 부하선')}</h4>
                 </div>
-                <p className="mt-2 text-[11px] leading-relaxed text-ink/55">
-                  {L(
-                    '模型：击穿后 V_o = V_Z + r_z·I_Z，取动态电阻 r_z = 4 Ω；未击穿时稳压管相当于开路。实际安全电流随功率等级而变（40 mA 对应约 0.5 W 级）。',
-                    'Model: in breakdown V_o = V_Z + r_z·I_Z with r_z = 4 Ω; below breakdown the Zener is an open circuit. Real safe current depends on power rating (40 mA ≈ 0.5 W class).',
-                    'モデル：降伏後は V_o = V_Z + r_z·I_Z（r_z = 4 Ω）、未降伏では開放とみなします。実際の安全電流は電力定格により異なります（40 mA は約 0.5 W クラス）。',
-                    '모델: 항복 후 V_o = V_Z + r_z·I_Z(r_z = 4 Ω), 항복 전에는 개방으로 간주합니다. 실제 안전 전류는 정격 전력에 따라 다릅니다(40 mA는 약 0.5 W급).',
-                  )}
-                </p>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ink/60">
+                  <span className="inline-flex items-center gap-1.5"><span className="h-0.5 w-4 rounded-full bg-signal" />{L('齐纳反向特性', 'Zener reverse I–V', 'ツェナー逆特性', '제너 역특성')}</span>
+                  <span className="inline-flex items-center gap-1.5"><span className="h-0.5 w-4 rounded-full bg-current" />{L('电源可提供电流', 'Available source current', '電源が供給できる電流', '전원 공급 가능 전류')}</span>
+                  <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-current ring-2 ring-current/25" />{L('工作点 Q', 'Operating point Q', '動作点 Q', '동작점 Q')}</span>
+                </div>
+              </div>
+              <Plot
+                width={520}
+                height={272}
+                xDomain={[0, 25]}
+                yDomain={[0, yMax]}
+                xTicks={[0, 5, 10, 15, 20, 25]}
+                series={[
+                  { points: zenerPts, color: SIGNAL, width: 2.8 },
+                  { points: loadLine, color: TEAL, width: 2.2, dashed: true },
+                ]}
+                markers={[qMarker]}
+                vLines={[{ value: vz, color: '#7c8b96', label: `V_Z = ${fmt(vz, 1)} V` }]}
+                xLabel={L('齐纳两端电压 v (V)', 'Voltage across zener v (V)', 'ツェナー両端電圧 v (V)', '제너 양단 전압 v (V)')}
+                yLabel={L('齐纳电流 I_Z (mA)', 'Zener current I_Z (mA)', 'ツェナー電流 I_Z (mA)', '제너 전류 I_Z (mA)')}
+              />
+              <p className="mt-2 text-[11.5px] leading-relaxed text-ink/60">
+                {L(
+                  '虚线是电源经 R 扣除负载电流后“多余”的电流 I_Z(v) = (Vin − v)/R − v/R_L；它与齐纳反向曲线的交点就是工作点 Q。击穿后曲线几乎竖直：电流大幅变化，电压只移动 I_Z·r_z。',
+                  'The dashed line is the surplus current the source can deliver through R after feeding the load: I_Z(v) = (Vin − v)/R − v/R_L. Its intersection with the zener curve is the operating point Q. Past breakdown the curve is nearly vertical: current swings widely while the voltage moves only I_Z·r_z.',
+                  '破線は電源が R を通して負荷へ流した後に残る余剰電流 I_Z(v) = (Vin − v)/R − v/R_L です。ツェナー逆特性との交点が動作点 Q です。降伏後は曲線がほぼ垂直で、電流が大きく変わっても電圧は I_Z·r_z しか動きません。',
+                  '점선은 전원이 R을 통해 부하에 공급한 뒤 남는 잉여 전류 I_Z(v) = (Vin − v)/R − v/R_L입니다. 제너 역특성 곡선과의 교점이 동작점 Q입니다. 항복 후 곡선은 거의 수직이라 전류가 크게 변해도 전압은 I_Z·r_z만큼만 움직입니다.',
+                )}
+              </p>
             </div>
           </div>
         </div>
-
-        {/* right side */}
-        <div className="space-y-4 lg:col-span-8">
-          <div className="lab-panel p-4 sm:p-5">
-            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <div className="eyebrow text-[10px]">{L('电路原理图', 'Schematic', '回路図', '회로도')}</div>
-                <h4 className="mt-0.5 font-display text-base font-bold">{L('输入 — R — 输出节点 — 稳压管 / 负载', 'Input — R — output node — Zener / load', '入力 — R — 出力ノード — ツェナー / 負荷', '입력 — R — 출력 노드 — 제너 / 부하')}</h4>
-              </div>
-              <StatusPill tone={statusView[s.status].tone}>
-                <span className={cn('h-1.5 w-1.5 rounded-full', s.status === 'reg' ? 'bg-[#1e6b39]' : s.status === 'danger' ? 'bg-[#b23a1b]' : s.status === 'heavy' ? 'bg-[#98600b]' : 'bg-ink/40')} />
-                {statusView[s.status].label}
-              </StatusPill>
-            </div>
-            <ZenerSchematic s={s} vin={vin} r={r} rl={rl} vz={vz} />
-            <div
-              className={cn(
-                'mt-2 rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed',
-                s.status === 'reg'
-                  ? 'border-[#1e6b39]/15 bg-[#e4f3e8]/60 text-[#1c5d34]'
-                  : s.status === 'off'
-                    ? 'border-ink/10 bg-white/65 text-ink/65'
-                    : s.status === 'heavy'
-                      ? 'border-[#98600b]/20 bg-[#fdf1d7]/70 text-[#7c4d08]'
-                      : 'border-[#b23a1b]/20 bg-[#fde5df]/70 text-[#8f2c13]',
-              )}
-            >
-              {hint}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 xl:grid-cols-5">
-            <Readout label={L('输出电压 V_o', 'Output V_o', '出力電圧 V_o', '출력 전압 V_o')} value={fmt(s.vout, 2)} unit="V" tone="teal" hint={s.status === 'off' ? L('分压值', 'divider voltage', '分圧値', '분압값') : `≈ V_Z + ${RZ} Ω·I_Z`} />
-            <Readout label={L('总电流 I_R', 'Supply current I_R', '全電流 I_R', '전체 전류 I_R')} value={iR.value} unit={iR.unit} tone="signal" hint="(V_in − V_o) / R" />
-            <Readout label={L('负载电流 I_L', 'Load current I_L', '負荷電流 I_L', '부하 전류 I_L')} value={iL.value} unit={iL.unit} tone="ink" hint="V_o / R_L" />
-            <Readout
-              label={L('稳压管电流 I_Z', 'Zener current I_Z', 'ツェナー電流 I_Z', '제너 전류 I_Z')}
-              value={iZ.value}
-              unit={iZ.unit}
-              tone={toneForIz === 'good' ? 'good' : toneForIz === 'warn' ? 'warn' : 'ink'}
-              hint={L('安全范围 5–40 mA', 'safe range 5–40 mA', '安全範囲 5–40 mA', '안전 범위 5–40 mA')}
-            />
-            <Readout
-              label={L('稳压管功耗 P_Z', 'Zener power P_Z', 'ツェナー電力 P_Z', '제너 전력 P_Z')}
-              value={fmt(pzMW, pzMW < 100 ? 1 : 0)}
-              unit="mW"
-              tone={s.status === 'danger' ? 'warn' : 'volt'}
-              hint={s.status === 'danger' ? L('超过 40 mA 上限', 'above the 40 mA limit', '40 mA 上限超え', '40 mA 한도 초과') : 'P_Z = V_o · I_Z'}
-            />
-          </div>
-
-          <div className="lab-panel p-4 sm:p-5">
-            <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <div className="eyebrow text-[10px]">{L('图解法', 'Graphical analysis', '図式解析', '도식 해석')}</div>
-                <h4 className="mt-0.5 font-display text-base font-bold">{L('稳压管反向特性与负载线', 'Zener characteristic & load line', 'ツェナー特性と負荷線', '제너 특성과 부하선')}</h4>
-              </div>
-              {izMA > yMax * 0.98 && (
-                <StatusPill tone="bad">{L('工作点超出量程', 'Operating point off-scale', '動作点が範囲外', '동작점 범위 초과')}</StatusPill>
-              )}
-            </div>
-            <Plot
-              width={560}
-              height={320}
-              xDomain={[0, xMax]}
-              yDomain={[yMin, yMax]}
-              xTicks={xTicks}
-              yTicks={yTicks}
-              xLabel={L('稳压管反向电压 V_Z (V)', 'Reverse voltage across the Zener, V_Z (V)', 'ツェナーの逆電圧 V_Z (V)', '제너 역전압 V_Z (V)')}
-              yLabel="I_Z (mA)"
-              series={[
-                { points: zenerPts, color: '#ee5b2b', width: 2.8 },
-                { points: loadLinePts, color: '#0b7d79', width: 2.1, dashed: true },
-              ]}
-              vLines={[{ value: vz, color: '#c84016', label: `V_Z = ${fmt(vz, 1)} V` }]}
-              hLines={[
-                { value: IZ_MAX_MA, color: '#b23a1b', label: `I_Z(max) 40 mA` },
-                { value: IZ_MIN_MA, color: '#1e6b39', label: `I_Z(min) 5 mA` },
-              ]}
-              markers={[{ x: markerX, y: markerY, color: '#ee5b2b', ring: true, r: 5, label: 'Q' }]}
-            />
-            <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-ink/60">
-              <span className="inline-flex items-center gap-1.5"><span className="h-0.5 w-4 rounded-full bg-signal" />{L('稳压管反向特性', 'Zener reverse characteristic', 'ツェナーの逆方向特性', '제너 역방향 특성')}</span>
-              <span className="inline-flex items-center gap-1.5"><span className="h-0.5 w-4 border-t-2 border-dashed border-current" />{L('负载线：斜率为 −1/(R∥R_L)', 'Load line: slope −1/(R∥R_L)', '負荷線：傾き −1/(R∥R_L)', '부하선: 기울기 −1/(R∥R_L)')}</span>
-              <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-signal ring-2 ring-signal/25" />{L('工作点 Q', 'Operating point Q', '動作点 Q', '동작점 Q')}</span>
-            </div>
-            <p className="mt-3 text-[11.5px] leading-relaxed text-ink/60">
-              {L(
-                '把稳压管以外的电路用戴维南等效替代：V_th = V_in·R_L/(R+R_L)，R_th = R∥R_L。负载线 I_Z = (V_th − V)/R_th 与稳压管特性的交点 Q 就是工作点；Q 落在 5–40 mA 之间时稳压正常。',
-                'Replace everything except the Zener by its Thévenin equivalent: V_th = V_in·R_L/(R+R_L), R_th = R∥R_L. The intersection Q of the load line I_Z = (V_th − V)/R_th with the Zener curve is the operating point; regulation holds when Q sits between 5 and 40 mA.',
-                'ツェナー以外の回路をテブナン等価に置き換えます：V_th = V_in·R_L/(R+R_L)、R_th = R∥R_L。負荷線 I_Z = (V_th − V)/R_th とツェナー特性の交点 Q が動作点です。Q が 5–40 mA にあれば安定化できます。',
-                '제너를 제외한 회로를 테브난 등가로 바꿉니다: V_th = V_in·R_L/(R+R_L), R_th = R∥R_L. 부하선 I_Z = (V_th − V)/R_th와 제너 특성의 교점 Q가 동작점이며, Q가 5–40 mA 사이일 때 안정화가 유지됩니다.',
-              )}
-            </p>
-          </div>
-        </div>
-      </div>
+      </LabFrame>
     </div>
   );
 }
-
-export default ZenerLab;

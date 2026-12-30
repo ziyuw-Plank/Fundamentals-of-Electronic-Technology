@@ -25,7 +25,7 @@ const inductor: ComponentDoc = {
   overview: {
     zh: '电感器是用符号 L 表示的两端元件，通常由导线绕成线圈（有时带铁芯或铁氧体磁芯），单位是亨利（H）。电流流过线圈时在周围建立磁场，把电能以磁场能的形式储存起来；当电流变化时，变化的磁通会感应出阻碍这种变化的电压，因此 $v=L\\,\\mathrm{d}i/\\mathrm{d}t$，电流不能突变。直流稳态下电感电压为零，相当于短路（实际线圈仍有直流电阻 DCR）；交流下感抗 $X_L=2\\pi fL$ 随频率升高而增大，所以电感“通直阻交”，常用于滤波、扼流、开关电源储能、继电器线圈、谐振与调谐。实际电感有绕组电阻、寄生电容和磁芯饱和限制：电流过大时磁芯饱和、电感量骤降，断电瞬间的高反电动势还可能击穿驱动管，所以感性负载常并联续流二极管。',
     en: 'An inductor is a two-terminal component, written L and measured in henries (H), usually a coil of wire, sometimes wound on an iron or ferrite core. Current through the coil creates a magnetic field that stores energy; when the current changes, the changing flux induces a voltage that opposes the change, so $v=L\\,\\mathrm{d}i/\\mathrm{d}t$ and the current cannot jump. In DC steady state the voltage is zero and an ideal inductor is a short circuit (a real coil still has DC resistance, DCR); in AC its reactance $X_L=2\\pi fL$ rises with frequency, so it passes DC and blocks high frequencies. Inductors filter and choke, store energy in switching converters, form relay coils, and tune resonant circuits. Real parts have winding resistance, parasitic capacitance and core saturation: too much current collapses the inductance, and the large back-EMF at turn-off can destroy a driver transistor unless a flyback diode is added across the coil.',
-    ja: 'インダクタは L で表す 2 端子素子で、単位はヘンリー（H）です。導線をコイル状に巻いたものが多く、鉄心やフェライトコアを使うこともあります。電流が流れると周囲に磁界ができ、エネルギーが磁界として蓄えられます。電流が変化すると磁束の変化がそれを妨げる向きの電圧を誘導するため、$v=L\\,\\mathrm{d}i/\\mathrm{d}t$ となり、電流は急変できません。直流定常では電圧がゼロで理想インダクタは短絡です（実物には直流抵抗 DCR があります）。交流ではリアクタンス $X_L=2\\pi fL$ が周波数とともに増えるので、直流を通し高周波を遮ります。フィルタやチョーク、スイッチング電源のエネルギー蓄積、リレーコイル、共振・同調回路に使われます。実物には巻線抵抗、寄生容量、磁芯の飽和があり、電流が大きすぎるとインダクタンスが急減し、遮断時の大きな逆起電力はドライバを壊すことがあるため、コイルには還流ダイオードを並列に入れます。',
+    ja: 'インダクタは L で表す 2 端子素子で、単位はヘンリー（H）です。導線をコイル状に巻いたものが多く、鉄心やフェライトコアを使うこともあります。電流が流れると周囲に磁界ができ、エネルギーが磁界として蓄えられます。電流が変化すると磁束の変化がそれを妨げる向きの電圧を誘導するため、$v=L\\,\\mathrm{d}i/\\mathrm{d}t$ となり、電流は急変できません。直流定常では電圧がゼロで理想インダクタは短絡です（実物には直流抵抗 DCR があります）。交流ではリアクタンス $X_L=2\\pi fL$ が周波数とともに増えるので、直流を通し高周波を遮ります。フィルタやチョーク、スイッチング電源のエネルギー蓄積、リレーコイル、共振・同調回路に使われます。実物には巻線抵抗、寄生容量、磁心の飽和があり、電流が大きすぎるとインダクタンスが急減し、遮断時の大きな逆起電力はドライバを壊すことがあるため、コイルには還流ダイオードを並列に入れます。',
     ko: '인덕터는 기호 L로 나타내는 2단자 부품이며 단위는 헨리(H)입니다. 보통 도선을 코일 모양으로 감은 것이고, 철심이나 페라이트 코어를 쓰기도 합니다. 전류가 흐르면 주위에 자기장이 생겨 에너지가 자기장 에너지로 저장됩니다. 전류가 변하면 변하는 자속이 그 변화를 방해하는 전압을 유도하므로 $v=L\\,\\mathrm{d}i/\\mathrm{d}t$가 되고 전류는 갑자기 변할 수 없습니다. 직류 정상 상태에서는 전압이 0이어서 이상적인 인덕터는 단락입니다(실제 코일에는 직류 저항 DCR이 있음). 교류에서는 리액턴스 $X_L=2\\pi fL$이 주파수와 함께 커지므로 직류를 통과시키고 고주파를 막습니다. 필터와 초크, 스위칭 전원의 에너지 저장, 릴레이 코일, 공진·동조 회로에 쓰입니다. 실제 부품에는 권선 저항, 기생 커패시턴스, 자성체 포화가 있어 전류가 너무 크면 인덕턴스가 급감하고, 차단 순간의 큰 역기전력은 구동 트랜지스터를 망가뜨릴 수 있어 코일 양단에 플라이백 다이오드를 병렬로 답니다.',
   },
   principle: [
@@ -34,7 +34,7 @@ const inductor: ComponentDoc = {
       text: {
         zh: '导线绕成 $N$ 匝线圈，电流 $i$ 流过时会在周围激发磁场，磁通 $\\Phi$ 穿过每一匝。电感定义为磁链与电流之比 $L=N\\Phi/i$，单位亨利（$1\\ \\text{H}=1\\ \\text{Wb/A}=1\\ \\text{V·s/A}$）。电感量大致随匝数平方增长：$L\\approx\\mu N^2A/l$（$\\mu=\\mu_0\\mu_r$ 为磁导率，$A$ 为截面积，$l$ 为磁路长度）。空心线圈的 $\\mu_r\\approx1$，电感量小但不会饱和；插入铁氧体或硅钢片磁芯后 $\\mu_r$ 可达数百到数千，同样匝数下电感量大增，但磁芯存在饱和磁感应强度 $B_{sat}$，电流过大时电感量会骤降。',
         en: 'Wind a wire into a coil of $N$ turns. Current $i$ excites a magnetic field, and flux $\\Phi$ passes through each turn. Inductance is defined as flux linkage per amp, $L=N\\Phi/i$, measured in henries ($1\\ \\text{H}=1\\ \\text{Wb/A}=1\\ \\text{V·s/A}$). Inductance grows roughly with the square of turns: $L\\approx\\mu N^2A/l$, where $\\mu=\\mu_0\\mu_r$ is permeability, $A$ the cross-sectional area and $l$ the magnetic path length. An air-core coil has $\\mu_r\\approx1$: small inductance, but it never saturates. Adding a ferrite or laminated-steel core raises $\\mu_r$ to hundreds or thousands, multiplying inductance for the same turns, but the core has a saturation limit $B_{sat}$; beyond it the inductance collapses.',
-        ja: '導線を $N$ 回巻いたコイルに電流 $i$ を流すと磁界ができ、磁束 $\\Phi$ が各巻線を貫きます。インダクタンスは鎖交磁束と電流の比 $L=N\\Phi/i$ で定義し、単位はヘンリー（$1\\ \\text{H}=1\\ \\text{Wb/A}=1\\ \\text{V·s/A}$）です。インダクタンスは巻数の 2 乗におよそ比例します：$L\\approx\\mu N^2A/l$（$\\mu=\\mu_0\\mu_r$ は透磁率、$A$ は断面積、$l$ は磁路長）。空芯コイルは $\\mu_r\\approx1$ でインダクタンスは小さいものの飽和しません。フェライトやケイ素鋼板の磁芯を入れると $\\mu_r$ が数百〜数千になり、同じ巻数でもインダクタンスが大きく増えますが、磁芯には飽和磁束密度 $B_{sat}$ があり、電流が大きすぎるとインダクタンスが急落します。',
+        ja: '導線を $N$ 回巻いたコイルに電流 $i$ を流すと磁界ができ、磁束 $\\Phi$ が各巻線を貫きます。インダクタンスは鎖交磁束と電流の比 $L=N\\Phi/i$ で定義し、単位はヘンリー（$1\\ \\text{H}=1\\ \\text{Wb/A}=1\\ \\text{V·s/A}$）です。インダクタンスは巻数の 2 乗におよそ比例します：$L\\approx\\mu N^2A/l$（$\\mu=\\mu_0\\mu_r$ は透磁率、$A$ は断面積、$l$ は磁路長）。空芯コイルは $\\mu_r\\approx1$ でインダクタンスは小さいものの飽和しません。フェライトやケイ素鋼板の磁心を入れると $\\mu_r$ が数百〜数千になり、同じ巻数でもインダクタンスが大きく増えますが、磁心には飽和磁束密度 $B_{sat}$ があり、電流が大きすぎるとインダクタンスが急落します。',
         ko: '도선을 $N$번 감은 코일에 전류 $i$가 흐르면 자기장이 생기고 자속 $\\Phi$가 각 권선을 지납니다. 인덕턴스는 쇄교 자속과 전류의 비 $L=N\\Phi/i$로 정의하며 단위는 헨리($1\\ \\text{H}=1\\ \\text{Wb/A}=1\\ \\text{V·s/A}$)입니다. 인덕턴스는 대략 권수 제곱에 비례합니다: $L\\approx\\mu N^2A/l$($\\mu=\\mu_0\\mu_r$는 투자율, $A$는 단면적, $l$은 자로 길이). 공심 코일은 $\\mu_r\\approx1$이라 인덕턴스가 작지만 포화되지 않습니다. 페라이트나 규소강판 철심을 넣으면 $\\mu_r$이 수백~수천이 되어 같은 권수로도 인덕턴스가 크게 늘지만, 자성체에는 포화 자속 밀도 $B_{sat}$가 있어 전류가 너무 크면 인덕턴스가 급락합니다.',
       },
     },
@@ -61,7 +61,7 @@ const inductor: ComponentDoc = {
       text: {
         zh: '电感从零电流升到 $I$ 的过程中，电源克服感应电压做功，把能量储存在磁场中：$W=\\int_0^I Li\\,\\mathrm{d}i=\\frac12LI^2$。与电容的 $\\frac12CV^2$ 完全对偶：能量与电流的平方成正比，所以大电流电感储能很可观。例如 $10\\ \\text{mH}$ 通过 100 mA 时储能 $\\frac12\\times0.01\\times(0.1)^2=50\\ \\mu\\text{J}$；而开关电源里 100 µH、5 A 的功率电感储能 $\\frac12\\times100\\ \\mu\\text{H}\\times25=1.25\\ \\text{mJ}$，每秒开关 100 kHz 就能传递上百瓦功率。理想电感放电时把能量全部还给电路；实际电感有绕组电阻和磁芯损耗，能量一部分变成热。带气隙的磁芯把大部分磁场能量储在气隙中，既降低有效磁导率又推迟饱和，是功率电感的常用做法。',
         en: 'As an inductor’s current rises from zero to $I$, the source works against the induced voltage and stores energy in the magnetic field: $W=\\int_0^I Li\\,\\mathrm{d}i=\\frac12LI^2$. This is the exact dual of $\\frac12CV^2$: energy scales with current squared, so a high-current inductor can hold a lot. A $10\\ \\text{mH}$ inductor at 100 mA stores $\\frac12\\times0.01\\times(0.1)^2=50\\ \\mu\\text{J}$, while a $100\\ \\mu\\text{H}$, 5 A power inductor in a switching supply stores $\\frac12\\times100\\ \\mu\\text{H}\\times25=1.25\\ \\text{mJ}$ and can transfer hundreds of watts when switched at 100 kHz. An ideal inductor returns all of it; a real one loses some to winding and core loss. Gapped cores store most of the magnetic energy in the air gap, lowering effective permeability while postponing saturation — a common trick in power inductors.',
-        ja: 'インダクタの電流が 0 から $I$ まで増えるとき、電源は誘導電圧に逆らって仕事をし、エネルギーを磁界に蓄えます：$W=\\int_0^I Li\\,\\mathrm{d}i=\\frac12LI^2$。これは $\\frac12CV^2$ と完全に双対で、エネルギーは電流の 2 乗に比例するため、大電流のインダクタは大きなエネルギーを持てます。$10\\ \\text{mH}$ に 100 mA 流すと $\\frac12\\times0.01\\times(0.1)^2=50\\ \\mu\\text{J}$、スイッチング電源の $100\\ \\mu\\text{H}$・5 A のパワーインダクタでは $\\frac12\\times100\\ \\mu\\text{H}\\times25=1.25\\ \\text{mJ}$ を蓄え、100 kHz で切り替えれば数百 W を伝送できます。理想インダクタは放電時にすべて返しますが、実物は巻線抵抗や磁芯損で一部が熱になります。ギャップ付き磁芯は磁界エネルギーの大部分を空隙に蓄え、実効透磁率を下げつつ飽和を遅らせるので、パワーインダクタでよく使われます。',
+        ja: 'インダクタの電流が 0 から $I$ まで増えるとき、電源は誘導電圧に逆らって仕事をし、エネルギーを磁界に蓄えます：$W=\\int_0^I Li\\,\\mathrm{d}i=\\frac12LI^2$。これは $\\frac12CV^2$ と完全に双対で、エネルギーは電流の 2 乗に比例するため、大電流のインダクタは大きなエネルギーを持てます。$10\\ \\text{mH}$ に 100 mA 流すと $\\frac12\\times0.01\\times(0.1)^2=50\\ \\mu\\text{J}$、スイッチング電源の $100\\ \\mu\\text{H}$・5 A のパワーインダクタでは $\\frac12\\times100\\ \\mu\\text{H}\\times25=1.25\\ \\text{mJ}$ を蓄え、100 kHz で切り替えれば数百 W を伝送できます。理想インダクタは放電時にすべて返しますが、実物は巻線抵抗や磁心損で一部が熱になります。ギャップ付き磁心は磁界エネルギーの大部分を空隙に蓄え、実効透磁率を下げつつ飽和を遅らせるので、パワーインダクタでよく使われます。',
         ko: '인덕터 전류가 0에서 $I$까지 오르는 동안 전원은 유도 전압을 거슬러 일을 하고 에너지를 자기장에 저장합니다: $W=\\int_0^I Li\\,\\mathrm{d}i=\\frac12LI^2$. $\\frac12CV^2$와 완전한 쌍대 관계로, 에너지가 전류의 제곱에 비례하므로 큰 전류의 인덕터는 상당한 에너지를 담습니다. $10\\ \\text{mH}$에 100 mA가 흐르면 $\\frac12\\times0.01\\times(0.1)^2=50\\ \\mu\\text{J}$이고, 스위칭 전원의 $100\\ \\mu\\text{H}$·5 A 파워 인덕터는 $\\frac12\\times100\\ \\mu\\text{H}\\times25=1.25\\ \\text{mJ}$를 저장해 100 kHz로 스위칭하면 수백 W를 전달할 수 있습니다. 이상적인 인덕터는 방전 시 모두 돌려주지만 실제 부품은 권선 저항과 자심 손실로 일부가 열이 됩니다. 갭이 있는 자심은 자기장 에너지의 대부분을 공극에 저장해 실효 투자율을 낮추면서 포화를 늦추므로 파워 인덕터에 흔히 쓰입니다.',
       },
     },
@@ -75,12 +75,12 @@ const inductor: ComponentDoc = {
       },
     },
     {
-      title: { zh: '⑥ 结构、磁芯与损耗', en: '⑥ Construction, cores and losses', ja: '⑥ 構造・磁芯・損失', ko: '⑥ 구조, 자심, 손실' },
+      title: { zh: '⑥ 结构、磁芯与损耗', en: '⑥ Construction, cores and losses', ja: '⑥ 構造・磁心・損失', ko: '⑥ 구조, 자심, 손실' },
       text: {
         zh: '按磁芯分，常见电感有：空心线圈（电感量小、无饱和、Q 值高，用于射频与高频调谐）；铁氧体磁芯（磁导率高、电阻率大，涡流损耗小，广泛用于开关电源与 EMI 抑制，但超过居里温度会失去磁性）；硅钢片叠片铁芯（工频 50/60 Hz 大功率扼流圈与变压器，叠片切断涡流路径）；环形磁芯（磁路闭合、漏磁和 EMI 小）；以及铁粉芯/合金粉芯（分布式气隙，饱和特性缓和，适合大电流开关电源）。损耗来自三处：绕组铜损 $I^2R$（由 DCR 决定）、磁滞损耗与涡流损耗（随频率和磁通密度增大，高频下显著），以及寄生电容引起的介质损耗。选型除了电感量，还要同时看饱和电流 $I_{sat}$（电感量下降约 10%–30% 时的电流）、温升电流 $I_{rms}$、直流电阻 DCR 与自谐振频率 SRF。',
         en: 'By core type: air-core coils have low inductance, no saturation and high Q, and suit RF and high-frequency tuning; ferrite cores have high permeability and high resistivity, so eddy currents stay small — ideal for switching supplies and EMI suppression, though they lose magnetism above the Curie temperature; laminated silicon-steel cores serve 50/60 Hz high-power chokes and transformers because the laminations interrupt eddy-current paths; toroidal cores close the magnetic path for low leakage and EMI; and powdered-iron or alloy-powder cores offer a distributed air gap with soft saturation for high-current converters. Losses come from three places: copper loss $I^2R$ set by DCR, hysteresis and eddy-current core loss that grows with frequency and flux density, and dielectric loss from parasitic capacitance. Selection means checking not only inductance but also saturation current $I_{sat}$ (where L has fallen about 10–30%), temperature-rise current $I_{rms}$, DC resistance DCR, and self-resonant frequency SRF.',
-        ja: '磁芯の種類で見ると、空芯コイルはインダクタンスが小さく飽和せず Q も高いので RF や高周波同調に向きます。フェライトコアは透磁率と抵抗率が高く渦電流損が小さいため、スイッチング電源や EMI 対策に広く使われますが、キュリー温度を超えると磁性を失います。ケイ素鋼板の積層鉄心は渦電流の経路を断つので、50/60 Hz の大電力チョークや変圧器に使われます。トロイダルコアは磁路を閉じて漏れ磁束と EMI を減らし、鉄粉芯や合金粉芯は分布ギャップで穏やかな飽和特性を持ち、大電流のスイッチング電源に向きます。損失は 3 つあります。DCR で決まる巻線の銅損 $I^2R$、周波数と磁束密度とともに増えるヒステリシス損と渦電流損、寄生容量による誘電損です。選定ではインダクタンスだけでなく、飽和電流 $I_{sat}$（L が約 10〜30% 下がる電流）、温度上昇電流 $I_{rms}$、直流抵抗 DCR、自己共振周波数 SRF を確認します。',
-        ko: '자심 종류로 보면 공심 코일은 인덕턴스가 작고 포화가 없으며 Q가 높아 RF와 고주파 동조에 적합합니다. 페라이트 코어는 투자율과 비저항이 높아 와전류 손실이 작으므로 스위칭 전원과 EMI 억제에 널리 쓰이지만 퀴리 온도 위에서는 자성을 잃습니다. 규소강판 적층 철심은 와전류 경로를 끊어 주어 50/60 Hz 대전력 초크와 변압기에 쓰입니다. 토로이드 코어는 자로를 닫아 누설 자속과 EMI를 줄이고, 철분 코어·합금 분말 코어는 분포 공극으로 완만한 포화 특성을 가져 대전류 스위칭 전원에 알맞습니다. 손실은 세 곳에서 옵니다. DCR이 정하는 권선 동손 $I^2R$, 주파수와 자속 밀도에 따라 커지는 히스테리시스 손실과 와전류 손실, 기생 커패시턴스에 의한 유전 손실입니다. 선정 시에는 인덕턴스뿐 아니라 포화 전류 $I_{sat}$(L이 약 10~30% 줄어드는 전류), 온도 상승 전류 $I_{rms}$, 직류 저항 DCR, 자기 공진 주파수 SRF를 함께 봅니다.',
+        ja: '磁心の種類で見ると、空芯コイルはインダクタンスが小さく飽和せず Q も高いので RF や高周波同調に向きます。フェライトコアは透磁率と抵抗率が高く渦電流損が小さいため、スイッチング電源や EMI 対策に広く使われますが、キュリー温度を超えると磁性を失います。ケイ素鋼板の積層鉄心は渦電流の経路を断つので、50/60 Hz の大電力チョークや変圧器に使われます。トロイダルコアは磁路を閉じて漏れ磁束と EMI を減らし、鉄粉芯や合金粉芯は分布ギャップで穏やかな飽和特性を持ち、大電流のスイッチング電源に向きます。損失は 3 つあります。DCR で決まる巻線の銅損 $I^2R$、周波数と磁束密度とともに増えるヒステリシス損と渦電流損、寄生容量による誘電損です。選定ではインダクタンスだけでなく、飽和電流 $I_{sat}$（L が約 10〜30% 下がる電流）、温度上昇電流 $I_{rms}$、直流抵抗 DCR、自己共振周波数 SRF を確認します。',
+        ko: '자심 종류로 보면 공심 코일은 인덕턴스가 작고 포화가 없으며 Q가 높아 RF와 고주파 동조에 적합합니다. 페라이트 코어는 투자율과 비저항이 높아 와전류 손실이 작으므로 스위칭 전원과 EMI 억제에 널리 쓰이지만 퀴리 온도 위에서는 자성을 잃습니다. 규소강판 적층 철심은 와전류 경로를 끊어 주어 50/60 Hz 대전력 초크와 변압기에 쓰입니다. 토로이드 코어는 자로를 닫아 누설 자속과 EMI를 줄이고, 철분말 코어·합금 분말 코어는 분포 공극으로 완만한 포화 특성을 가져 대전류 스위칭 전원에 알맞습니다. 손실은 세 곳에서 옵니다. DCR이 정하는 권선 동손 $I^2R$, 주파수와 자속 밀도에 따라 커지는 히스테리시스 손실과 와전류 손실, 기생 커패시턴스에 의한 유전 손실입니다. 선정 시에는 인덕턴스뿐 아니라 포화 전류 $I_{sat}$(L이 약 10~30% 줄어드는 전류), 온도 상승 전류 $I_{rms}$, 직류 저항 DCR, 자기 공진 주파수 SRF를 함께 봅니다.',
       },
     },
   ],
@@ -142,7 +142,7 @@ const inductor: ComponentDoc = {
       },
     },
     {
-      label: { zh: '磁芯类型与工作频率', en: 'Core type and frequency range', ja: '磁芯の種類と使用周波数', ko: '자심 종류와 동작 주파수' },
+      label: { zh: '磁芯类型与工作频率', en: 'Core type and frequency range', ja: '磁心の種類と使用周波数', ko: '자심 종류와 동작 주파수' },
       value: {
         zh: '空芯（射频，无饱和、低电感）、铁氧体（数十 kHz–数百 MHz，开关电源/EMI）、叠片硅钢（50/60 Hz 工频）、环形/粉芯（低漏磁、大电流）',
         en: 'Air core (RF, no saturation, low L), ferrite (tens of kHz–hundreds of MHz, SMPS/EMI), laminated steel (50/60 Hz mains), toroid/powder (low leakage, high current)',
@@ -168,7 +168,7 @@ const inductor: ComponentDoc = {
       note: {
         zh: '$\\mu=\\mu_0\\mu_r$ 为磁导率；电感量随匝数平方增长。磁芯提高 $\\mu_r$ 但受饱和限制；开气隙后 $L$ 降低却更抗饱和。',
         en: '$\\mu=\\mu_0\\mu_r$ is permeability; inductance grows with turns squared. A core raises $\\mu_r$ but saturates; an air gap lowers $L$ yet postpones saturation.',
-        ja: '$\\mu=\\mu_0\\mu_r$ は透磁率で、インダクタンスは巻数の 2 乗に比例します。磁芯は $\\mu_r$ を上げますが飽和し、空隙を入れると $L$ は下がるものの飽和しにくくなります。',
+        ja: '$\\mu=\\mu_0\\mu_r$ は透磁率で、インダクタンスは巻数の 2 乗に比例します。磁心は $\\mu_r$ を上げますが飽和し、空隙を入れると $L$ は下がるものの飽和しにくくなります。',
         ko: '$\\mu=\\mu_0\\mu_r$는 투자율이며 인덕턴스는 권수 제곱에 비례합니다. 자심은 $\\mu_r$을 높이지만 포화되고, 공극을 넣으면 $L$은 줄지만 포화가 늦어집니다.',
       },
     },
@@ -188,7 +188,7 @@ const inductor: ComponentDoc = {
       note: {
         zh: '与 $\\frac12CV^2$ 对偶，能量与电流平方成正比；实际电感还有铜损和磁芯损耗，能量不能全部收回。',
         en: 'Dual to $\\frac12CV^2$; energy scales with current squared. Real inductors also have copper and core loss, so not all energy comes back.',
-        ja: '$\\frac12CV^2$ と双対で、エネルギーは電流の 2 乗に比例します。実物は銅損と磁芯損があるため、すべては戻りません。',
+        ja: '$\\frac12CV^2$ と双対で、エネルギーは電流の 2 乗に比例します。実物は銅損と磁心損があるため、すべては戻りません。',
         ko: '$\\frac12CV^2$와 쌍대이며 에너지는 전류 제곱에 비례합니다. 실제 인덕터는 동손과 자심 손실이 있어 에너지를 모두 돌려받지는 못합니다.',
       },
     },
@@ -256,7 +256,7 @@ const inductor: ComponentDoc = {
       text: {
         zh: '开关电源里峰值电流一旦超过饱和电流 $I_{sat}$，磁芯饱和、电感量骤降，电流波形变成尖峰，开关管和整流管随即过流发热。同时 DCR 太大会增加 $I^2R$ 损耗和直流压降，选型要同时核对 $I_{sat}$、$I_{rms}$、DCR 与温升。',
         en: 'In a switching converter, once peak current exceeds $I_{sat}$ the core saturates, inductance collapses, the current waveform spikes and the switch and rectifier overheat. A large DCR also adds $I^2R$ loss and DC drop, so check $I_{sat}$, $I_{rms}$, DCR and temperature rise together rather than inductance alone.',
-        ja: 'スイッチング電源でピーク電流が飽和電流 $I_{sat}$ を超えると磁芯が飽和してインダクタンスが急落し、電流波形がスパイク状になってスイッチや整流素子が過熱します。DCR が大きいと $I^2R$ 損と直流電圧降下も増えるため、インダクタンスだけでなく $I_{sat}$、$I_{rms}$、DCR、温度上昇をまとめて確認します。',
+        ja: 'スイッチング電源でピーク電流が飽和電流 $I_{sat}$ を超えると磁心が飽和してインダクタンスが急落し、電流波形がスパイク状になってスイッチや整流素子が過熱します。DCR が大きいと $I^2R$ 損と直流電圧降下も増えるため、インダクタンスだけでなく $I_{sat}$、$I_{rms}$、DCR、温度上昇をまとめて確認します。',
         ko: '스위칭 컨버터에서 피크 전류가 포화 전류 $I_{sat}$를 넘으면 자심이 포화되어 인덕턴스가 무너지고 전류 파형이 스파이크가 되며 스위치와 정류기가 과열됩니다. DCR이 크면 $I^2R$ 손실과 직류 전압 강하도 커지므로 인덕턴스만 보지 말고 $I_{sat}$, $I_{rms}$, DCR, 온도 상승을 함께 확인하세요.',
       },
     },

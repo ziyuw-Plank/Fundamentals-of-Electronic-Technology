@@ -561,7 +561,7 @@ export function CurrentMirrorLab({ config }: LabProps = {}) {
                   hint={
                     ro === null
                       ? L('Q2 已饱和，恒流区 ro = VA/IC2 不再适用', 'Q2 is saturated; ro = VA/IC2 no longer applies', 'Q2 が飽和しているため ro = VA/IC2 は適用できません', 'Q2가 포화되어 ro = VA/IC2를 적용할 수 없습니다')
-                      : 'ro = VA / IC2（恒流区）'
+                      : L('ro = VA / IC2（恒流区）', 'ro = VA / IC2 (constant-current region)', 'ro = VA / IC2（定電流領域）', 'ro = VA / IC2(정전류 영역)')
                   }
                 />
                 <Readout

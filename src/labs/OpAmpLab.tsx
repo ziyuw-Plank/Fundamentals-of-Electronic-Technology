@@ -389,7 +389,7 @@ function OpAmpSchematic(props: SchematicProps) {
           {vLabel(286, 196, 'v₊ = 0')}
           {/* feedback */}
           <Wire d={`M256,134 L256,${FB_Y} L352,${FB_Y}`} flow={flowFb} color={flowFb ? TEAL : undefined} />
-          <ResistorH x={352} y={FB_Y} len={90} label="R_f" value={`${fmt(rf, 1)} kΩ`} color={flowFb ? TEAL : INK} />
+          <ResistorH x={352} y={FB_Y} len={90} label="Rf" value={`${fmt(rf, 1)} kΩ`} color={flowFb ? TEAL : INK} />
           <Wire d={`M442,${FB_Y} L${OUT_JX},${FB_Y} L${OUT_JX},170`} flow={flowFb} color={flowFb ? TEAL : undefined} />
         </>
       )}
@@ -406,7 +406,7 @@ function OpAmpSchematic(props: SchematicProps) {
           {vLabel(296, 224, 'v₊')}
           {/* feedback divider */}
           <Wire d={`M${OUT_JX},170 L${OUT_JX},${FB_Y} L442,${FB_Y}`} flow={flowFb} color={flowFb ? TEAL : undefined} />
-          <ResistorH x={352} y={FB_Y} len={90} label="R_f" value={`${fmt(rf, 1)} kΩ`} color={flowFb ? TEAL : INK} />
+          <ResistorH x={352} y={FB_Y} len={90} label="Rf" value={`${fmt(rf, 1)} kΩ`} color={flowFb ? TEAL : INK} />
           <Wire d={`M352,${FB_Y} L230,${FB_Y} L230,134`} flow={flowFb} color={flowFb ? TEAL : undefined} />
           <Wire d="M230,134 L318,134" />
           <Dot x={230} y={134} />
@@ -467,7 +467,7 @@ function OpAmpSchematic(props: SchematicProps) {
           {vLabel(286, 196, 'v₊ = 0')}
           {/* feedback */}
           <Wire d={`M256,134 L256,${FB_Y} L352,${FB_Y}`} flow={flowFb} color={flowFb ? TEAL : undefined} />
-          <ResistorH x={352} y={FB_Y} len={90} label="R_f" value={`${fmt(rf, 1)} kΩ`} color={flowFb ? TEAL : INK} />
+          <ResistorH x={352} y={FB_Y} len={90} label="Rf" value={`${fmt(rf, 1)} kΩ`} color={flowFb ? TEAL : INK} />
           <Wire d={`M442,${FB_Y} L${OUT_JX},${FB_Y} L${OUT_JX},170`} flow={flowFb} color={flowFb ? TEAL : undefined} />
         </>
       )}
@@ -630,7 +630,8 @@ export function OpAmpLab({ config }: LabProps) {
 
   const integ = useMemo(() => simulateIntegrator(amp, freq, r1, cap, vsat), [amp, freq, r1, cap, vsat]);
 
-  const vout = mode === 'integrator' ? integ.final : linear.vout;
+  const integMeter = -Math.min(integ.vppIdeal, vsat);
+  const vout = mode === 'integrator' ? integMeter : linear.vout;
   const clipped = mode === 'integrator' ? integ.clipped : linear.clipped;
   const linearOk = !clipped;
 
@@ -963,7 +964,9 @@ export function OpAmpLab({ config }: LabProps) {
             {/* meter card */}
             <div className="flex flex-col gap-3 rounded-2xl border border-ink/10 bg-white/65 p-3 sm:p-4">
               <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-ink/40">
-                {l('输出电平表', 'Output meter', '出力メーター', '출력 미터')}
+                {mode === 'integrator'
+                  ? l('输出电平表 · t = T/2 时刻', 'Output meter · at t = T/2', '出力メーター · t = T/2 時点', '출력 미터 · t = T/2 시점')
+                  : l('输出电平表', 'Output meter', '出力メーター', '출력 미터')}
               </span>
               <OutputMeter
                 value={vout}

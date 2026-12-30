@@ -155,7 +155,7 @@ function NorGate({ x, y, high, warn }: { x: number; y: number; high: boolean; wa
   );
 }
 
-function SrDiagram({ s, r, q, qn, invalid }: { s: boolean; r: boolean; q: boolean; qn: boolean; invalid: boolean }) {
+export function SrDiagram({ s, r, q, qn, invalid }: { s: boolean; r: boolean; q: boolean; qn: boolean; invalid: boolean }) {
   const inTone = invalid ? AMBER : HI;
   return (
     <svg viewBox="0 0 560 344" className="h-auto w-full" role="img" aria-label="Cross-coupled NOR SR latch">
@@ -239,7 +239,7 @@ function AndGate({ x, y, high }: { x: number; y: number; high: boolean }) {
   );
 }
 
-function DDiagram({
+export function DDiagram({
   d,
   en,
   q,
@@ -353,7 +353,7 @@ function buildHighSegments(segments: [number, number][], yHigh: number, yLow: nu
   return d;
 }
 
-function DLatchTiming({ l }: { l: LFn }) {
+export function DLatchTiming({ l }: { l: LFn }) {
   const x0 = 48;
   const x1 = 548;
   const rows = [26, 72, 118];

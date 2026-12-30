@@ -9,7 +9,7 @@ import { polylinePath } from '../lib/utils';
 /* ------------------------------------------------------------------ */
 /* SchmittLab — 74HC14-style Schmitt trigger pulse shaper.             */
 /* Optional config: { waveform?: 'sine'|'triangle'|'ramp'|'noisy',     */
-/*   amp?: 0.2..2.6, noise?: 0..1, vtPlus?: 1.4..4, vtMinus?: 0.6..3.2, */
+/*   amp?: 0.5..5, noise?: 0..1.5, vtPlus?: 1.4..4, vtMinus?: 0.6..3.2,*/
 /*   inverting?: boolean }                                             */
 /* ------------------------------------------------------------------ */
 
@@ -27,7 +27,6 @@ const TEAL = '#0b7d79';
 const LOGIC = '#3d5bd9';
 const RED = '#d22d1e';
 const MUTED = '#9aa6b0';
-const MONO = "'JetBrains Mono Variable', ui-monospace, monospace";
 
 function clamp(v: number, lo: number, hi: number): number {
   return Math.min(hi, Math.max(lo, v));
@@ -84,7 +83,12 @@ function simulate(wave: Wave, amp: number, noise: number, vtPlus: number, vtMinu
   const plains: number[] = new Array(N + 1);
   const time: number[] = new Array(N + 1);
   const edges: { t: number; v: number }[] = [];
-  let outHigh = inverting; // inverting gate idles HIGH, non-inverting idles LOW
+  // Vin is centred on VDD/2 and clamped to the 0..VDD rails (input clamp diodes).
+  const vinAt = (u: number) => clamp(MID + amp * waveBase(wave, u) + noise * noiseAt(u), 0, VDD);
+  // Inverting gate (74HC14): HIGH in → LOW out. Derive the initial state from v(0):
+  //   inverting     → LOW only if v(0) > VT+, otherwise idle HIGH;
+  //   non-inverting → HIGH only if v(0) > VT+, otherwise idle LOW.
+  let outHigh = inverting ? vinAt(0) <= vtPlus : vinAt(0) > vtPlus;
   let prevPlain = false;
   let plainEdges = 0;
   let minV = Infinity;
@@ -92,7 +96,7 @@ function simulate(wave: Wave, amp: number, noise: number, vtPlus: number, vtMinu
 
   for (let i = 0; i <= N; i++) {
     const u = i / N;
-    const v = MID + amp * waveBase(wave, u) + noise * noiseAt(u);
+    const v = vinAt(u);
     vins[i] = v;
     time[i] = u * T_MS;
     if (v < minV) minV = v;
@@ -100,8 +104,9 @@ function simulate(wave: Wave, amp: number, noise: number, vtPlus: number, vtMinu
 
     const prev = outHigh;
     if (inverting) {
-      if (outHigh && v < vtMinus) outHigh = false;
-      else if (!outHigh && v > vtPlus) outHigh = true;
+      // Digital inverting Schmitt: rising above VT+ → LOW; falling below VT− → HIGH; hold in between.
+      if (outHigh && v > vtPlus) outHigh = false;
+      else if (!outHigh && v < vtMinus) outHigh = true;
     } else {
       if (!outHigh && v > vtPlus) outHigh = true;
       else if (outHigh && v < vtMinus) outHigh = false;
@@ -122,8 +127,8 @@ export function SchmittLab({ config }: LabProps) {
   const l = useL();
 
   const waveInit = normWave(config?.waveform);
-  const ampInit = snap(numCfg(config?.amp, 0.2, 2.6, 2.2), 0.2, 0.05);
-  const noiseInit = snap(numCfg(config?.noise, 0, 1, 0.6), 0, 0.05);
+  const ampInit = snap(numCfg(config?.amp, 0.5, 5, 2.2), 0.5, 0.05);
+  const noiseInit = snap(numCfg(config?.noise, 0, 1.5, 0.6), 0, 0.05);
   const invInit = typeof config?.inverting === 'boolean' ? config.inverting : true;
   const plusRaw = snap(numCfg(config?.vtPlus, 1.4, 4.0, 3.0), 1.4, 0.05);
   let minusRaw = snap(numCfg(config?.vtMinus, 0.6, 3.2, 2.0), 0.6, 0.05);
@@ -412,7 +417,11 @@ export function SchmittLab({ config }: LabProps) {
             <Segmented
               options={(Object.keys(waveLabels) as Wave[]).map((w) => ({ value: w, label: waveLabels[w] }))}
               value={wave}
-              onChange={setWave}
+              onChange={(next) => {
+                setWave(next);
+                // Picking "noisy sine" should visibly show noise even if the noise slider was at 0.
+                if (next === 'noisy' && noise < 0.5) setNoise(0.6);
+              }}
               size="sm"
             />
           </div>
@@ -420,8 +429,8 @@ export function SchmittLab({ config }: LabProps) {
           <Slider
             label={l('输入幅度 A（峰值）', 'Input amplitude A (peak)', '入力振幅 A（ピーク値）', '입력 진폭 A(피크)')}
             value={amp}
-            min={0.2}
-            max={2.6}
+            min={0.5}
+            max={5}
             step={0.05}
             unit="V"
             digits={2}
@@ -433,7 +442,7 @@ export function SchmittLab({ config }: LabProps) {
             label={l('噪声幅度', 'Noise amplitude', 'ノイズ振幅', '노이즈 진폭')}
             value={noise}
             min={0}
-            max={1}
+            max={1.5}
             step={0.05}
             unit="V"
             digits={2}
@@ -652,7 +661,7 @@ export function SchmittLab({ config }: LabProps) {
             <h4 className="font-display text-[15px] font-bold text-ink">{l('典型应用', 'Typical applications', '主な応用', '대표 응용')}</h4>
           </div>
           <ul className="mt-2 space-y-1.5 text-[12px] leading-relaxed text-ink/65">
-            <li>• {l('机械按键消抖：缓慢且抖动的按键电压经施密特反相后得到干净的电平跳变。', 'Push-button debouncing: slow, bouncy contact voltages become clean logic transitions.', ' mechanical スイッチのチャタリング除去：緩く揺れる接点電圧をきれいな論理遷移に変えます。', '기계식 버튼 채터링 제거: 느리고 튀는 접점 전압을 깨끗한 논리 전이로 바꿉니다.')}</li>
+            <li>• {l('机械按键消抖：缓慢且抖动的按键电压经施密特反相后得到干净的电平跳变。', 'Push-button debouncing: slow, bouncy contact voltages become clean logic transitions.', 'メカニカルスイッチのチャタリング除去：緩く揺れる接点電圧をきれいな論理遷移に変えます。', '기계식 버튼 채터링 제거: 느리고 튀는 접점 전압을 깨끗한 논리 전이로 바꿉니다.')}</li>
             <li>• {l('慢边沿时钟缓冲、长线接收与复位输入整形，防止噪声引起多次触发。', 'Buffering slow clock edges, receiving long-cable signals and conditioning reset inputs against noise re-triggering.', '立上りの遅いクロックのバッファ、長い配線の受信、リセット入力の整形により、ノイズによる多重トリガを防ぎます。', '느린 클럭 에지 버퍼링, 긴 케이블 수신, 리셋 입력 정형으로 노이즈에 의한 재트리거를 방지합니다.')}</li>
             <li>• {l('配合 RC 构成弛张振荡器（如 74HC14 多谐振荡器）产生方波时钟。', 'Relaxation oscillators with an RC network (e.g. a 74HC14 astable) to generate a square-wave clock.', 'RC と組み合わせた弛張発振器（74HC14 無安定マルチバイブレータなど）で方形波クロックを生成します。', 'RC와 결합한 완화 발진기(74HC14 무안정 멀티바이브레이터 등)로 구형파 클럭을 만듭니다.')}</li>
           </ul>

@@ -61,7 +61,7 @@ const encoder74ls148: ComponentDoc = {
       text: {
         zh: '级联时将高位片（接输入 8～15，即 $I_{15}′$～$I_8′$）的 EI′ 接地使其常使能，把它的 EO′ 接到低位片（输入 0～7）的 EI′。只要高位片有请求，它的 EO′=1 就禁止低位片，低位片输出保持 111；高位片无请求时 EO′=0，低位片才工作。于是高 4 位编码 $A_3$ 就是高位片 GS′ 的反相（高位片有请求时 $A_3=1$），低 3 位则是两片编码按正逻辑相或；换成低有效引脚，就是把两片的 $A_2′A_1′A_0′$ 逐位相与。总 GS′ 为两片 GS′ 相与，总 EO′ 取低位片的 EO′。例如 $I_{13}′$ 与 $I_5′$ 同时有效时，高位片看到组内编号 5，输出编码 13（1101），低位片被禁止。',
         en: 'To cascade, enable the high-order chip (inputs 8–15, $I_{15}′$–$I_8′$) permanently by tying its EI′ to ground, and feed its EO′ to the low-order chip’s EI′ (inputs 0–7). Whenever the high chip has a request, its EO′ = 1 disables the low chip, whose outputs stay at 111; only when the high chip has no request does EO′ = 0 enable the low chip. The fourth code bit $A_3$ is the inverse of the high chip’s GS′ ($A_3 = 1$ when the high group is active), and the lower three bits are the positive-logic OR of the two chips’ codes — on the active-low pins this means ANDing $A_2′A_1′A_0′$ bit by bit. The overall GS′ is the AND of both GS′ pins, and the overall EO′ comes from the low chip. For example, if $I_{13}′$ and $I_5′$ are both active, the high chip encodes local index 5, giving overall code 13 (1101), while the low chip is disabled.',
-        ja: 'カスケードでは、上位チップ（入力 8〜15、$I_{15}′$〜$I_8′$）の EI′ をグラウンドに接続して常時イネーブルにし、その EO′ を下位チップ（入力 0〜7）の EI′ に接続します。上位チップに要求があると EO′ = 1 となって下位チップを禁止し、下位出力は 111 のままです。上位チップに要求がないときだけ EO′ = 0 となり下位チップが動作します。4 ビット目の符号 $A_3$ は上位チップの GS′ の反転（上位グループが有効なら $A_3 = 1$）で、下位 3 ビットは 2 チップの符号の正論理での論理和です。負論理のピンでは $A_2′A_1′A_0′$ をビットごとに論理積します。全体の GS′ は両チップの GS′ の論理積、全体の EO′ は下位チップの EO′ です。たとえば $I_{13}′$ と $I_5′$ が同時に有効なら、上位チップはグループ内番号 5 を符号化して全体で 13（1101）を出力し、下位チップは禁止されます。',
+        ja: 'カスケードでは、上位チップ（入力 8〜15、$I_{15}′$〜$I_8′$）の EI′ をグラウンドに接続して常時イネーブルにし、その EO′ を下位チップ（入力 0〜7）の EI′ に接続します。上位チップに要求があると EO′ = 1 となって下位チップを禁止し、下位出力は 111 のままです。上位チップに要求がないときだけ EO′ = 0 となり下位チップが動作します。4 ビット目の符号 $A_3$ は上位チップの GS′ の反転（上位グループが有効なら $A_3 = 1$）で、下位 3 ビットは 両チップの符号の正論理での論理和です。負論理のピンでは $A_2′A_1′A_0′$ をビットごとに論理積します。全体の GS′ は両チップの GS′ の論理積、全体の EO′ は下位チップの EO′ です。たとえば $I_{13}′$ と $I_5′$ が同時に有効なら、上位チップはグループ内番号 5 を符号化して全体で 13（1101）を出力し、下位チップは禁止されます。',
         ko: '캐스케이드할 때는 상위 칩(입력 8~15, $I_{15}′$~$I_8′$)의 EI′를 접지해 항상 인에이블로 두고, 그 EO′를 하위 칩(입력 0~7)의 EI′에 연결합니다. 상위 칩에 요청이 하나라도 있으면 EO′=1이 되어 하위 칩을 금지하고, 하위 출력은 111로 유지됩니다. 상위 칩에 요청이 없을 때만 EO′=0이 되어 하위 칩이 동작합니다. 4번째 코드 비트 $A_3$는 상위 칩 GS′의 반전이고(상위 그룹이 유효하면 $A_3=1$), 하위 3비트는 두 칩 코드를 정논리로 OR한 값입니다. 저레벨 유효 핀에서는 $A_2′A_1′A_0′$을 비트별로 AND하는 것과 같습니다. 전체 GS′는 두 칩 GS′의 AND이고, 전체 EO′는 하위 칩의 EO′입니다. 예를 들어 $I_{13}′$과 $I_5′$이 동시에 유효하면 상위 칩이 그룹 내 번호 5를 부호화해 전체 코드 13(1101)을 내고, 하위 칩은 금지됩니다.',
       },
     },
@@ -372,14 +372,14 @@ const encoder74ls148: ComponentDoc = {
       options: {
         zh: ['0110（编号较小的 I6′ 胜出）', '1111（两片编码直接相或）', '0000（高位片 GS′ 为低时输出全 0）', '1101（I13′ 属于高位片，输出 13 的编码）'],
         en: ['0110 (the smaller index I6′ wins)', '1111 (the two codes are simply ORed)', '0000 (outputs are all 0 whenever the high GS′ is low)', '1101 (I13′ belongs to the high chip, so code 13 is output)'],
-        ja: ['0110（番号の小さい I6′ が勝つ）', '1111（2 チップの符号をそのまま OR する）', '0000（上位 GS′ が Low なら出力はすべて 0）', '1101（I13′ は上位チップ側なので 13 の符号を出力）'],
+        ja: ['0110（番号の小さい I6′ が勝つ）', '1111（両チップの符号をそのまま OR する）', '0000（上位 GS′ が Low なら出力はすべて 0）', '1101（I13′ は上位チップ側なので 13 の符号を出力）'],
         ko: ['0110(번호가 작은 I6′이 이긴다)', '1111(두 칩 코드를 그대로 OR한다)', '0000(상위 GS′가 로우면 출력은 모두 0)', '1101(I13′이 상위 칩 쪽이므로 13 코드를 출력)'],
       },
       answer: 3,
       explain: {
         zh: '$I_{13}′$ 在高位片（输入 8～15）中对应组内编号 5，优先于低位片的 $I_6′$。高位片有请求使 $GS_H′=0$，于是 $A_3=1$，低 3 位为 101，合起来是 1101（十进制 13）；同时 $EO_H′=1$ 禁止低位片，所以它不是 I6′ 的 0110，也不是两片直接相或的结果。',
         en: '$I_{13}′$ sits in the high chip (inputs 8–15) as local index 5 and outranks $I_6′$ in the low chip. The high chip’s request makes $GS_H′ = 0$, so $A_3 = 1$ and the lower bits are 101, giving 1101 (decimal 13). Meanwhile $EO_H′ = 1$ disables the low chip, so the answer is neither the 0110 of I6′ nor a raw OR of the two codes.',
-        ja: '$I_{13}′$ は上位チップ（入力 8〜15）のグループ内番号 5 で、下位チップの $I_6′$ より優先です。上位チップの要求により $GS_H′ = 0$ となり $A_3 = 1$、下位 3 ビットは 101 なので合わせて 1101（10 進 13）です。同時に $EO_H′ = 1$ が下位チップを禁止するため、I6′ の 0110 でも 2 チップの符号をそのまま OR したものでもありません。',
+        ja: '$I_{13}′$ は上位チップ（入力 8〜15）のグループ内番号 5 で、下位チップの $I_6′$ より優先です。上位チップの要求により $GS_H′ = 0$ となり $A_3 = 1$、下位 3 ビットは 101 なので合わせて 1101（10 進 13）です。同時に $EO_H′ = 1$ が下位チップを禁止するため、I6′ の 0110 でも 両チップの符号をそのまま OR したものでもありません。',
         ko: '$I_{13}′$은 상위 칩(입력 8~15)에서 그룹 내 번호 5에 해당해 하위 칩의 $I_6′$보다 우선합니다. 상위 칩에 요청이 있으므로 $GS_H′=0$이 되어 $A_3=1$이고, 하위 3비트는 101이므로 합쳐서 1101(10진 13)입니다. 동시에 $EO_H′=1$이 하위 칩을 금지하므로 I6′의 0110도, 두 칩 코드를 그대로 OR한 값도 아닙니다.',
       },
     },

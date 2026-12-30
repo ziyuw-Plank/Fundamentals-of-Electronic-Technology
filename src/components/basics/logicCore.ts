@@ -112,7 +112,7 @@ function cubeCells(c: Cube, vars: VarCount): number[] {
 
 /** Product-term label such as A′B′ (prime symbol U+2032). */
 export function implicantLabel(c: Cube, vars: VarCount): string {
-  const names = VARS.slice(4 - vars);
+  const names = VARS.slice(0, vars);
   let label = '';
   for (let i = 0; i < vars; i++) {
     const bit = 1 << (vars - 1 - i);
@@ -120,6 +120,19 @@ export function implicantLabel(c: Cube, vars: VarCount): string {
     label += names[i] + (c.value & bit ? '' : '′');
   }
   return label === '' ? '1' : label;
+}
+
+/**
+ * Literal pattern of a cube for tie-breaking: 0 = complemented literal,
+ * 1 = true literal, 2 = omitted variable. Earlier variables weigh more.
+ */
+function literalPattern(c: Cube, vars: VarCount): number[] {
+  const out: number[] = [];
+  for (let i = 0; i < vars; i++) {
+    const bit = 1 << (vars - 1 - i);
+    out.push(c.mask & bit ? 2 : c.value & bit ? 1 : 0);
+  }
+  return out;
 }
 
 function compareNumberArrays(a: number[], b: number[]): number {
@@ -208,6 +221,7 @@ export function solveKmap(vars: VarCount, cells: CellVal[]): KmapSolution {
     cover: number;
     literals: number;
     label: string;
+    pattern: number[];
   }
 
   const pis: PiInfo[] = primes.map((cube) => {
@@ -222,11 +236,12 @@ export function solveKmap(vars: VarCount, cells: CellVal[]): KmapSolution {
       cover,
       literals: vars - popcount(cube.mask),
       label: implicantLabel(cube, vars),
+      pattern: literalPattern(cube, vars),
     };
   });
 
-  // Stable ordering: PIs sorted by their covered cell list.
-  pis.sort((a, b) => compareNumberArrays(a.cells, b.cells));
+  // Stable ordering: PIs sorted by literal pattern (A-complemented first…).
+  pis.sort((a, b) => compareNumberArrays(a.pattern, b.pattern));
 
   const coverers: number[][] = Array.from({ length: nOn }, () => []);
   pis.forEach((p, idx) => {
@@ -235,9 +250,9 @@ export function solveKmap(vars: VarCount, cells: CellVal[]): KmapSolution {
     }
   });
 
-  /** Order a cover's PI indices by their covered-cell lists. */
+  /** Order a cover's PI indices by their literal patterns. */
   const sortCover = (cover: number[]): number[] =>
-    [...cover].sort((a, b) => compareNumberArrays(pis[a].cells, pis[b].cells));
+    [...cover].sort((a, b) => compareNumberArrays(pis[a].pattern, pis[b].pattern));
 
   const betterCover = (cand: number[], cur: number[]): boolean => {
     if (cand.length !== cur.length) return cand.length < cur.length;
@@ -245,7 +260,7 @@ export function solveKmap(vars: VarCount, cells: CellVal[]): KmapSolution {
     const litCur = cur.reduce((s, i) => s + pis[i].literals, 0);
     if (litCand !== litCur) return litCand < litCur;
     for (let k = 0; k < cand.length; k++) {
-      const cmp = compareNumberArrays(pis[cand[k]].cells, pis[cur[k]].cells);
+      const cmp = compareNumberArrays(pis[cand[k]].pattern, pis[cur[k]].pattern);
       if (cmp !== 0) return cmp < 0;
     }
     return false;
@@ -294,10 +309,10 @@ export function solveKmap(vars: VarCount, cells: CellVal[]): KmapSolution {
     };
   });
 
-  // Preferred didactic ordering for the 3-variable canonical example:
-  // the exact-cover tie-break already selects A′B′ + AC + BC′; sorting the
-  // final sum by the lowest covered cell keeps the display stable.
-  terms = terms.sort((a, b) => compareNumberArrays(a.cells, b.cells));
+  // Keep the pattern order chosen by the solver (e.g. A′B′ + AC + BC′).
+  terms = terms.sort((a, b) =>
+    compareNumberArrays(literalPattern(a, vars), literalPattern(b, vars)),
+  );
 
   // Verify the cover against every grid cell.
   let valid = true;
@@ -391,7 +406,7 @@ export function loopRects(vars: VarCount, cells: number[]): LoopRect[] {
 
 /** Literal product for minterm m, e.g. m=2 (010) → A′BC′. */
 export function mintermLiterals(m: number, vars: VarCount): string {
-  const names = VARS.slice(4 - vars);
+  const names = VARS.slice(0, vars);
   let out = '';
   for (let i = 0; i < vars; i++) {
     const bit = 1 << (vars - 1 - i);
@@ -402,7 +417,7 @@ export function mintermLiterals(m: number, vars: VarCount): string {
 
 /** Maxterm sum for index m, e.g. m=2 (010) → (A+B′+C). */
 export function maxtermClause(m: number, vars: VarCount): string {
-  const names = VARS.slice(4 - vars);
+  const names = VARS.slice(0, vars);
   let out = '';
   for (let i = 0; i < vars; i++) {
     const bit = 1 << (vars - 1 - i);

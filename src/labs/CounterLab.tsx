@@ -80,7 +80,7 @@ const bitAt = (v: number, i: number) => (v >> i) & 1;
 /* Timing trace (last 20 clock events)                                 */
 /* ------------------------------------------------------------------ */
 
-function CounterTrace({ history, l }: { history: CtrRec[]; l: LFn }) {
+export function CounterTrace({ history, l }: { history: CtrRec[]; l: LFn }) {
   const W = 920;
   const G = 58;
   const R = 14;

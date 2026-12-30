@@ -200,9 +200,9 @@ const doc: ComponentDoc = {
       title: { zh: '恒流区转移特性（平方律）', en: 'Transfer characteristic in saturation (square law)', ja: '飽和領域の伝達特性（二乗則）', ko: '포화 영역 전달 특성(제곱 법칙)' },
       tex: String.raw`i_D = I_{DSS}\left(1-\frac{v_{GS}}{V_P}\right)^2`,
       note: {
-        zh: '适用条件：N 沟道 $V_P\le v_{GS}\le 0$ 且 $v_{DS}\ge v_{GS}-V_P$；否则应改用截止或可变电阻区模型。P 沟道电压、电流极性相反，通常取绝对值套用。',
-        en: 'Valid for N-channel when $V_P\le v_{GS}\le 0$ and $v_{DS}\ge v_{GS}-V_P$; otherwise use the cutoff or ohmic model. P-channel voltages and currents reverse polarity — apply with absolute values.',
-        ja: '適用条件は N チャネルで $V_P\le v_{GS}\le 0$ かつ $v_{DS}\\ge v_{GS}-V_P$。それ以外では遮断または可変抵抗領域のモデルを使います。P チャネルでは電圧・電流の極性が逆なので、絶対値で扱うと便利です。',
+        zh: '适用条件：N 沟道 $V_P\\le v_{GS}\\le 0$ 且 $v_{DS}\\ge v_{GS}-V_P$；否则应改用截止或可变电阻区模型。P 沟道电压、电流极性相反，通常取绝对值套用。',
+        en: 'Valid for N-channel when $V_P\\le v_{GS}\\le 0$ and $v_{DS}\\ge v_{GS}-V_P$; otherwise use the cutoff or ohmic model. P-channel voltages and currents reverse polarity — apply with absolute values.',
+        ja: '適用条件は N チャネルで $V_P\\le v_{GS}\\le 0$ かつ $v_{DS}\\ge v_{GS}-V_P$。それ以外では遮断または可変抵抗領域のモデルを使います。P チャネルでは電圧・電流の極性が逆なので、絶対値で扱うと便利です。',
         ko: 'N채널에서 $V_P\\le v_{GS}\\le 0$이고 $v_{DS}\\ge v_{GS}-V_P$일 때 성립합니다. 그렇지 않으면 차단 또는 가변 저항 모델을 써야 합니다. P채널은 전압·전류 극성이 반대이므로 보통 절댓값으로 적용합니다.',
       },
     },

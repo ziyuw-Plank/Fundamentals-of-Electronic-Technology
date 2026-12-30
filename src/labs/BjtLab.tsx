@@ -1222,7 +1222,7 @@ export function BjtLab({ config }: LabProps = {}) {
               <div className="mt-3">
                 {biasBad ? (
                   <div className="rounded-xl border border-[#b23a1b]/20 bg-[#fde5df] px-3.5 py-2.5 text-[11.5px] leading-relaxed text-[#8f2d12]">
-                    <span className="font-semibold">{L('偏置警告', 'Bias warning', 'バイアス警告', '바이어스 경고')}：</span>
+                    <span className="font-semibold">{L('偏置警告：', 'Bias warning: ', 'バイアス警告：', '바이어스 경고: ')}</span>
                     {manualBad
                       ? L(
                           `按当前 IEQ 与 RC 算出的 VCEQ 低于 0.20 V，晶体管已进入饱和，输出无法线性放大。请减小 IEQ 或 RC。`,
@@ -1239,7 +1239,7 @@ export function BjtLab({ config }: LabProps = {}) {
                   </div>
                 ) : clipped ? (
                   <div className="rounded-xl border border-[#98600b]/20 bg-[#fdf1d7] px-3.5 py-2.5 text-[11.5px] leading-relaxed text-[#7a4c08]">
-                    <span className="font-semibold">{L('削波提示', 'Clipping note', 'クリッピング', '클리핑 안내')}：</span>
+                    <span className="font-semibold">{L('削波提示：', 'Clipping note: ', 'クリッピング：', '클리핑 안내: ')}</span>
                     {L(
                       `理想峰值 |Av|·vin,pk = ${fx(peakIdeal, 2)} V，超过 Q 点的最小电源裕量 ${fx(headroom, 2)} V。波形在 vCE = 0.20 V（饱和）或 VCC = ${fx(vcc, 1)} V（截止）处被削平。`,
                       `The ideal peak |Av|·vin,pk = ${fx(peakIdeal, 2)} V exceeds the smaller supply headroom ${fx(headroom, 2)} V around Q. The waveform flattens at vCE = 0.20 V (saturation) or VCC = ${fx(vcc, 1)} V (cutoff).`,
@@ -1249,7 +1249,7 @@ export function BjtLab({ config }: LabProps = {}) {
                   </div>
                 ) : (
                   <div className="rounded-xl border border-current/15 bg-current-soft/70 px-3.5 py-2.5 text-[11.5px] leading-relaxed text-current-dark">
-                    <span className="font-semibold">{L('线性放大', 'Linear operation', 'リニア増幅', '선형 증폭')}：</span>
+                    <span className="font-semibold">{L('线性放大：', 'Linear operation: ', 'リニア増幅：', '선형 증폭: ')}</span>
                     {L(
                       `理想峰值 |Av|·vin,pk = ${fx(peakIdeal, 2)} V，小于 Q 点至电源轨的最小裕量 ${fx(headroom, 2)} V，波形无削波。`,
                       `The ideal peak |Av|·vin,pk = ${fx(peakIdeal, 2)} V is below the smaller rail headroom ${fx(headroom, 2)} V, so the output is unclipped.`,

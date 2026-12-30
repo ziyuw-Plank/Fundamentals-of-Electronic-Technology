@@ -466,11 +466,8 @@ function XorComposition({ gate, a, b, y, l }: { gate: 'xor' | 'xnor'; a: boolean
   const flowPaths: string[] = [];
   if (topTerm) flowPaths.push('M194,70 H226 V111 H262');
   if (botTerm) flowPaths.push('M194,176 H238 V135 H252');
-  if (!isXnor && y) flowPaths.push(`M320,123 H396`);
-  if (isXnor) {
-    if (xor) flowPaths.push('M320,123 H356', 'M389.5,123 H396');
-    else flowPaths.push('M320,123 H356', 'M389.5,123 H396');
-  }
+  if (!isXnor && y) flowPaths.push('M320,123 H396');
+  if (isXnor) flowPaths.push('M320,123 H356', 'M389.5,123 H396');
 
   return (
     <div>
@@ -566,14 +563,10 @@ function XorComposition({ gate, a, b, y, l }: { gate: 'xor' | 'xnor'; a: boolean
 
 /* --------------------------- De Morgan mini --------------------------- */
 
-function DeMorganMini({ gate, l }: { gate: 'nand' | 'nor'; l: (zh: string, en: string, ja?: string, ko?: string) => string }) {
+function DeMorganMini({ gate }: { gate: 'nand' | 'nor' }) {
   const left: 'and' | 'or' = gate === 'nand' ? 'and' : 'or';
   const right: 'and' | 'or' = gate === 'nand' ? 'or' : 'and';
   const eq = gate === 'nand' ? "A' + B'" : "A'·B'";
-  const rightName =
-    gate === 'nand'
-      ? l('负或门（输入带泡的或门）', 'negative-OR (OR with inverted inputs)', '負論理OR（入力にバブルのOR）', '부논리 OR(입력 버블 OR)')
-      : l('负与门（输入带泡的与门）', 'negative-AND (AND with inverted inputs)', '負論理AND（入力にバブルのAND）', '부논리 AND(입력 버블 AND)');
 
   const gateSvg = (kind: 'and' | 'or', x: number, stroke: string, withInputBubbles: boolean) => (
     <g>
@@ -984,7 +977,7 @@ export function LogicGateLab({ config }: LabProps) {
               </div>
               <div className="mt-2 grid items-center gap-3 sm:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
                 <div className="overflow-x-auto rounded-xl border border-ink/[0.07] bg-white/60 px-2 py-2">
-                  <DeMorganMini gate={gate as 'nand' | 'nor'} l={l} />
+                  <DeMorganMini gate={gate as 'nand' | 'nor'} />
                 </div>
                 <div className="space-y-2 text-[12px] leading-relaxed text-ink/70">
                   <p>
@@ -1050,7 +1043,7 @@ export function LogicGateLab({ config }: LabProps) {
                             '반가산기의 합 S = A⊕B, 패리티 생성·검사, 두 비트가 다른지 판별(불일치 비교기).',
                           )
                         : l(
-                            '数值相等比较器：两个多位二进制数逐位同或后再相与，结果為 1 表示两数相等。',
+                            '数值相等比较器：两个多位二进制数逐位同或后再相与，结果为 1 表示两数相等。',
                             'Equality comparator: XNOR corresponding bits of two binary numbers, then AND all results — output 1 means the numbers are equal.',
                             '一致比較器：2 つの 2 進数の各ビットを XNOR してから AND し、1 なら両者が等しいと判定します。',
                             '일치 비교기: 두 이진수의 각 비트를 XNOR한 뒤 모두 AND하여 1이면 두 수가 같다고 판정합니다.',

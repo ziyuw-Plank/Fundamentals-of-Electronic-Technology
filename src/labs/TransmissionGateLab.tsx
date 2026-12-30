@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import type { LabProps } from './types';
 import { useL } from '../i18n/LanguageContext';
-import { LabFrame, Readout, Segmented, Slider, StatusPill, Toggle } from '../components/lab/ui';
+import { LabFrame, Segmented, Slider, StatusPill, Toggle } from '../components/lab/ui';
 import { Plot, type PlotSeries } from '../components/lab/Plot';
 import { cn } from '../lib/utils';
 
@@ -48,7 +48,7 @@ function Flow({ d, width = 2.2 }: { d: string; width?: number }) {
   );
 }
 
-function MiniPassPlot({ kind, vtn, vtp, l }: { kind: 'n' | 'p'; vtn: number; vtp: number; l: (zh: string, en: string, ja?: string, ko?: string) => string }) {
+function MiniPassPlot({ kind, vtn, vtp }: { kind: 'n' | 'p'; vtn: number; vtp: number }) {
   const W = 200;
   const H = 100;
   const L = 24;
@@ -111,7 +111,6 @@ function MiniPassPlot({ kind, vtn, vtp, l }: { kind: 'n' | 'p'; vtn: number; vtp
         fill={col}
         opacity={0.1}
       />
-      {l('', '') /* keep hook referenced for future labels */}
     </svg>
   );
 }
@@ -243,8 +242,6 @@ export function TransmissionGateLab({ config }: LabProps) {
       </text>
 
       {/* ---------- NMOS pass transistor (top) ---------- */}
-      {nOn && <line x1={190} y1={105} x2={190} y2={105} stroke={TEAL} />}
-      <path d="M120,105 H260" fill="none" stroke={nCol} strokeWidth={2.4} strokeLinecap="round" opacity={0.001} />
       <line x1={120} y1={105} x2={166} y2={105} stroke={nCol} strokeWidth={2.4} strokeLinecap="round" />
       <line x1={214} y1={105} x2={260} y2={105} stroke={nCol} strokeWidth={2.4} strokeLinecap="round" />
       {nOn && <line x1={166} y1={105} x2={214} y2={105} stroke={TEAL} strokeWidth={12} strokeLinecap="round" opacity={0.18} />}
@@ -272,8 +269,6 @@ export function TransmissionGateLab({ config }: LabProps) {
           <Flow d={pathP} />
         </g>
       )}
-      {cHigh && !pOn && !nOn && null}
-
       {/* ---------- load capacitor ---------- */}
       <line x1={470} y1={160} x2={470} y2={200} stroke={cHigh ? WIRE : AMBER_LINE} strokeWidth={2.2} />
       <line x1={454} y1={200} x2={486} y2={200} stroke={cHigh ? WIRE : AMBER} strokeWidth={2.8} strokeLinecap="round" />
@@ -675,7 +670,7 @@ export function TransmissionGateLab({ config }: LabProps) {
                 <span className="rounded-full bg-white/70 px-2 py-0.5 font-mono text-[10px] font-bold text-signal-dark">VDD − VTN</span>
               </div>
               <div className="mt-1.5">
-                <MiniPassPlot kind="n" vtn={vtn} vtp={vtp} l={l} />
+                <MiniPassPlot kind="n" vtn={vtn} vtp={vtp} />
               </div>
               <p className="mt-1.5 text-[11.5px] leading-relaxed text-ink/65">
                 {l(
@@ -692,7 +687,7 @@ export function TransmissionGateLab({ config }: LabProps) {
                 <span className="rounded-full bg-white/70 px-2 py-0.5 font-mono text-[10px] font-bold text-logic-dark">|VTP|</span>
               </div>
               <div className="mt-1.5">
-                <MiniPassPlot kind="p" vtn={vtn} vtp={vtp} l={l} />
+                <MiniPassPlot kind="p" vtn={vtn} vtp={vtp} />
               </div>
               <p className="mt-1.5 text-[11.5px] leading-relaxed text-ink/65">
                 {l(

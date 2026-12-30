@@ -123,7 +123,7 @@ function SignalButton({
 /* State transition mini-diagram                                       */
 /* ------------------------------------------------------------------ */
 
-function TransitionDiagram({
+export function TransitionDiagram({
   type,
   q,
   j,
@@ -312,7 +312,7 @@ function levelPath(vals: boolean[], G: number, slotW: number, yHigh: number, yLo
   return d;
 }
 
-function FFTiming({ type, edges, l }: { type: FFType; edges: EdgeRec[]; l: LFn }) {
+export function FFTiming({ type, edges, l }: { type: FFType; edges: EdgeRec[]; l: LFn }) {
   const W = 860;
   const G = 58;
   const R = 16;

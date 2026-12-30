@@ -1,54 +1,66 @@
-import { useState } from 'react';
-import { RotateCcw, Minus, Plus } from 'lucide-react';
-import { cn, clamp, toBits } from '../lib/utils';
+import { useState, type ReactNode } from 'react';
+import { Minus, Plus, RotateCcw } from 'lucide-react';
+import { cn, toBits } from '../lib/utils';
 import { useL } from '../i18n/LanguageContext';
-import { LabFrame, Segmented, StatusPill } from '../components/lab/ui';
+import { LabFrame, Readout, Segmented, StatusPill } from '../components/lab/ui';
 import type { LabProps } from './types';
 
 const MONO = "'JetBrains Mono Variable', ui-monospace, monospace";
 const ORANGE = '#ee5b2b';
-const TEAL = '#0b7d79';
 const BLUE = '#3d5bd9';
-const IDLE = '#c3ced7';
-const GATE = '#233746';
-const HALO = '#fcfbf8';
+const INK = '#0c1a26';
+const WIRE_OFF = '#b8c4ce';
+const PAPER = '#fbfaf6';
 
 type Bit = 0 | 1;
+type AdderMode = 'half' | 'full';
+type Tone = 'signal' | 'logic' | 'current';
+
+function halfAdd(a: number, b: number): { s: Bit; c: Bit } {
+  return { s: (a ^ b) as Bit, c: (a & b) as Bit };
+}
+
+function fullAdd(a: number, b: number, cin: number): { p: Bit; s: Bit; c: Bit } {
+  const p = (a ^ b) as Bit;
+  return { p, s: (p ^ cin) as Bit, c: ((a & b) | (cin & p)) as Bit };
+}
 
 /* ------------------------------------------------------------------ */
-/* Small UI pieces                                                     */
+/* Local controls                                                      */
 /* ------------------------------------------------------------------ */
 
-function BitToggle({
+function PinTile({
   label,
+  over,
   level,
   tone,
   onClick,
 }: {
   label: string;
+  over?: boolean;
   level: Bit;
-  tone: 'logic' | 'teal';
+  tone: Tone;
   onClick: () => void;
 }) {
   const L = useL();
   const on = level === 1;
-  const toneCls = tone === 'teal' ? 'bg-current' : 'bg-logic';
+  const toneCls = tone === 'signal' ? 'bg-signal' : tone === 'logic' ? 'bg-logic' : 'bg-current';
   return (
     <button
       type="button"
       onClick={onClick}
       aria-pressed={on}
       className={cn(
-        'flex min-w-[3.6rem] flex-1 flex-col items-center rounded-xl border px-2 py-2.5 transition-all active:scale-95',
-        on
-          ? cn(toneCls, 'border-transparent text-white shadow-md')
-          : 'border-ink/15 bg-white text-ink/55 hover:border-ink/35',
+        'flex min-w-[3.2rem] flex-1 flex-col items-center rounded-xl border px-2 py-2 transition-all active:scale-95',
+        on ? cn(toneCls, 'border-transparent text-white shadow-md') : 'border-ink/15 bg-white text-ink/60 hover:border-ink/35',
       )}
     >
-      <span className="font-mono text-[11.5px] font-bold leading-none">{label}</span>
-      <span className="mt-1.5 font-mono text-2xl font-bold leading-none">{level}</span>
+      <span className={cn('font-mono text-[11px] font-bold leading-none tracking-wide', over && 'overline decoration-[1.5px]')}>
+        {label}
+      </span>
+      <span className="mt-1.5 font-mono text-xl font-bold leading-none">{level}</span>
       <span className={cn('mt-1.5 text-[9px] font-semibold leading-none', on ? 'text-white/85' : 'text-ink/40')}>
-        {on ? L('高电平', 'HIGH', 'High', 'High') : L('低电平', 'LOW', 'Low', 'Low')}
+        {on ? L('高电平', 'HIGH', 'HIGH', 'HIGH') : L('低电平', 'LOW', 'LOW', 'LOW')}
       </span>
     </button>
   );
@@ -73,10 +85,7 @@ function OutputTile({
         <div className="mt-1.5 text-[10px] leading-snug text-ink/45">{sub}</div>
       </div>
       <div className="flex shrink-0 items-center gap-2">
-        <span
-          className={cn('font-mono text-2xl font-bold leading-none', !on && 'text-ink/30')}
-          style={on ? { color } : undefined}
-        >
+        <span className={cn('font-mono text-2xl font-bold leading-none', !on && 'text-ink/30')} style={on ? { color } : undefined}>
           {level}
         </span>
         <span className="relative inline-flex h-6 w-6 items-center justify-center">
@@ -95,601 +104,462 @@ function OutputTile({
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* SVG gate-level helpers                                              */
-/* ------------------------------------------------------------------ */
-
-function Wire({ d, v }: { d: string; v: number }) {
+function BitCell({
+  on,
+  tone,
+  children,
+}: {
+  on: boolean;
+  tone: 'signal' | 'logic' | 'current';
+  children: ReactNode;
+}) {
+  if (!on) return <span className="text-ink/35">{children}</span>;
+  const cls =
+    tone === 'signal'
+      ? 'bg-signal shadow-[0_2px_6px_-1px_rgba(238,91,43,0.6)]'
+      : tone === 'logic'
+        ? 'bg-logic shadow-[0_2px_6px_-1px_rgba(61,91,217,0.55)]'
+        : 'bg-current shadow-[0_2px_6px_-1px_rgba(11,125,121,0.55)]';
   return (
-    <path
-      d={d}
-      fill="none"
-      stroke={v ? ORANGE : IDLE}
-      strokeWidth={v ? 2.7 : 2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
+    <span className={cn('inline-flex h-5 w-5 items-center justify-center rounded-md text-[10px] font-bold text-white', cls)}>
+      {children}
+    </span>
   );
 }
 
-function Halo({ d }: { d: string }) {
-  return <path d={d} fill="none" stroke={HALO} strokeWidth={7.5} strokeLinecap="round" />;
-}
+/* ------------------------------------------------------------------ */
+/* Gate-level schematics with live wire colours                        */
+/* ------------------------------------------------------------------ */
 
-function Dot({ cx, cy, v }: { cx: number; cy: number; v: number }) {
-  return <circle cx={cx} cy={cy} r="3.3" fill={v ? ORANGE : '#9fb0bd'} />;
-}
+type GateKind = 'xor' | 'and' | 'or';
 
-function XorGate({ x, y }: { x: number; y: number }) {
+function Wire({ d, on, halo = false, flow = false }: { d: string; on: boolean; halo?: boolean; flow?: boolean }) {
   return (
     <g>
+      {halo ? (
+        <path d={d} fill="none" stroke={PAPER} strokeWidth={8} strokeLinecap="round" strokeLinejoin="round" />
+      ) : null}
       <path
-        d={`M ${x + 14} ${y} Q ${x + 40} ${y + 24} ${x + 70} ${y + 24} Q ${x + 40} ${y + 48} ${x + 14} ${y + 48} Q ${x + 28} ${y + 24} ${x + 14} ${y} Z`}
-        fill="#ffffff"
-        stroke={GATE}
-        strokeWidth="2.2"
+        d={d}
+        fill="none"
+        stroke={on ? ORANGE : WIRE_OFF}
+        strokeWidth={on ? 2.8 : 1.8}
+        strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <path
-        d={`M ${x + 5} ${y} Q ${x + 23} ${y + 24} ${x + 5} ${y + 48}`}
-        fill="none"
-        stroke={GATE}
-        strokeWidth="2.2"
-        strokeLinecap="round"
-      />
+      {on && flow ? (
+        <path
+          d={d}
+          className="schematic-wire-flow"
+          style={{ stroke: '#ffd0b5', strokeWidth: 2.1 }}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      ) : null}
     </g>
   );
 }
 
-function AndGate({ x, y }: { x: number; y: number }) {
+function Gate({ kind, x, y }: { kind: GateKind; x: number; y: number }) {
+  const stroke = '#233746';
+  const shape =
+    kind === 'and'
+      ? 'M 0 0 L 32 0 A 24 24 0 0 1 32 48 L 0 48 Z'
+      : kind === 'or'
+        ? 'M 0 0 Q 36 4 64 24 Q 36 44 0 48 Q 14 24 0 0 Z'
+        : 'M 8 0 Q 44 4 72 24 Q 44 44 8 48 Q 22 24 8 0 Z';
+  const icon = kind === 'and' ? '&' : kind === 'or' ? '≥1' : '=1';
+  const iconX = kind === 'and' ? 23 : kind === 'or' ? 28 : 41;
   return (
-    <path
-      d={`M ${x} ${y} L ${x + 30} ${y} A 24 24 0 0 1 ${x + 30} ${y + 48} L ${x} ${y + 48} Z`}
-      fill="#ffffff"
-      stroke={GATE}
-      strokeWidth="2.2"
-      strokeLinejoin="round"
-    />
+    <g transform={`translate(${x} ${y})`}>
+      {kind === 'xor' ? (
+        <path d="M 0 0 Q 14 24 0 48" fill="none" stroke={stroke} strokeWidth={2.2} strokeLinecap="round" />
+      ) : null}
+      <path d={shape} fill="#ffffff" stroke={stroke} strokeWidth={2.2} strokeLinejoin="round" />
+      <text x={iconX} y={28.5} textAnchor="middle" fontSize="10.5" fontWeight={700} fill="#69879d" fontFamily={MONO}>
+        {icon}
+      </text>
+    </g>
   );
 }
 
-function OrGate({ x, y }: { x: number; y: number }) {
-  return (
-    <path
-      d={`M ${x} ${y} Q ${x + 34} ${y + 2} ${x + 64} ${y + 24} Q ${x + 34} ${y + 46} ${x} ${y + 48} Q ${x + 14} ${y + 24} ${x} ${y} Z`}
-      fill="#ffffff"
-      stroke={GATE}
-      strokeWidth="2.2"
-      strokeLinejoin="round"
-    />
-  );
+function JunctionDot({ x, y, on }: { x: number; y: number; on: boolean }) {
+  return <circle cx={x} cy={y} r={3.5} fill={on ? '#c84016' : '#7b91a3'} stroke={PAPER} strokeWidth={1.2} />;
 }
 
-function LogicNode({ cx, cy, value, label }: { cx: number; cy: number; value: number; label: string }) {
-  const on = value === 1;
+function InputPin({ label, y, value }: { label: string; y: number; value: boolean }) {
   return (
     <g>
-      <text x={cx - 20} y={cy + 4} textAnchor="end" fontSize="11.5" fontWeight={700} fill="#2b4152" fontFamily={MONO}>
+      <text x="6" y={y + 4.5} fontSize="12.5" fontWeight={700} fill={INK} fontFamily={MONO}>
         {label}
       </text>
       <rect
-        x={cx - 13}
-        y={cy - 11}
+        x="24"
+        y={y - 11}
         width="26"
         height="22"
         rx="6"
-        fill={on ? ORANGE : '#ffffff'}
-        stroke={on ? ORANGE : '#c7d5df'}
+        fill={value ? ORANGE : '#ffffff'}
+        stroke={value ? ORANGE : '#c7d5df'}
         strokeWidth="1.3"
       />
       <text
-        x={cx}
-        y={cy + 4}
+        x="37"
+        y={y + 4}
         textAnchor="middle"
-        fontSize="12.5"
+        fontSize="12"
         fontWeight={700}
-        fill={on ? '#ffffff' : '#48677d'}
+        fill={value ? '#ffffff' : '#48677d'}
         fontFamily={MONO}
       >
-        {value}
+        {value ? 1 : 0}
       </text>
     </g>
   );
 }
 
-function OutputBit({
-  cx,
-  cy,
-  value,
-  label,
-  color,
-}: {
-  cx: number;
-  cy: number;
-  value: number;
-  label: string;
-  color: string;
-}) {
+function OutputProbe({ y, label, value, color }: { y: number; label: string; value: Bit; color: string }) {
   const on = value === 1;
   return (
     <g>
-      <text x={cx} y={cy - 20} textAnchor="middle" fontSize="11.5" fontWeight={700} fill="#2b4152" fontFamily={MONO}>
+      <text x="577" y={y - 19} textAnchor="middle" fontSize="12.5" fontWeight={700} fill={INK} fontFamily={MONO}>
         {label}
       </text>
       <rect
-        x={cx - 15}
-        y={cy - 13}
-        width="30"
-        height="26"
-        rx="8"
+        x="564"
+        y={y - 12}
+        width="26"
+        height="24"
+        rx="7"
         fill={on ? color : '#ffffff'}
         stroke={on ? color : '#c7d5df'}
         strokeWidth="1.3"
       />
       <text
-        x={cx}
-        y={cy + 4.5}
+        x="577"
+        y={y + 4}
         textAnchor="middle"
-        fontSize="13"
+        fontSize="12"
         fontWeight={700}
         fill={on ? '#ffffff' : '#48677d'}
         fontFamily={MONO}
       >
         {value}
       </text>
-      {on ? <circle cx={cx + 34} cy={cy} r="15" fill={color} opacity="0.2" /> : null}
+      {on ? <circle cx="616" cy={y} r="14" fill={color} opacity="0.2" /> : null}
       <circle
-        cx={cx + 34}
-        cy={cy}
-        r="8"
-        fill={on ? '#ff6a3d' : '#d7d3c8'}
-        stroke={on ? '#ffb38f' : '#b9b3a5'}
+        cx="616"
+        cy={y}
+        r="7.5"
+        fill={on ? color : '#d7d3c8'}
+        stroke={on ? '#ffffff' : '#b9b3a5'}
+        strokeOpacity={on ? 0.5 : 1}
         strokeWidth="1.5"
       />
+      {on ? <circle cx="613.4" cy={y - 2.6} r="2.1" fill="#ffffff" opacity="0.55" /> : null}
     </g>
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* Half adder schematic                                                */
-/* ------------------------------------------------------------------ */
-
-function HalfAdderSchematic({ a, b, s, co }: { a: number; b: number; s: number; co: number }) {
+function HalfAdderSchematic({ a, b }: { a: boolean; b: boolean }) {
+  const sum = a !== b;
+  const carry = a && b;
   return (
-    <svg viewBox="0 0 600 260" className="h-auto w-full" role="img" aria-label="Half adder logic schematic">
-      {/* B */}
-      <Wire d="M 65 90 L 132 90" v={b} />
-      {/* B branch to AND (upper input) */}
-      <Wire d="M 100 90 L 100 174 L 116 174" v={b} />
-      {/* A */}
-      <Wire d="M 65 66 L 132 66" v={a} />
-      {/* A branch crosses B with a small gap */}
-      <Halo d="M 84 85 L 84 95" />
-      <Wire d="M 84 66 L 84 198 L 116 198" v={a} />
-      <Dot cx={84} cy={66} v={a} />
-      <Dot cx={100} cy={90} v={b} />
+    <svg viewBox="0 0 660 300" className="h-auto w-full" role="img" aria-label="Half adder gate-level schematic">
+      {/* wires */}
+      <Wire d="M 50 94 L 192 94" on={a} />
+      <Wire d="M 50 122 L 192 122" on={b} />
+      <Wire d="M 112 122 L 112 234 L 180 234" on={b} />
+      <Wire d="M 88 94 L 88 206 L 180 206" on={a} halo />
+      <Wire d="M 252 108 L 564 108" on={sum} flow />
+      <Wire d="M 238 220 L 564 220" on={carry} flow />
 
       {/* gates */}
-      <XorGate x={130} y={54} />
-      <AndGate x={130} y={162} />
-      <text x={165} y={118} textAnchor="middle" fontSize="8.6" letterSpacing="1.2" fill="#8ba0b1" fontFamily={MONO}>
-        XOR
+      <Gate kind="xor" x={180} y={84} />
+      <Gate kind="and" x={180} y={196} />
+
+      {/* labels */}
+      <text x="216" y="148" textAnchor="middle" fontSize="9.5" fontWeight={600} fill="#69879d" fontFamily={MONO}>
+        XOR1
       </text>
-      <text x={158} y={224} textAnchor="middle" fontSize="8.6" letterSpacing="1.2" fill="#8ba0b1" fontFamily={MONO}>
-        AND
+      <text x="209" y="260" textAnchor="middle" fontSize="9.5" fontWeight={600} fill="#69879d" fontFamily={MONO}>
+        AND1
       </text>
 
-      {/* outputs */}
-      <Wire d="M 200 78 L 533 78" v={s} />
-      <Wire d="M 170 236 L 533 186 L 533 186" v={co} />
-      <OutputBit cx={548} cy={78} value={s} label="S" color={ORANGE} />
-      <OutputBit cx={548} cy={186} value={co} label="Co" color={TEAL} />
+      {/* junctions */}
+      <JunctionDot x={88} y={94} on={a} />
+      <JunctionDot x={112} y={122} on={b} />
 
-      {/* input nodes */}
-      <LogicNode cx={52} cy={66} value={a} label="A" />
-      <LogicNode cx={52} cy={90} value={b} label="B" />
+      {/* pins & probes */}
+      <InputPin label="A" y={94} value={a} />
+      <InputPin label="B" y={122} value={b} />
+      <OutputProbe y={108} label="S" value={sum ? 1 : 0} color={ORANGE} />
+      <OutputProbe y={220} label="Co" value={carry ? 1 : 0} color={BLUE} />
+    </svg>
+  );
+}
+
+function FullAdderSchematic({ a, b, cin }: { a: boolean; b: boolean; cin: boolean }) {
+  const p = a !== b;
+  const sum = p !== cin;
+  const ab = a && b;
+  const pc = p && cin;
+  const cout = ab || pc;
+  return (
+    <svg viewBox="0 0 660 350" className="h-auto w-full" role="img" aria-label="Full adder gate-level schematic">
+      {/* wires: rails and intermediate nets */}
+      <Wire d="M 50 88 L 162 88" on={a} />
+      <Wire d="M 50 116 L 162 116" on={b} />
+      <Wire d="M 50 300 L 296 300 L 296 116 L 342 116" on={cin} />
+      <Wire d="M 222 102 L 262 102 L 262 88 L 342 88" on={p} />
+      <Wire d="M 118 116 L 118 214 L 172 214" on={b} />
+      <Wire d="M 92 88 L 92 186 L 172 186" on={a} halo />
+      <Wire d="M 296 214 L 332 214" on={cin} />
+      <Wire d="M 242 102 L 242 186 L 332 186" on={p} />
+      <Wire d="M 388 200 L 410 200 L 410 186 L 464 186" on={pc} />
+      <Wire d="M 218 200 L 240 200 L 240 254 L 420 254 L 420 214 L 464 214" on={ab} halo />
+      <Wire d="M 402 102 L 564 102" on={sum} flow />
+      <Wire d="M 524 200 L 564 200" on={cout} flow />
+
+      {/* gates */}
+      <Gate kind="xor" x={150} y={78} />
+      <Gate kind="xor" x={330} y={78} />
+      <Gate kind="and" x={160} y={176} />
+      <Gate kind="and" x={330} y={176} />
+      <Gate kind="or" x={460} y={176} />
+
+      {/* labels */}
+      <text x="186" y="144" textAnchor="middle" fontSize="9.5" fontWeight={600} fill="#69879d" fontFamily={MONO}>
+        XOR1
+      </text>
+      <text x="366" y="144" textAnchor="middle" fontSize="9.5" fontWeight={600} fill="#69879d" fontFamily={MONO}>
+        XOR2
+      </text>
+      <text x="189" y="240" textAnchor="middle" fontSize="9.5" fontWeight={600} fill="#69879d" fontFamily={MONO}>
+        AND1
+      </text>
+      <text x="359" y="240" textAnchor="middle" fontSize="9.5" fontWeight={600} fill="#69879d" fontFamily={MONO}>
+        AND2
+      </text>
+      <text x="492" y="240" textAnchor="middle" fontSize="9.5" fontWeight={600} fill="#69879d" fontFamily={MONO}>
+        OR1
+      </text>
+
+      {/* junctions */}
+      <JunctionDot x={92} y={88} on={a} />
+      <JunctionDot x={118} y={116} on={b} />
+      <JunctionDot x={242} y={102} on={p} />
+      <JunctionDot x={296} y={214} on={cin} />
+
+      {/* pins & probes */}
+      <InputPin label="A" y={88} value={a} />
+      <InputPin label="B" y={116} value={b} />
+      <InputPin label="Cin" y={300} value={cin} />
+      <OutputProbe y={102} label="S" value={sum ? 1 : 0} color={ORANGE} />
+      <OutputProbe y={200} label="Co" value={cout ? 1 : 0} color={BLUE} />
     </svg>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/* Full adder schematic                                                */
+/* 4-bit ripple-carry adder                                            */
 /* ------------------------------------------------------------------ */
 
-function FullAdderSchematic({
-  a,
-  b,
-  c,
-  s,
-  co,
-}: {
-  a: number;
-  b: number;
-  c: number;
-  s: number;
-  co: number;
-}) {
-  const p = a ^ b;
-  const ab = a & b;
-  const cp = c & p;
-  return (
-    <svg viewBox="0 0 600 330" className="h-auto w-full" role="img" aria-label="Full adder logic schematic">
-      {/* Cin wire: bottom -> up to XOR2 lower input, taps to AND2 */}
-      <Wire d="M 65 286 L 288 286 L 288 90 L 326 90" v={c} />
-      <Wire d="M 288 226 L 310 226" v={c} />
-      <Dot cx={288} cy={226} v={c} />
-
-      {/* B wires */}
-      <Wire d="M 65 90 L 132 90" v={b} />
-      <Wire d="M 100 90 L 100 224 L 116 224" v={b} />
-      <Dot cx={100} cy={90} v={b} />
-
-      {/* A wires (crosses B with a gap) */}
-      <Wire d="M 65 66 L 132 66" v={a} />
-      <Halo d="M 78 85 L 78 95" />
-      <Wire d="M 78 66 L 78 248 L 116 248" v={a} />
-      <Dot cx={78} cy={66} v={a} />
-
-      {/* P = A xor B */}
-      <Wire d="M 186 78 L 270 78 L 270 66 L 326 66" v={p} />
-      <Halo d="M 281 202 L 295 202" />
-      <Wire d="M 246 78 L 246 202 L 310 202" v={p} />
-      <Dot cx={246} cy={78} v={p} />
-
-      {/* AND1 output: routed below AND2 to OR lower input (crosses Cin with a gap) */}
-      <Halo d="M 281 272 L 295 272" />
-      <Wire d="M 170 236 L 200 236 L 200 272 L 426 272 L 426 222 L 447 222" v={ab} />
-
-      {/* AND2 output to OR upper input */}
-      <Wire d="M 364 212 L 408 212 L 408 198 L 447 198" v={cp} />
-
-      {/* gates */}
-      <XorGate x={116} y={54} />
-      <XorGate x={310} y={54} />
-      <AndGate x={116} y={212} />
-      <AndGate x={310} y={190} />
-      <OrGate x={438} y={186} />
-      <text x={153} y={118} textAnchor="middle" fontSize="8.6" letterSpacing="1.2" fill="#8ba0b1" fontFamily={MONO}>
-        XOR
-      </text>
-      <text x={347} y={118} textAnchor="middle" fontSize="8.6" letterSpacing="1.2" fill="#8ba0b1" fontFamily={MONO}>
-        XOR
-      </text>
-      <text x={144} y={274} textAnchor="middle" fontSize="8.6" letterSpacing="1.2" fill="#8ba0b1" fontFamily={MONO}>
-        AND
-      </text>
-      <text x={338} y={252} textAnchor="middle" fontSize="8.6" letterSpacing="1.2" fill="#8ba0b1" fontFamily={MONO}>
-        AND
-      </text>
-      <text x={470} y={248} textAnchor="middle" fontSize="8.6" letterSpacing="1.2" fill="#8ba0b1" fontFamily={MONO}>
-        OR
-      </text>
-      <text x={222} y={69} textAnchor="middle" fontSize="8.6" fill="#69879d" fontFamily={MONO}>
-        P = A⊕B
-      </text>
-
-      {/* outputs */}
-      <Wire d="M 380 78 L 533 78" v={s} />
-      <Wire d="M 502 210 L 533 210" v={co} />
-      <OutputBit cx={548} cy={78} value={s} label="S" color={ORANGE} />
-      <OutputBit cx={548} cy={210} value={co} label="Co" color={TEAL} />
-
-      {/* inputs */}
-      <LogicNode cx={52} cy={66} value={a} label="A" />
-      <LogicNode cx={52} cy={90} value={b} label="B" />
-      <LogicNode cx={52} cy={286} value={c} label="Cin" />
-    </svg>
-  );
+interface Stage {
+  i: number;
+  a: Bit;
+  b: Bit;
+  cin: Bit;
+  sum: Bit;
+  cout: Bit;
 }
 
-/* ------------------------------------------------------------------ */
-/* 4-bit ripple-carry diagram                                          */
-/* ------------------------------------------------------------------ */
-
-function NibbleInput({
-  name,
-  value,
-  onChange,
-  tone,
-}: {
-  name: string;
-  value: number;
-  onChange: (next: number) => void;
-  tone: 'logic' | 'teal';
-}) {
-  const L = useL();
-  const toneCls = tone === 'teal' ? 'bg-current' : 'bg-logic';
-  const textCls = tone === 'teal' ? 'text-current-dark' : 'text-logic-dark';
-  return (
-    <div className="rounded-xl border border-ink/10 bg-white/80 p-3">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-baseline gap-2">
-          <span className={cn('font-mono text-sm font-bold', textCls)}>{name}</span>
-          <span className={cn('font-mono text-2xl font-bold leading-none', textCls)}>{value}</span>
-          <span className="font-mono text-[10.5px] text-ink/45">= {toBits(value, 4)}₂</span>
-        </div>
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
-            aria-label={`${name} - 1`}
-            onClick={() => onChange(clamp(value - 1, 0, 15))}
-            disabled={value === 0}
-            className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-ink/15 bg-white text-ink/70 transition-colors hover:border-ink/35 disabled:opacity-30"
-          >
-            <Minus className="h-3.5 w-3.5" />
-          </button>
-          <button
-            type="button"
-            aria-label={`${name} + 1`}
-            onClick={() => onChange(clamp(value + 1, 0, 15))}
-            disabled={value === 15}
-            className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-ink/15 bg-white text-ink/70 transition-colors hover:border-ink/35 disabled:opacity-30"
-          >
-            <Plus className="h-3.5 w-3.5" />
-          </button>
-        </div>
-      </div>
-      <div className="mt-2.5 grid grid-cols-4 gap-1.5">
-        {[3, 2, 1, 0].map((bit) => {
-          const on = ((value >> bit) & 1) === 1;
-          return (
-            <button
-              key={bit}
-              type="button"
-              aria-pressed={on}
-              onClick={() => onChange(value ^ (1 << bit))}
-              className={cn(
-                'flex flex-col items-center rounded-lg border py-1.5 transition-all active:scale-95',
-                on
-                  ? cn(toneCls, 'border-transparent text-white shadow-sm')
-                  : 'border-ink/15 bg-white text-ink/50 hover:border-ink/35',
-              )}
-            >
-              <span className={cn('font-mono text-[9px] font-bold leading-none', on ? 'text-white/75' : 'text-ink/40')}>
-                {name}
-                {bit}
-              </span>
-              <span className="mt-1 font-mono text-sm font-bold leading-none">{on ? 1 : 0}</span>
-            </button>
-          );
-        })}
-      </div>
-      <div className="mt-2 text-[10px] text-ink/40">
-        {L('点按位可翻转，或用 − / + 调整 0–15', 'Click a bit to flip, or use − / + for 0–15', 'ビットをクリックで反転、− / + で 0–15 を調整', '비트를 클릭해 반전하거나 − / + 로 0–15 조절')}
-      </div>
-    </div>
-  );
+function rippleStages(a: number, b: number): Stage[] {
+  const stages: Stage[] = [];
+  let c: Bit = 0;
+  for (let i = 0; i < 4; i++) {
+    const ai = ((a >> i) & 1) as Bit;
+    const bi = ((b >> i) & 1) as Bit;
+    const r = fullAdd(ai, bi, c);
+    stages.push({ i, a: ai, b: bi, cin: c, sum: r.s, cout: r.c });
+    c = r.c;
+  }
+  return stages;
 }
 
-function RippleSvg({ a, b, sums, carries }: { a: number; b: number; sums: number[]; carries: number[] }) {
+function RippleAdderSvg({ a, b }: { a: number; b: number }) {
   const L = useL();
-  const blockW = 104;
-  const xs = [48, 180, 312, 444];
-  const top = 72;
-  const h = 84;
-  const carryY = 128;
-  const sumY = 202;
+  const stages = rippleStages(a, b);
+  const finalCarry = stages[3].cout;
   return (
-    <svg viewBox="0 0 600 246" className="h-auto w-full" role="img" aria-label="4-bit ripple-carry adder block diagram">
-      {/* initial carry C0 */}
-      <text x="24" y="113" textAnchor="middle" fontSize="8.6" fontWeight={700} fill="#69879d" fontFamily={MONO}>
-        C0
-      </text>
-      <rect x="8" y={carryY - 11} width="32" height="22" rx="6" fill="#ffffff" stroke="#c7d5df" strokeWidth="1.3" />
-      <text x="24" y={carryY + 4} textAnchor="middle" fontSize="11.5" fontWeight={700} fill="#48677d" fontFamily={MONO}>
-        {carries[0]}
-      </text>
-      <line x1="40" y1={carryY} x2="48" y2={carryY} stroke={carries[0] ? TEAL : IDLE} strokeWidth="2.2" />
-
-      {xs.map((x, i) => {
-        const cx = x + blockW / 2;
-        const ai = (a >> i) & 1;
-        const bi = (b >> i) & 1;
-        const si = sums[i];
-        const ci = carries[i];
-        const co = carries[i + 1];
+    <svg viewBox="0 0 806 230" className="h-auto w-full" role="img" aria-label="4-bit ripple-carry adder block diagram">
+      {stages.map((st) => {
+        const X = 56 + st.i * 182;
         return (
-          <g key={i}>
-            {/* FA block */}
-            <rect x={x} y={top} width={blockW} height={h} rx="13" fill={co ? '#f1fbfa' : '#ffffff'} stroke={GATE} strokeWidth="2" />
-            <line
-              x1={x + 10}
-              y1={carryY}
-              x2={x + blockW - 10}
-              y2={carryY}
-              stroke="#d6e0e8"
-              strokeWidth="1.6"
-              strokeDasharray="3 5"
-            />
-            <text x={cx} y={top - 28} textAnchor="middle" fontSize="9.5" fontWeight={700} fill="#69879d" fontFamily={MONO}>
-              A{i}
+          <g key={st.i}>
+            {/* A input badge */}
+            <text x={X + 34} y="14" textAnchor="middle" fontSize="10.5" fontWeight={700} fill="#48677d" fontFamily={MONO}>
+              A{st.i}
             </text>
-            <text x={cx + 48} y={top - 28} textAnchor="middle" fontSize="9.5" fontWeight={700} fill="#69879d" fontFamily={MONO}>
-              B{i}
-            </text>
-
-            {/* A_i and B_i badges + wires down into the block */}
             <rect
-              x={cx - 35}
-              y={top - 42}
-              width="26"
+              x={X + 20}
+              y="20"
+              width="28"
               height="22"
               rx="6"
-              fill={ai ? BLUE : '#ffffff'}
-              stroke={ai ? BLUE : '#c7d5df'}
-              strokeWidth="1.3"
+              fill={st.a ? ORANGE : '#ffffff'}
+              stroke={st.a ? ORANGE : '#c7d5df'}
+              strokeWidth="1.2"
             />
             <text
-              x={cx - 22}
-              y={top - 27}
+              x={X + 34}
+              y="35.5"
               textAnchor="middle"
               fontSize="11.5"
               fontWeight={700}
-              fill={ai ? '#ffffff' : '#48677d'}
+              fill={st.a ? '#ffffff' : '#48677d'}
               fontFamily={MONO}
             >
-              {ai}
+              {st.a}
             </text>
             <line
-              x1={cx - 22}
-              y1={top - 20}
-              x2={cx - 22}
-              y2={top}
-              stroke={ai ? BLUE : IDLE}
-              strokeWidth={ai ? 2.6 : 2}
-              strokeLinecap="round"
+              x1={X + 34}
+              y1="42"
+              x2={X + 34}
+              y2="62"
+              stroke={st.a ? ORANGE : WIRE_OFF}
+              strokeWidth={st.a ? 2.4 : 1.6}
             />
+
+            {/* B input badge */}
+            <text x={X + 102} y="14" textAnchor="middle" fontSize="10.5" fontWeight={700} fill="#48677d" fontFamily={MONO}>
+              B{st.i}
+            </text>
             <rect
-              x={cx + 9}
-              y={top - 42}
-              width="26"
+              x={X + 88}
+              y="20"
+              width="28"
               height="22"
               rx="6"
-              fill={bi ? BLUE : '#ffffff'}
-              stroke={bi ? BLUE : '#c7d5df'}
-              strokeWidth="1.3"
+              fill={st.b ? ORANGE : '#ffffff'}
+              stroke={st.b ? ORANGE : '#c7d5df'}
+              strokeWidth="1.2"
             />
             <text
-              x={cx + 22}
-              y={top - 27}
+              x={X + 102}
+              y="35.5"
               textAnchor="middle"
               fontSize="11.5"
               fontWeight={700}
-              fill={bi ? '#ffffff' : '#48677d'}
+              fill={st.b ? '#ffffff' : '#48677d'}
               fontFamily={MONO}
             >
-              {bi}
+              {st.b}
             </text>
             <line
-              x1={cx + 22}
-              y1={top - 20}
-              x2={cx + 22}
-              y2={top}
-              stroke={bi ? BLUE : IDLE}
-              strokeWidth={bi ? 2.6 : 2}
-              strokeLinecap="round"
+              x1={X + 102}
+              y1="42"
+              x2={X + 102}
+              y2="62"
+              stroke={st.b ? ORANGE : WIRE_OFF}
+              strokeWidth={st.b ? 2.4 : 1.6}
             />
 
-            <text x={cx} y={top + 30} textAnchor="middle" fontSize="13" fontWeight={700} fill={INK_TEXT} fontFamily={MONO}>
-              FA{i}
+            {/* full-adder stage block */}
+            <rect
+              x={X}
+              y="62"
+              width="136"
+              height="96"
+              rx="12"
+              fill={st.cout ? '#fff4ee' : '#ffffff'}
+              stroke={st.cout ? ORANGE : '#c7d1da'}
+              strokeWidth={st.cout ? 2 : 1.5}
+            />
+            <text x={X + 68} y="88" textAnchor="middle" fontSize="15" fontWeight={700} fill={INK} fontFamily={MONO}>
+              FA{st.i}
             </text>
-            <text x={cx} y={top + 44} textAnchor="middle" fontSize="7.8" fill="#8ba0b1" fontFamily={MONO}>
-              Ci={ci} → Co={co}
+            <text x={X + 68} y="104" textAnchor="middle" fontSize="9" fontWeight={600} fill="#69879d" fontFamily={MONO}>
+              A{st.i} + B{st.i} + C{st.i}
+            </text>
+            <text
+              x={X + 68}
+              y="132"
+              textAnchor="middle"
+              fontSize="10.5"
+              fontWeight={700}
+              fill={st.cout ? '#c84016' : '#8fa4b5'}
+              fontFamily={MONO}
+            >
+              Co = {st.cout}
             </text>
 
             {/* sum output */}
             <line
-              x1={cx}
-              y1={top + h}
-              x2={cx}
-              y2={sumY - 11}
-              stroke={si ? ORANGE : IDLE}
-              strokeWidth={si ? 2.7 : 2}
-              strokeLinecap="round"
+              x1={X + 68}
+              y1="158"
+              x2={X + 68}
+              y2="182"
+              stroke={st.sum ? ORANGE : WIRE_OFF}
+              strokeWidth={st.sum ? 2.4 : 1.6}
             />
+            <text x={X + 48} y="198" textAnchor="end" fontSize="10.5" fontWeight={700} fill="#48677d" fontFamily={MONO}>
+              S{st.i}
+            </text>
             <rect
-              x={cx - 14}
-              y={sumY - 11}
+              x={X + 54}
+              y="182"
               width="28"
-              height="22"
-              rx="6"
-              fill={si ? ORANGE : '#ffffff'}
-              stroke={si ? ORANGE : '#c7d5df'}
+              height="24"
+              rx="7"
+              fill={st.sum ? ORANGE : '#ffffff'}
+              stroke={st.sum ? ORANGE : '#c7d5df'}
               strokeWidth="1.3"
             />
             <text
-              x={cx}
-              y={sumY + 4}
+              x={X + 68}
+              y="198.5"
               textAnchor="middle"
               fontSize="12"
               fontWeight={700}
-              fill={si ? '#ffffff' : '#48677d'}
+              fill={st.sum ? '#ffffff' : '#48677d'}
               fontFamily={MONO}
             >
-              {si}
-            </text>
-            <text x={cx} y={sumY + 25} textAnchor="middle" fontSize="9" fontWeight={700} fill="#69879d" fontFamily={MONO}>
-              S{i}
+              {st.sum}
             </text>
 
-            {/* carry out badge between blocks */}
-            {i < 3 ? (
+            {/* carry-in wire (from previous stage or C0 = 0) */}
+            {st.i === 0 ? (
               <>
-                <text x={x + blockW + 14} y="111" textAnchor="middle" fontSize="8.6" fontWeight={700} fill="#69879d" fontFamily={MONO}>
-                  C{i + 1}
+                <line x1="8" y1="110" x2="56" y2="110" stroke={WIRE_OFF} strokeWidth="1.8" />
+                <text x="30" y="98" textAnchor="middle" fontSize="9.5" fontWeight={700} fill="#69879d" fontFamily={MONO}>
+                  C0 = 0
                 </text>
-                <line
-                  x1={x + blockW}
-                  y1={carryY}
-                  x2={x + blockW + 3}
-                  y2={carryY}
-                  stroke={co ? TEAL : IDLE}
-                  strokeWidth={co ? 2.5 : 2}
-                />
-                <rect
-                  x={x + blockW + 3}
-                  y={carryY - 11}
-                  width="22"
-                  height="22"
-                  rx="6"
-                  fill={co ? TEAL : '#ffffff'}
-                  stroke={co ? TEAL : '#c7d5df'}
-                  strokeWidth="1.3"
-                />
-                <text
-                  x={x + blockW + 14}
-                  y={carryY + 4}
-                  textAnchor="middle"
-                  fontSize="11.5"
-                  fontWeight={700}
-                  fill={co ? '#ffffff' : '#48677d'}
-                  fontFamily={MONO}
-                >
-                  {co}
-                </text>
-                <line
-                  x1={x + blockW + 25}
-                  y1={carryY}
-                  x2={x + blockW + 28}
-                  y2={carryY}
-                  stroke={co ? TEAL : IDLE}
-                  strokeWidth={co ? 2.5 : 2}
-                />
               </>
             ) : (
               <>
-                <text x={x + blockW + 25} y="111" textAnchor="middle" fontSize="8.6" fontWeight={700} fill="#69879d" fontFamily={MONO}>
-                  C4
-                </text>
                 <line
-                  x1={x + blockW}
-                  y1={carryY}
-                  x2={x + blockW + 12}
-                  y2={carryY}
-                  stroke={co ? TEAL : IDLE}
-                  strokeWidth={co ? 2.5 : 2}
+                  x1={X - 46}
+                  y1="110"
+                  x2={X - 6}
+                  y2="110"
+                  stroke={st.cin ? ORANGE : '#9bb1c2'}
+                  strokeWidth={st.cin ? 3.2 : 1.8}
                 />
-                {co ? <circle cx={x + blockW + 25} cy={carryY} r="16" fill={TEAL} opacity="0.18" /> : null}
-                <rect
-                  x={x + blockW + 13}
-                  y={carryY - 11}
-                  width="24"
-                  height="22"
-                  rx="6"
-                  fill={co ? TEAL : '#ffffff'}
-                  stroke={co ? TEAL : '#c7d5df'}
-                  strokeWidth="1.3"
+                <polygon
+                  points={`${X - 10},104 ${X - 10},116 ${X - 1},110`}
+                  fill={st.cin ? ORANGE : '#9bb1c2'}
                 />
                 <text
-                  x={x + blockW + 25}
-                  y={carryY + 4}
+                  x={X - 23}
+                  y="99"
                   textAnchor="middle"
-                  fontSize="11.5"
+                  fontSize="9.5"
                   fontWeight={700}
-                  fill={co ? '#ffffff' : '#48677d'}
+                  fill={st.cin ? '#c84016' : '#69879d'}
                   fontFamily={MONO}
                 >
-                  {co}
+                  C{st.i} = {st.cin}
                 </text>
               </>
             )}
@@ -697,74 +567,274 @@ function RippleSvg({ a, b, sums, carries }: { a: number; b: number; sums: number
         );
       })}
 
-      {/* legend inside drawing */}
-      <text x="300" y="238" textAnchor="middle" fontSize="9" fill="#69879d">
-        {L('进位从 FA0 向 FA3 逐级传递：Ci+1 = AiBi + Ci(Ai⊕Bi)', 'Carry ripples from FA0 to FA3: Ci+1 = AiBi + Ci(Ai⊕Bi)', 'キャリーは FA0 から FA3 へ順に伝播：Ci+1 = AiBi + Ci(Ai⊕Bi)', '캐리는 FA0에서 FA3으로 전파: Ci+1 = AiBi + Ci(Ai⊕Bi)')}
+      {/* final carry out */}
+      <line
+        x1="738"
+        y1="110"
+        x2="764"
+        y2="110"
+        stroke={finalCarry ? ORANGE : '#9bb1c2'}
+        strokeWidth={finalCarry ? 3.2 : 1.8}
+      />
+      <polygon points="760,104 760,116 769,110" fill={finalCarry ? ORANGE : '#9bb1c2'} />
+      <text x="777" y="88" textAnchor="middle" fontSize="11" fontWeight={700} fill={INK} fontFamily={MONO}>
+        C4
       </text>
+      <rect
+        x="764"
+        y="98"
+        width="26"
+        height="24"
+        rx="7"
+        fill={finalCarry ? ORANGE : '#ffffff'}
+        stroke={finalCarry ? ORANGE : '#c7d5df'}
+        strokeWidth="1.3"
+      />
+      <text
+        x="777"
+        y="114.5"
+        textAnchor="middle"
+        fontSize="12"
+        fontWeight={700}
+        fill={finalCarry ? '#ffffff' : '#48677d'}
+        fontFamily={MONO}
+      >
+        {finalCarry}
+      </text>
+      <text x="6" y="224" fontSize="9.5" fontWeight={600} fill="#8fa4b5" fontFamily={MONO}>
+        LSB
+      </text>
+      <text x="794" y="224" textAnchor="end" fontSize="9.5" fontWeight={600} fill="#8fa4b5" fontFamily={MONO}>
+        MSB
+      </text>
+      <title>{L('4 位行波进位加法器', '4-bit ripple-carry adder', '4ビットリップルキャリー加算器', '4비트 리플 캐리 가산기')}</title>
     </svg>
   );
 }
 
-const INK_TEXT = '#0c1a26';
+function BitTile({
+  label,
+  value,
+  tone,
+  onClick,
+}: {
+  label: string;
+  value: Bit;
+  tone: 'logic' | 'current';
+  onClick: () => void;
+}) {
+  const on = value === 1;
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={on}
+      aria-label={label}
+      className={cn(
+        'flex flex-col items-center rounded-lg border px-1 py-1.5 transition-all active:scale-95',
+        on
+          ? tone === 'logic'
+            ? 'border-transparent bg-logic text-white shadow-sm'
+            : 'border-transparent bg-current text-white shadow-sm'
+          : 'border-ink/15 bg-white text-ink/55 hover:border-ink/35',
+      )}
+    >
+      <span className="font-mono text-[9.5px] font-bold leading-none opacity-85">{label}</span>
+      <span className="mt-1 font-mono text-base font-bold leading-none">{value}</span>
+    </button>
+  );
+}
+
+function NumberControl({
+  name,
+  value,
+  onChange,
+  tone,
+}: {
+  name: string;
+  value: number;
+  onChange: (v: number) => void;
+  tone: 'logic' | 'current';
+}) {
+  const L = useL();
+  const accent = tone === 'logic' ? 'text-logic' : 'text-current';
+  const stepBtn =
+    'flex h-8 w-8 items-center justify-center rounded-lg border border-ink/12 bg-white text-ink/70 transition-colors hover:border-ink/30 hover:text-ink disabled:cursor-not-allowed disabled:opacity-35';
+  return (
+    <div className="rounded-xl border border-ink/10 bg-white/85 p-3">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-baseline gap-2">
+          <span className={cn('font-mono text-sm font-extrabold', accent)}>{name}</span>
+          <span className="font-mono text-[11px] text-ink/50">{toBits(value, 4)}₂</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            className={stepBtn}
+            onClick={() => onChange(Math.max(0, value - 1))}
+            disabled={value <= 0}
+            aria-label={`${name} − 1`}
+          >
+            <Minus className="h-3.5 w-3.5" />
+          </button>
+          <span className="w-7 text-center font-mono text-lg font-bold leading-none text-ink">{value}</span>
+          <button
+            type="button"
+            className={stepBtn}
+            onClick={() => onChange(Math.min(15, value + 1))}
+            disabled={value >= 15}
+            aria-label={`${name} + 1`}
+          >
+            <Plus className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      </div>
+      <div className="mt-2.5 grid grid-cols-4 gap-1.5">
+        {[3, 2, 1, 0].map((bit) => (
+          <BitTile
+            key={bit}
+            label={`${name}${bit}`}
+            value={(((value >> bit) & 1) as Bit)}
+            tone={tone}
+            onClick={() => onChange(value ^ (1 << bit))}
+          />
+        ))}
+      </div>
+      <input
+        type="range"
+        min={0}
+        max={15}
+        step={1}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className={cn('mt-2.5', tone === 'logic' && 'range-logic', tone === 'current' && 'range-teal')}
+        aria-label={L(`${name} 的数值（0–15）`, `${name} value (0–15)`, `${name} の値（0–15）`, `${name} 값 (0–15)`)}
+      />
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Truth table                                                         */
+/* ------------------------------------------------------------------ */
+
+function TruthTable({ mode, a, b, cin }: { mode: AdderMode; a: Bit; b: Bit; cin: Bit }) {
+  const L = useL();
+  const full = mode === 'full';
+  const rows = Array.from({ length: full ? 8 : 4 }, (_, k) => {
+    const ra = full ? ((k >> 2) & 1) : ((k >> 1) & 1);
+    const rb = full ? ((k >> 1) & 1) : (k & 1);
+    const rc = full ? (k & 1) : 0;
+    const res = full ? fullAdd(ra, rb, rc) : { p: 0 as Bit, ...halfAdd(ra, rb) };
+    const current = ra === a && rb === b && (!full || rc === cin);
+    return { ra, rb, rc, ...res, current };
+  });
+
+  const th = 'px-2 pb-2 font-semibold';
+  const td = 'border-t border-ink/[0.07] px-2 py-1.5';
+
+  return (
+    <div className="overflow-x-auto">
+      <table className={cn('w-full border-separate border-spacing-0 text-center font-mono text-[11px]', full ? 'min-w-[480px]' : 'min-w-[320px]')}>
+        <thead>
+          <tr className="text-[10px] uppercase tracking-wider text-ink/45">
+            <th className={th}>A</th>
+            <th className={th}>B</th>
+            {full ? <th className={th}>Cin</th> : null}
+            {full ? <th className={cn(th, 'text-logic-dark/70')}>P = A⊕B</th> : null}
+            <th className={cn(th, 'text-signal-dark/70')}>S</th>
+            <th className={cn(th, 'text-logic-dark/70')}>Co</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r, k) => (
+            <tr key={k} className={cn(r.current && 'bg-signal-soft/70')}>
+              <td className={cn(td, 'relative font-semibold', r.current ? 'text-signal-dark' : 'text-ink/65')}>
+                {r.current ? <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[9px]">●</span> : null}
+                {r.ra}
+              </td>
+              <td className={cn(td, r.current ? 'font-bold text-ink' : 'text-ink/65')}>{r.rb}</td>
+              {full ? <td className={cn(td, r.current ? 'font-bold text-ink' : 'text-ink/65')}>{r.rc}</td> : null}
+              {full ? (
+                <td className={td}>
+                  <BitCell on={r.p === 1} tone="logic">
+                    {r.p}
+                  </BitCell>
+                </td>
+              ) : null}
+              <td className={td}>
+                <BitCell on={r.s === 1} tone="signal">
+                  {r.s}
+                </BitCell>
+              </td>
+              <td className={td}>
+                <BitCell on={r.c === 1} tone="logic">
+                  {r.c}
+                </BitCell>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="mt-2 text-[10.5px] leading-relaxed text-ink/45">
+        {full
+          ? L(
+              '高亮行 = 当前 A、B、Cin 组合；P 列是中间节点 A⊕B，S = P⊕Cin，Co = AB + Cin·P。',
+              'Highlighted row = current A, B, Cin; P is the intermediate node A⊕B, S = P⊕Cin and Co = AB + Cin·P.',
+              'ハイライト行 = 現在の A、B、Cin。P 列は中間ノード A⊕B で、S = P⊕Cin、Co = AB + Cin·P です。',
+              '강조된 행 = 현재 A, B, Cin. P 열은 중간 노드 A⊕B이며 S = P⊕Cin, Co = AB + Cin·P입니다.',
+            )
+          : L(
+              '高亮行 = 当前 A、B 组合：S 只在 A、B 不同时为 1，Co 只在 A、B 同时为 1 时为 1。',
+              'Highlighted row = current A, B: S is 1 only when A and B differ, Co is 1 only when both are 1.',
+              'ハイライト行 = 現在の A、B。S は A と B が異なるときだけ 1、Co は両方が 1 のときだけ 1 になります。',
+              '강조된 행 = 현재 A, B. S는 A와 B가 다를 때만 1이고, Co는 둘 다 1일 때만 1입니다.',
+            )}
+      </p>
+    </div>
+  );
+}
 
 /* ------------------------------------------------------------------ */
 /* Main lab                                                            */
 /* ------------------------------------------------------------------ */
 
-export function AdderLab(_props: LabProps) {
+const PRESETS: { a: number; b: number }[] = [
+  { a: 9, b: 7 },
+  { a: 15, b: 1 },
+  { a: 8, b: 8 },
+  { a: 6, b: 3 },
+];
+
+export default function AdderLab(_props: LabProps) {
   const L = useL();
-  const [tab, setTab] = useState<'bit' | 'ripple'>('bit');
-  // 1-bit adder
-  const [mode, setMode] = useState<'half' | 'full'>('full');
-  const [a1, setA1] = useState(true);
-  const [b1, setB1] = useState(true);
-  const [c1, setC1] = useState(false);
-  // 4-bit ripple adder
+  const [mode, setMode] = useState<AdderMode>('half');
+  const [a, setA] = useState(true);
+  const [b, setB] = useState(false);
+  const [cin, setCin] = useState(true);
   const [a4, setA4] = useState(9);
   const [b4, setB4] = useState(7);
 
-  const aBit: Bit = a1 ? 1 : 0;
-  const bBit: Bit = b1 ? 1 : 0;
-  const cBit: Bit = mode === 'full' && c1 ? 1 : 0;
-  const p1 = aBit ^ bBit;
-  const sum1 = (p1 ^ cBit) as Bit;
-  const co1 = ((aBit & bBit) | (cBit & p1)) as Bit;
+  const full = mode === 'full';
+  const aBit: Bit = a ? 1 : 0;
+  const bBit: Bit = b ? 1 : 0;
+  const cinBit: Bit = full ? (cin ? 1 : 0) : 0;
+  const res = full ? fullAdd(aBit, bBit, cinBit) : { p: 0 as Bit, ...halfAdd(aBit, bBit) };
+  const sum = res.s;
+  const cout = res.c;
+  const p = res.p;
 
-  const sums: number[] = [];
-  const carries: number[] = [0];
-  let carry = 0;
-  for (let i = 0; i < 4; i++) {
-    const ai = (a4 >> i) & 1;
-    const bi = (b4 >> i) & 1;
-    const si = ai ^ bi ^ carry;
-    const co = (ai & bi) | (carry & (ai ^ bi));
-    sums.push(si);
-    carries.push(co);
-    carry = co;
-  }
+  const stages = rippleStages(a4, b4);
+  const carry4 = stages[3].cout;
+  const sum4 = (a4 + b4) & 15;
   const total = a4 + b4;
-  const resultBits = `${carries[4]}${[...sums].reverse().join('')}`;
-
-  const rows =
-    mode === 'half'
-      ? [0, 1, 2, 3].map((k) => {
-          const a = (k >> 1) & 1;
-          const b = k & 1;
-          return { a, b, c: null as number | null, s: a ^ b, co: a & b, idx: k };
-        })
-      : Array.from({ length: 8 }, (_, k) => {
-          const a = (k >> 2) & 1;
-          const b = (k >> 1) & 1;
-          const c = k & 1;
-          return { a, b, c: c as number | null, s: a ^ b ^ c, co: (a & b) | (c & (a ^ b)), idx: k };
-        });
-  const currentIdx = mode === 'half' ? aBit * 2 + bBit : aBit * 4 + bBit * 2 + cBit;
+  const totalBits = toBits(total, 5);
 
   const reset = () => {
-    setMode('full');
-    setA1(true);
-    setB1(true);
-    setC1(false);
+    setMode('half');
+    setA(true);
+    setB(false);
+    setCin(true);
     setA4(9);
     setB4(7);
   };
@@ -774,23 +844,16 @@ export function AdderLab(_props: LabProps) {
       {/* header */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/10 bg-gradient-to-r from-paper-100 via-paper-50 to-white px-4 py-3.5 sm:px-5">
         <div className="min-w-0">
-          <div className="eyebrow">
-            {L('加法器 · 半加器 / 全加器 / 行波进位', 'Adders · half, full & ripple-carry', '加算器 · 半加算器 / 全加算器 / リップルキャリー', '가산기 · 반가산기 / 전가산기 / 리플 캐리')}
-          </div>
+          <div className="eyebrow">{L('半加器 / 全加器 · 组合逻辑加法', 'Half & full adders · combinational addition', '半加算器・全加算器 · 組合せ論理の加算', '반가산기 / 전가산기 · 조합 논리 덧셈')}</div>
           <h3 className="mt-1 font-display text-xl font-bold leading-tight tracking-tight text-ink sm:text-2xl">
-            {L(
-              '把二进制加法拆成异或、与、或三个动作',
-              'Binary addition, broken down into XOR, AND and OR',
-              '2進数の足し算を XOR・AND・OR の3つに分解',
-              '2진수 덧셈을 XOR, AND, OR 세 동작으로 분해',
-            )}
+            {L('把二进制位相加：求和 S 与进位 Co', 'Add binary bits: sum S and carry Co', '2進ビットを加算し、和 S と桁上げ Co を生成', '2진 비트를 더해 합 S와 캐리 Co 생성')}
           </h3>
-          <p className="mt-1 text-xs leading-relaxed text-ink/55">
+          <p className="mt-1 max-w-3xl text-xs leading-relaxed text-ink/55">
             {L(
-              '切换输入，观察门级电路里的连线如何变亮；再切到 4 位行波进位，看进位怎样一位一位传下去。',
-              'Flip the inputs and watch the wires light up; then switch to the 4-bit ripple adder to follow each carry down the chain.',
-              '入力を切り替えてゲート回路の配線が光る様子を観察し、4ビットのリップルキャリーで桁上がりの伝わり方を見てみましょう。',
-              '입력을 바꾸며 게이트 회로의 배선이 켜지는 모습을 보고, 4비트 리플 캐리에서 올림이 전달되는 과정을 따라가 보세요.',
+              'S 是本位和（输入中 1 的个数为奇数时 S = 1），Co 是向高位的进位（至少两个输入为 1 时 Co = 1）。全加器多了一个进位输入 Cin，因此可以把多个全加器串联起来做多位加法。',
+              'S is the sum bit (1 when an odd number of inputs are 1) and Co is the carry to the next bit (1 when at least two inputs are 1). A full adder adds a carry-in Cin, so full adders can be chained into multi-bit adders.',
+              'S は本位の和（入力の 1 が奇数個のとき 1）、Co は上位への桁上げ（2 つ以上の入力が 1 のとき 1）です。全加算器は桁上げ入力 Cin を持つため、多ビット加算器へ連結できます。',
+              'S는 본위 합(입력 중 1의 개수가 홀수일 때 1)이고 Co는 윗자리로의 캐리(입력 중 두 개 이상이 1일 때 1)입니다. 전가산기는 캐리 입력 Cin이 있어 여러 개를 연결해 다비트 가산기를 만들 수 있습니다.',
             )}
           </p>
         </div>
@@ -805,340 +868,329 @@ export function AdderLab(_props: LabProps) {
       </div>
 
       <div className="grid gap-4 bg-paper-50 p-4 sm:p-5 lg:grid-cols-12">
-        {/* tabs */}
+        {/* mode switcher */}
         <div className="flex flex-wrap items-center justify-between gap-2 lg:col-span-12">
           <Segmented
-            value={tab}
-            onChange={setTab}
+            value={mode}
+            onChange={setMode}
             options={[
-              { value: 'bit', label: L('1 位半加器 / 全加器', '1-bit half / full adder', '1ビット半加算器・全加算器', '1비트 반가산기 / 전가산기') },
-              { value: 'ripple', label: L('4 位行波进位加法器', '4-bit ripple-carry adder', '4ビットリップルキャリー加算器', '4비트 리플 캐리 가산기') },
+              { value: 'half', label: L('半加器 · 2 输入', 'Half adder · 2 inputs', '半加算器 · 2入力', '반가산기 · 2입력') },
+              { value: 'full', label: L('全加器 · 含 Cin', 'Full adder · with Cin', '全加算器 · Cin 付き', '전가산기 · Cin 포함') },
             ]}
           />
-          <span className="text-[11px] text-ink/45">
-            {tab === 'bit'
-              ? L('单比特运算 + 门级原理图', 'Single-bit arithmetic + gate-level schematic', '1ビット演算＋ゲート回路図', '1비트 연산 + 게이트 회로도')
-              : L('把 4 个全加器串成一条进位链', 'Four full adders chained into one carry path', '4つの全加算器をキャリーで直列接続', '4개의 전가산기를 하나의 캐리 경로로 연결')}
+          <span className="font-mono text-[11px] text-ink/45">
+            {full ? 'A + B + Cin → S, Co' : 'A + B → S, Co'}
           </span>
         </div>
 
-        {tab === 'bit' ? (
-          <>
-            {/* ---------------- left: schematic ---------------- */}
-            <div className="lg:col-span-7">
-              <section className="rounded-2xl border border-ink/10 bg-white/75 p-4">
-                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                  <h4 className="text-[13px] font-bold text-ink">
-                    {mode === 'half'
-                      ? L('半加器门级原理图', 'Half-adder gate schematic', '半加算器のゲート回路図', '반가산기 게이트 회로도')
-                      : L('全加器门级原理图', 'Full-adder gate schematic', '全加算器のゲート回路図', '전가산기 게이트 회로도')}
-                  </h4>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Segmented
-                      size="sm"
-                      value={mode}
-                      onChange={setMode}
-                      options={[
-                        { value: 'half', label: L('半加器', 'Half adder', '半加算器', '반가산기') },
-                        { value: 'full', label: L('全加器', 'Full adder', '全加算器', '전가산기') },
-                      ]}
-                    />
-                  </div>
-                </div>
-
-                {mode === 'half' ? (
-                  <HalfAdderSchematic a={aBit} b={bBit} s={sum1} co={co1} />
-                ) : (
-                  <FullAdderSchematic a={aBit} b={bBit} c={cBit} s={sum1} co={co1} />
-                )}
-
-                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[10.5px] text-ink/55">
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="inline-block h-1 w-5 rounded-full bg-signal" />
-                    {L('橙色亮线 = 逻辑 1', 'Bright orange wire = logic 1', '明るいオレンジ線 = 論理1', '밝은 주황 선 = 논리 1')}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="inline-block h-1 w-5 rounded-full bg-[#c3ced7]" />
-                    {L('灰色暗线 = 逻辑 0', 'Dim gray wire = logic 0', '薄いグレー線 = 論理0', '흐린 회색 선 = 논리 0')}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="inline-block h-2 w-2 rounded-full bg-signal" />
-                    {L('圆点 = 导线连接点（交叉无点不相连）', 'Dot = electrical junction (crossing without a dot is not connected)', '丸印 = 接続点（点のない交差は非接続）', '점 = 전기적 접속점 (점 없는 교차는 비접속)')}
-                  </span>
-                </div>
-              </section>
+        {/* ---------------- left: schematic ---------------- */}
+        <div className="space-y-4 lg:col-span-7">
+          <section className="rounded-2xl border border-ink/10 bg-white/75 p-4">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <h4 className="text-[13px] font-bold text-ink">
+                {full
+                  ? L('门级原理图：两个异或门 + 两个与门 + 一个或门', 'Gate-level schematic: 2 XOR + 2 AND + 1 OR', 'ゲート回路図：XOR 2 個 + AND 2 個 + OR 1 個', '게이트 회로도: XOR 2개 + AND 2개 + OR 1개')
+                  : L('门级原理图：一个异或门 + 一个与门', 'Gate-level schematic: 1 XOR + 1 AND', 'ゲート回路図：XOR 1 個 + AND 1 個', '게이트 회로도: XOR 1개 + AND 1개')}
+              </h4>
+              <StatusPill tone={sum || cout ? 'good' : 'neutral'}>
+                S = {sum} · Co = {cout}
+              </StatusPill>
             </div>
-
-            {/* ---------------- right: controls ---------------- */}
-            <div className="space-y-4 lg:col-span-5">
-              <section className="rounded-2xl border border-ink/10 bg-white/75 p-4">
-                <h4 className="text-[13px] font-bold text-ink">
-                  {mode === 'half'
-                    ? L('输入 A、B', 'Inputs A, B', '入力 A、B', '입력 A, B')
-                    : L('输入 A、B 与低位进位 Cin', 'Inputs A, B and carry-in Cin', '入力 A、B と下位からのキャリー Cin', '입력 A, B와 하위 올림 Cin')}
-                </h4>
-                <div className="mt-3 flex gap-2">
-                  <BitToggle label="A" level={aBit} tone="logic" onClick={() => setA1(!a1)} />
-                  <BitToggle label="B" level={bBit} tone="logic" onClick={() => setB1(!b1)} />
-                  {mode === 'full' ? (
-                    <BitToggle label="Cin" level={cBit} tone="teal" onClick={() => setC1(!c1)} />
-                  ) : null}
-                </div>
-                {mode === 'half' ? (
-                  <div className="mt-2.5">
-                    <StatusPill tone="info">
-                      {L('半加器只把 A、B 两位相加，没有低位进位输入', 'A half adder adds only A and B — there is no carry-in', '半加算器は A、B のみを加算し、下位からのキャリー入力はありません', '반가산기는 A, B만 더하며 하위 올림 입력이 없습니다')}
-                    </StatusPill>
-                  </div>
-                ) : (
-                  <p className="mt-2.5 text-[11px] leading-relaxed text-ink/55">
-                    {L(
-                      '全加器 = 两个半加器 + 一个或门：第一个异或算 A⊕B，第二个异或再加上 Cin；两路进位用或门合并。',
-                      'Full adder = two half adders + an OR gate: the first XOR forms A⊕B, the second adds Cin, and the OR gate merges the two carries.',
-                      '全加算器 = 半加算器2つ + ORゲート：1つ目のXORで A⊕B を作り、2つ目のXORで Cin を加え、2つのキャリーをORでまとめます。',
-                      '전가산기 = 반가산기 2개 + OR 게이트: 첫 XOR로 A⊕B를 만들고, 둘째 XOR로 Cin을 더하며, OR 게이트가 두 올림을 합칩니다.',
-                    )}
-                  </p>
-                )}
-              </section>
-
-              <section className="rounded-2xl border border-ink/10 bg-white/75 p-4">
-                <h4 className="text-[13px] font-bold text-ink">{L('输出与逻辑表达式', 'Outputs & logic expressions', '出力と論理式', '출력과 논리식')}</h4>
-                <div className="mt-3 grid grid-cols-2 gap-2.5">
-                  <OutputTile label="S" level={sum1} color={ORANGE} sub={L('本位和', 'Sum bit', '和', '합')} />
-                  <OutputTile label="Co" level={co1} color={TEAL} sub={L('向高位的进位', 'Carry to next bit', '上位へのキャリー', '상위 비트로의 올림')} />
-                </div>
-
-                <div className="mt-3 rounded-xl border border-ink/10 bg-ink/[0.03] p-3">
-                  {mode === 'half' ? (
-                    <div className="font-mono text-[12.5px] font-bold leading-relaxed text-ink">
-                      <div>
-                        S = A ⊕ B = {aBit} ⊕ {bBit} ={' '}
-                        <span className="text-signal-dark">{sum1}</span>
-                      </div>
-                      <div className="mt-1">
-                        Co = A · B = {aBit} · {bBit} ={' '}
-                        <span className="text-current-dark">{co1}</span>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="font-mono text-[12.5px] font-bold leading-relaxed text-ink">
-                      <div>
-                        S = A ⊕ B ⊕ Cin = {aBit} ⊕ {bBit} ⊕ {cBit} ={' '}
-                        <span className="text-signal-dark">{sum1}</span>
-                      </div>
-                      <div className="mt-1">
-                        Co = AB + Cin(A ⊕ B) = {aBit}·{bBit} + {cBit}·({aBit}⊕{bBit}) ={' '}
-                        <span className="text-current-dark">{co1}</span>
-                      </div>
-                      <div className="mt-1.5 text-[10.5px] font-medium text-ink/50">
-                        A ⊕ B = {p1} · AB = {aBit & bBit} · Cin(A ⊕ B) = {cBit & p1}
-                      </div>
-                    </div>
-                  )}
-                  <p className="mt-2 text-[11px] leading-relaxed text-ink/55">
-                    {mode === 'half'
-                      ? L(
-                          'S 记录本位相加的结果，Co 表示“两个 1 相加满了 2”，需要向高位进 1。',
-                          'S is the sum bit; Co says “two ones make 2”, so a 1 must be carried to the next higher bit.',
-                          'S は和のビット、Co は「1が2つで2になった」ため上位へ1を繰り上げることを表します。',
-                          'S는 합 비트이고, Co는 1이 둘이라 2가 되어 상위 비트로 1을 올려야 함을 나타냅니다.',
-                        )
-                      : L(
-                          '也可看成两个半加器级联：AB 与 Cin(A⊕B) 不可能同时为 1，最后用或门合并成 Co。',
-                          'It is two half adders in cascade: AB and Cin(A⊕B) can never both be 1, and an OR gate merges them into Co.',
-                          '半加算器2段と見ることもできます。AB と Cin(A⊕B) が同時に1になることはなく、ORゲートで Co にまとめます。',
-                          '반가산기 두 개를 직렬로 본 구조입니다. AB와 Cin(A⊕B)는 동시에 1이 될 수 없고, OR 게이트가 Co로 합칩니다.',
-                        )}
-                  </p>
-                </div>
-              </section>
+            {full ? <FullAdderSchematic a={a} b={b} cin={cin} /> : <HalfAdderSchematic a={a} b={b} />}
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[10.5px] text-ink/55">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="inline-block h-1 w-5 rounded-full" style={{ background: ORANGE }} />
+                {L('橙色线 = 逻辑 1', 'Orange wire = logic 1', 'オレンジ線 = 論理 1', '주황 선 = 논리 1')}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="inline-block h-1 w-5 rounded-full" style={{ background: WIRE_OFF }} />
+                {L('灰色线 = 逻辑 0', 'Grey wire = logic 0', '灰色線 = 論理 0', '회색 선 = 논리 0')}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="inline-block h-2.5 w-2.5 rounded-full bg-ink/40" />
+                {L('圆点 = 导线相连', 'Dot = connected junction', '点 = 接続された分岐', '점 = 연결된 분기')}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="inline-block h-1 w-5 rounded-full bg-current" />
+                {L('白隙 = 跨线不相连', 'White gap = wire crossing, not connected', '白い隙間 = 交差（非接続）', '흰 간격 = 교차(비연결)')}
+              </span>
             </div>
+          </section>
 
-            {/* ---------------- truth table ---------------- */}
-            <section className="rounded-2xl border border-ink/10 bg-white/75 p-4 lg:col-span-12">
-              <div className="mb-3">
+          {/* truth table */}
+          <section className="rounded-2xl border border-ink/10 bg-white/75 p-4">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
                 <h4 className="text-[13px] font-bold text-ink">
-                  {mode === 'half'
-                    ? L('半加器真值表', 'Half-adder truth table', '半加算器の真理値表', '반가산기 진리표')
-                    : L('全加器真值表', 'Full-adder truth table', '全加算器の真理値表', '전가산기 진리표')}
+                  {L('真值表（高亮行 = 当前输入）', 'Truth table (highlighted row = current inputs)', '真理値表（ハイライト行 = 現在の入力）', '진리표 (강조된 행 = 현재 입력)')}
                 </h4>
                 <p className="mt-0.5 text-[11px] text-ink/50">
-                  {L(
-                    '高亮行为当前输入；S 为奇数个 1 相加的结果（奇偶校验），Co 为两个及以上 1 相加的结果（多数表决）。',
-                    'The highlighted row is the current input; S is 1 for an odd number of ones (parity), Co is 1 for two or more ones (majority).',
-                    'ハイライト行が現在の入力です。S は1の個数が奇数なら1（パリティ）、Co は1が2個以上なら1（多数決）になります。',
-                    '강조된 행이 현재 입력입니다. S는 1의 개수가 홀수이면 1(패리티), Co는 1이 2개 이상이면 1(다수결)입니다.',
-                  )}
+                  {full
+                    ? L('全加器共 8 种输入组合；改变 A、B、Cin 观察 S 与 Co 如何跟随。', 'A full adder has 8 input combinations; change A, B, Cin and watch S and Co follow.', '全加算器には 8 通りの入力組合せがあります。A、B、Cin を変えて S と Co の変化を観察しましょう。', '전가산기는 8가지 입력 조합이 있습니다. A, B, Cin을 바꾸며 S와 Co의 변화를 관찰하세요.')
+                    : L('半加器共 4 种输入组合；改变 A、B 观察 S 与 Co 如何跟随。', 'A half adder has 4 input combinations; change A and B and watch S and Co follow.', '半加算器には 4 通りの入力組合せがあります。A、B を変えて S と Co の変化を観察しましょう。', '반가산기는 4가지 입력 조합이 있습니다. A, B를 바꾸며 S와 Co의 변화를 관찰하세요.')}
                 </p>
               </div>
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[460px] border-separate border-spacing-0 text-center font-mono text-[11px]">
-                  <thead>
-                    <tr className="text-[10px] uppercase tracking-wider text-ink/45">
-                      <th className="px-2 pb-2 font-semibold">A</th>
-                      <th className="px-2 pb-2 font-semibold">B</th>
-                      {mode === 'full' ? <th className="px-2 pb-2 font-semibold">Cin</th> : null}
-                      <th className="px-2 pb-2 font-semibold text-signal-dark/70">S</th>
-                      <th className="px-2 pb-2 font-semibold text-current-dark/70">Co</th>
-                      <th className="px-2 pb-2 font-semibold">Co S</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rows.map((row) => {
-                      const isCurrent = row.idx === currentIdx;
-                      const twoBit = `${row.co}${row.s}`;
-                      return (
-                        <tr key={row.idx} className={cn(isCurrent ? 'bg-signal-soft/70' : '')}>
-                          <td className="border-t border-ink/[0.07] px-2 py-1.5">{row.a}</td>
-                          <td className="border-t border-ink/[0.07] px-2 py-1.5">{row.b}</td>
-                          {mode === 'full' ? <td className="border-t border-ink/[0.07] px-2 py-1.5">{row.c}</td> : null}
-                          <td className="border-t border-ink/[0.07] px-2 py-1.5">
-                            {row.s === 1 ? (
-                              <span className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-signal text-[10px] font-bold text-white shadow-[0_2px_6px_-1px_rgba(238,91,43,0.6)]">
-                                1
-                              </span>
-                            ) : (
-                              <span className="text-ink/40">0</span>
-                            )}
-                          </td>
-                          <td className="border-t border-ink/[0.07] px-2 py-1.5">
-                            {row.co === 1 ? (
-                              <span className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-current text-[10px] font-bold text-white">
-                                1
-                              </span>
-                            ) : (
-                              <span className="text-ink/40">0</span>
-                            )}
-                          </td>
-                          <td className="border-t border-ink/[0.07] px-2 py-1.5">
-                            <span className={cn(isCurrent ? 'font-bold text-ink' : 'text-ink/55')}>{twoBit}</span>
-                            <span className="ml-1.5 text-[10px] text-ink/40">= {row.co * 2 + row.s}</span>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+              <StatusPill tone="neutral">
+                A={aBit} · B={bBit}
+                {full ? ` · Cin=${cinBit}` : ''}
+              </StatusPill>
+            </div>
+            <TruthTable mode={mode} a={aBit} b={bBit} cin={cinBit} />
+          </section>
+        </div>
+
+        {/* ---------------- right: controls & expressions ---------------- */}
+        <div className="space-y-4 lg:col-span-5">
+          <section className="rounded-2xl border border-ink/10 bg-white/75 p-4">
+            <h4 className="text-[13px] font-bold text-ink">{L('输入电平与输出指示', 'Inputs & output indicators', '入力レベルと出力表示', '입력 레벨과 출력 표시')}</h4>
+
+            <div className="mt-3">
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold text-ink/55">
+                  {L('输入位（点击翻转 0 / 1）', 'Input bits (click to flip 0 / 1)', '入力ビット（クリックで 0 / 1 反転）', '입력 비트 (클릭하여 0 / 1 반전)')}
+                </span>
+                <span className="font-mono text-[10.5px] text-ink/60">
+                  {full ? `A=${aBit} B=${bBit} Cin=${cinBit}` : `A=${aBit} B=${bBit}`}
+                </span>
               </div>
-            </section>
-          </>
-        ) : (
-          <>
-            {/* ---------------- ripple: inputs ---------------- */}
-            <div className="grid gap-3 sm:grid-cols-2 lg:col-span-12">
-              <NibbleInput name="A" value={a4} onChange={setA4} tone="logic" />
-              <NibbleInput name="B" value={b4} onChange={setB4} tone="teal" />
+              <div className="flex items-stretch gap-2">
+                <PinTile label="A" level={aBit} tone="signal" onClick={() => setA(!a)} />
+                <PinTile label="B" level={bBit} tone="logic" onClick={() => setB(!b)} />
+                {full ? <PinTile label="Cin" level={cin ? 1 : 0} tone="current" onClick={() => setCin(!cin)} /> : null}
+              </div>
+              {!full ? (
+                <p className="mt-2 text-[10.5px] leading-relaxed text-ink/45">
+                  {L(
+                    '半加器没有进位输入，只处理两个位的相加；需要接收低位进位时切换到全加器。',
+                    'A half adder has no carry-in and adds only two bits; switch to the full adder when a carry from a lower bit must be accepted.',
+                    '半加算器には桁上げ入力がなく 2 ビットだけを加算します。下位からの桁上げを受ける場合は全加算器に切り替えます。',
+                    '반가산기에는 캐리 입력이 없어 두 비트만 더합니다. 아랫자리 캐리를 받아야 하면 전가산기로 전환하세요.',
+                  )}
+                </p>
+              ) : null}
             </div>
 
-            {/* ---------------- ripple: diagram ---------------- */}
+            <div className="mt-4 border-t border-ink/[0.07] pt-3">
+              <div className="mb-2 text-[11px] font-semibold text-ink/55">
+                {L('输出（LED 亮 = 逻辑 1）', 'Outputs (LED on = logic 1)', '出力（LED 点灯 = 論理 1）', '출력 (LED 점등 = 논리 1)')}
+              </div>
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                <OutputTile
+                  label="S"
+                  level={sum}
+                  color={ORANGE}
+                  sub={L('本位和（Sum）', 'Sum bit', '本位の和（Sum）', '본위 합 (Sum)')}
+                />
+                <OutputTile
+                  label="Co"
+                  level={cout}
+                  color={BLUE}
+                  sub={L('向高位的进位（Carry out）', 'Carry out', '上位への桁上げ（Carry out）', '윗자리 캐리 (Carry out)')}
+                />
+              </div>
+            </div>
+          </section>
+
+          <section className="rounded-2xl border border-ink/10 bg-white/75 p-4">
+            <h4 className="text-[13px] font-bold text-ink">{L('逻辑表达式与实时代入', 'Boolean expressions & live substitution', '論理式とリアルタイム代入', '논리식과 실시간 대입')}</h4>
+
+            <div className="mt-3 space-y-2.5">
+              <div className="rounded-xl border border-ink/10 bg-ink/[0.03] p-3">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="font-mono text-[12.5px] font-bold text-ink">
+                    {full ? 'S = A ⊕ B ⊕ Cin' : 'S = A ⊕ B'}
+                  </span>
+                  <span className={cn('font-mono text-lg font-bold leading-none', sum ? 'text-signal-dark' : 'text-ink/35')}>S = {sum}</span>
+                </div>
+                <div className="mt-1.5 rounded-lg bg-white/85 px-2.5 py-1.5 font-mono text-[11.5px] leading-relaxed text-ink/70">
+                  {full
+                    ? `= ${aBit} ⊕ ${bBit} ⊕ ${cinBit} = ${p} ⊕ ${cinBit} = ${sum}`
+                    : `= ${aBit} ⊕ ${bBit} = ${sum}`}
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-ink/10 bg-ink/[0.03] p-3">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="font-mono text-[12.5px] font-bold text-ink">
+                    {full ? 'Co = AB + Cin·(A ⊕ B)' : 'Co = A·B'}
+                  </span>
+                  <span className={cn('font-mono text-lg font-bold leading-none', cout ? 'text-logic' : 'text-ink/35')}>Co = {cout}</span>
+                </div>
+                <div className="mt-1.5 rounded-lg bg-white/85 px-2.5 py-1.5 font-mono text-[11.5px] leading-relaxed text-ink/70">
+                  {full
+                    ? `= ${aBit}·${bBit} + ${cinBit}·(${aBit}⊕${bBit}) = ${aBit & bBit} + ${cinBit}·${p} = ${cout}`
+                    : `= ${aBit}·${bBit} = ${cout}`}
+                </div>
+              </div>
+            </div>
+
+            {full ? (
+              <div className="mt-3 grid grid-cols-3 gap-2">
+                {[
+                  { k: 'P = A⊕B', v: p, tone: 'text-logic' },
+                  { k: 'AB', v: aBit & bBit, tone: 'text-ink' },
+                  { k: 'Cin·P', v: cinBit & p, tone: 'text-current-dark' },
+                ].map((item) => (
+                  <div key={item.k} className="rounded-lg border border-ink/10 bg-white/80 px-2 py-1.5 text-center">
+                    <div className="font-mono text-[9.5px] font-semibold text-ink/45">{item.k}</div>
+                    <div className={cn('mt-0.5 font-mono text-base font-bold leading-none', item.v ? item.tone : 'text-ink/30')}>{item.v}</div>
+                  </div>
+                ))}
+              </div>
+            ) : null}
+
+            <div className="mt-3 rounded-xl border border-current/20 bg-current-soft/40 p-3">
+              <p className="text-[11px] leading-relaxed text-ink/65">
+                {full
+                  ? L(
+                      '为什么是全加器：S 是两个异或门级联得到的“奇偶校验”结果；Co 的或门把两种进位情况合并——A、B 本身都为 1（AB），或 A、B 恰有一个为 1 且来了低位进位（Cin·(A⊕B)）。',
+                      'Why it works: cascading two XOR gates makes S an odd-parity function, while the OR gate merges the two ways a carry is produced — both A and B are 1 (AB), or exactly one of A, B is 1 and a carry-in arrives (Cin·(A⊕B)).',
+                      '原理：XOR を 2 段にすると S は奇数パリティになり、OR ゲートは桁上げが生じる 2 通り（A、B がともに 1 の AB、または A、B の片方だけが 1 で下位からの桁上げが来た Cin·(A⊕B)）をまとめます。',
+                      '원리: XOR 두 개를 직렬로 연결하면 S는 홀수 패리티가 되고, OR 게이트는 캐리가 발생하는 두 경우(A, B가 모두 1인 AB, 또는 A, B 중 하나만 1이고 캐리 입력이 들어온 Cin·(A⊕B))를 합칩니다.',
+                    )
+                  : L(
+                      '为什么叫半加器：它只能算 A + B，不能接收低位送来的进位，因此无法单独级联成多位加法器；加上 Cin 与第二级异或、与门和或门后就成为全加器。',
+                      'Why "half": it adds A + B only and cannot accept a carry from a lower bit, so it cannot be chained alone into a multi-bit adder; adding Cin plus a second XOR, AND, and OR turns it into a full adder.',
+                      '「半」加算器と呼ばれる理由：A + B のみを計算し、下位からの桁上げを受け取れないため、単独では多ビット加算器に連結できません。Cin と 2 段目の XOR・AND・OR を加えると全加算器になります。',
+                      '"반"가산기인 이유: A + B만 계산하고 아랫자리에서 오는 캐리를 받을 수 없어 단독으로 다비트 가산기를 만들 수 없습니다. Cin과 두 번째 XOR, AND, OR를 추가하면 전가산기가 됩니다.',
+                    )}
+              </p>
+            </div>
+          </section>
+        </div>
+
+        {/* ---------------- 4-bit ripple-carry adder ---------------- */}
+        <section className="rounded-2xl border border-ink/10 bg-white/75 p-4 lg:col-span-12">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 className="text-[13px] font-bold text-ink">
+                {L('4 位行波进位加法器：把 4 个全加器首尾串联', '4-bit ripple-carry adder: four full adders in a chain', '4ビットリップルキャリー加算器：全加算器 4 個を連結', '4비트 리플 캐리 가산기: 전가산기 4개 연결')}
+              </h4>
+              <p className="mt-0.5 max-w-3xl text-[11px] leading-relaxed text-ink/50">
+                {L(
+                  '低位全加器的进位输出接到相邻高位的进位输入，进位像波浪一样从最低位逐级传到最高位（C0 → C1 → C2 → C3 → C4）。',
+                  'Each stage feeds its carry-out into the next higher stage, so the carry ripples from the least significant bit up to the most significant bit (C0 → C1 → C2 → C3 → C4).',
+                  '下位の全加算器の桁上げ出力を隣の上位の桁上げ入力へ接続し、桁上げが最下位から最上位へ波のように伝わります（C0 → C1 → C2 → C3 → C4）。',
+                  '아랫단 전가산기의 캐리 출력을 바로 위 단의 캐리 입력에 연결해, 캐리가 최하위 비트에서 최상위 비트로 차례로 전파됩니다(C0 → C1 → C2 → C3 → C4).',
+                )}
+              </p>
+            </div>
+            <StatusPill tone={carry4 ? 'good' : 'neutral'}>
+              {carry4
+                ? L(`产生进位 C4 = 1：${a4} + ${b4} = ${total}`, `Carry out C4 = 1: ${a4} + ${b4} = ${total}`, `桁上げ C4 = 1：${a4} + ${b4} = ${total}`, `캐리 C4 = 1: ${a4} + ${b4} = ${total}`)
+                : L(`无进位 C4 = 0：${a4} + ${b4} = ${total}`, `No carry C4 = 0: ${a4} + ${b4} = ${total}`, `桁上げなし C4 = 0：${a4} + ${b4} = ${total}`, `캐리 없음 C4 = 0: ${a4} + ${b4} = ${total}`)}
+            </StatusPill>
+          </div>
+
+          <div className="grid gap-4 lg:grid-cols-12">
+            {/* diagram + readouts */}
             <div className="lg:col-span-8">
-              <section className="rounded-2xl border border-ink/10 bg-white/75 p-4">
-                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                  <h4 className="text-[13px] font-bold text-ink">
-                    {L('4 位行波进位加法器（FA0 → FA3）', '4-bit ripple-carry adder (FA0 → FA3)', '4ビットリップルキャリー加算器（FA0 → FA3）', '4비트 리플 캐리 가산기 (FA0 → FA3)')}
-                  </h4>
-                  <StatusPill tone={carries[4] ? 'warn' : 'good'}>
-                    {carries[4]
-                      ? L('C4 = 1：产生进位（和 > 15）', 'C4 = 1: carry out (sum > 15)', 'C4 = 1：キャリー発生（和 > 15）', 'C4 = 1: 올림 발생 (합 > 15)')}
-                      : L('C4 = 0：无进位', 'C4 = 0: no carry-out', 'C4 = 0：キャリーなし', 'C4 = 0: 올림 없음')}
-                  </StatusPill>
+              <div className="rounded-xl border border-ink/10 bg-paper-50/80 p-2 sm:p-3">
+                <RippleAdderSvg a={a4} b={b4} />
+              </div>
+
+              <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                <Readout
+                  label="A"
+                  value={toBits(a4, 4)}
+                  tone="logic"
+                  hint={L(`十进制 ${a4}`, `decimal ${a4}`, `10進 ${a4}`, `10진수 ${a4}`)}
+                />
+                <Readout
+                  label="B"
+                  value={toBits(b4, 4)}
+                  tone="teal"
+                  hint={L(`十进制 ${b4}`, `decimal ${b4}`, `10進 ${b4}`, `10진수 ${b4}`)}
+                />
+                <Readout
+                  label={L('和 S3–S0', 'Sum S3–S0', '和 S3–S0', '합 S3–S0')}
+                  value={toBits(sum4, 4)}
+                  tone="signal"
+                  hint={L(`十进制 ${sum4}（4 位）`, `decimal ${sum4} (4 bits)`, `10進 ${sum4}（4ビット）`, `10진수 ${sum4} (4비트)`)}
+                />
+                <Readout
+                  label={L('进位 C4', 'Carry C4', '桁上げ C4', '캐리 C4')}
+                  value={String(carry4)}
+                  tone="ink"
+                  hint={carry4 ? L('进位输出有效', 'carry out active', '桁上げ出力有効', '캐리 출력 유효') : L('进位输出无效', 'carry out inactive', '桁上げ出力なし', '캐리 출력 없음')}
+                />
+              </div>
+
+              {/* live addition equation */}
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-ink/10 bg-ink/[0.03] px-3 py-2.5">
+                <div className="font-mono text-[12px] leading-relaxed text-ink/60">
+                  {toBits(a4, 4)}₂ + {toBits(b4, 4)}₂ ={' '}
+                  <span className="font-bold text-ink">
+                    {totalBits[0] === '1' ? <span className="text-signal-dark">1 </span> : null}
+                    {totalBits.slice(1)}
+                  </span>
+                  <span className="text-ink/40">₂</span>
                 </div>
-                <RippleSvg a={a4} b={b4} sums={sums} carries={carries} />
-                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[10.5px] text-ink/55">
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="inline-block h-2.5 w-2.5 rounded-sm bg-logic" />
-                    {L('蓝色 = 输入位 Ai / Bi 为 1', 'Blue = input bit Ai / Bi is 1', '青 = 入力ビット Ai / Bi が1', '파랑 = 입력 비트 Ai / Bi가 1')}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="inline-block h-2.5 w-2.5 rounded-sm bg-signal" />
-                    {L('橙色 = 和位 Si 为 1', 'Orange = sum bit Si is 1', 'オレンジ = 和ビット Si が1', '주황 = 합 비트 Si가 1')}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="inline-block h-2.5 w-2.5 rounded-sm bg-current" />
-                    {L('青色 = 进位 Ci 为 1', 'Teal = carry Ci is 1', '青緑 = キャリー Ci が1', '청록 = 캐리 Ci가 1')}
+                <div className="font-mono text-[12px] font-bold text-ink">
+                  {a4} + {b4} = <span className="text-signal-dark">{total}</span>
+                  <span className="ml-1.5 text-[10.5px] font-semibold text-ink/45">
+                    ({carry4 ? `C4·16 + S = ${carry4 * 16} + ${sum4}` : `C4·16 + S = 0 + ${sum4}`})
                   </span>
                 </div>
-              </section>
+              </div>
             </div>
 
-            {/* ---------------- ripple: result ---------------- */}
-            <div className="space-y-4 lg:col-span-4">
-              <section className="rounded-2xl border border-ink/10 bg-white/75 p-4">
-                <h4 className="text-[13px] font-bold text-ink">{L('计算结果', 'Result', '計算結果', '계산 결과')}</h4>
-                <div className="mt-3 rounded-xl border border-ink/10 bg-ink px-4 py-3 text-paper-50">
-                  <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-paper-50/45">
-                    {L('十进制', 'Decimal', '10進数', '10진수')}
-                  </div>
-                  <div className="mt-1 font-mono text-3xl font-bold leading-none tracking-tight">
-                    {a4} <span className="text-signal-light">+</span> {b4} <span className="text-signal-light">=</span> {total}
-                  </div>
-                  <div className="mt-3 border-t border-white/10 pt-2.5 font-mono text-[12px] leading-relaxed text-paper-50/80">
-                    <div>
-                      {toBits(a4, 4)} <span className="text-signal-light">+</span> {toBits(b4, 4)} ={' '}
-                      <span className="font-bold text-signal-light">{resultBits}</span>
-                    </div>
-                    <div className="mt-1 text-[10.5px] text-paper-50/50">
-                      C4 S3 S2 S1 S0 = {carries[4]} {[...sums].reverse().join(' ')} = {total}
-                    </div>
-                  </div>
-                </div>
+            {/* number inputs */}
+            <div className="space-y-3 lg:col-span-4">
+              <NumberControl name="A" value={a4} onChange={setA4} tone="logic" />
+              <NumberControl name="B" value={b4} onChange={setB4} tone="current" />
 
-                <div className="mt-3 grid grid-cols-3 gap-2">
-                  <div className="rounded-xl border border-ink/10 bg-white/80 px-2.5 py-2 text-center">
-                    <div className="font-mono text-[9.5px] font-semibold uppercase tracking-wider text-ink/40">C4</div>
-                    <div className={cn('mt-0.5 font-mono text-xl font-bold', carries[4] ? 'text-current-dark' : 'text-ink/35')}>
-                      {carries[4]}
-                    </div>
-                  </div>
-                  <div className="rounded-xl border border-ink/10 bg-white/80 px-2.5 py-2 text-center">
-                    <div className="font-mono text-[9.5px] font-semibold uppercase tracking-wider text-ink/40">
-                      {L('4 位和', '4-bit sum', '4ビット和', '4비트 합')}
-                    </div>
-                    <div className="mt-0.5 font-mono text-xl font-bold text-signal-dark">{[...sums].reverse().join('')}</div>
-                  </div>
-                  <div className="rounded-xl border border-ink/10 bg-white/80 px-2.5 py-2 text-center">
-                    <div className="font-mono text-[9.5px] font-semibold uppercase tracking-wider text-ink/40">
-                      {L('5 位结果', '5-bit result', '5ビット結果', '5비트 결과')}
-                    </div>
-                    <div className="mt-0.5 font-mono text-xl font-bold text-ink">{resultBits}</div>
-                  </div>
+              <div className="rounded-xl border border-ink/10 bg-white/85 p-3">
+                <div className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-ink/45">
+                  {L('快速示例（观察进位链）', 'Quick presets (watch the carry chain)', 'クイック例（桁上げの連鎖を観察）', '빠른 예시 (캐리 체인 관찰)')}
                 </div>
-
-                <p className="mt-3 text-[11px] leading-relaxed text-ink/55">
+                <div className="flex flex-wrap gap-1.5">
+                  {PRESETS.map((pr) => {
+                    const active = pr.a === a4 && pr.b === b4;
+                    return (
+                      <button
+                        key={`${pr.a}-${pr.b}`}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => {
+                          setA4(pr.a);
+                          setB4(pr.b);
+                        }}
+                        className={cn(
+                          'rounded-full border px-2.5 py-1 font-mono text-[11px] font-bold transition-all active:scale-95',
+                          active
+                            ? 'border-transparent bg-ink text-paper-50 shadow-sm'
+                            : 'border-ink/12 bg-white text-ink/60 hover:border-ink/30 hover:text-ink',
+                        )}
+                      >
+                        {pr.a} + {pr.b}
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10.5px] text-ink/50">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="inline-block h-1 w-4 rounded-full" style={{ background: ORANGE }} />
+                    {L('橙色 = 该位或进位为 1', 'Orange = bit or carry is 1', 'オレンジ = ビットまたは桁上げが 1', '주황 = 비트 또는 캐리가 1')}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="inline-block h-1 w-4 rounded-full" style={{ background: '#9bb1c2' }} />
+                    {L('灰色 = 进位为 0', 'Grey = carry is 0', '灰色 = 桁上げが 0', '회색 = 캐리가 0')}
+                  </span>
+                </div>
+                <p className="mt-2 text-[10.5px] leading-relaxed text-ink/50">
                   {L(
-                    '每一位的进位输出接到左边高一位的进位输入；最右边的 FA0 只等 C0 = 0，所以并行输入后，进位会像波浪一样从右向左稳定下来。C4 = 1 表示 4 位和装不下，需要第 5 位。',
-                    'Each carry-out feeds the next higher full adder; FA0 starts with C0 = 0, so after the inputs change the carries settle like a wave from FA0 to FA3. C4 = 1 means the sum does not fit in 4 bits and needs a 5th bit.',
-                    '各段のキャリー出力は左隣の上位全加算器のキャリー入力へ入ります。FA0 は C0 = 0 から始まるため、入力変更後はキャリーが波のように FA0 から FA3 へ伝播します。C4 = 1 は4ビットに収まらず5ビット目が必要なことを示します。',
-                    '각 단의 올림 출력은 왼쪽 상위 전가산기의 올림 입력으로 들어갑니다. FA0은 C0 = 0에서 시작하므로 입력이 바뀌면 올림이 파도처럼 FA0에서 FA3으로 전파됩니다. C4 = 1은 합이 4비트에 들어가지 않아 5번째 비트가 필요함을 뜻합니다.',
+                    '最低位 FA0 的 C0 固定为 0；每一级算出本位和 S 与进位 Co，并把 Co 送到左边标记的下一级进位输入 C1、C2、C3，最后一级输出 C4。',
+                    'The LSB stage FA0 has C0 tied to 0; every stage computes its sum bit S and carry Co, passes Co to the next stage as C1, C2 or C3, and the last stage produces C4.',
+                    '最下位 FA0 の C0 は 0 に固定されます。各段は和 S と桁上げ Co を計算し、Co を次の段の C1、C2、C3 へ渡し、最後の段が C4 を出力します。',
+                    '최하위 FA0의 C0는 0으로 고정됩니다. 각 단은 합 S와 캐리 Co를 계산해 Co를 다음 단의 C1, C2, C3로 넘기고, 마지막 단이 C4를 출력합니다.',
                   )}
                 </p>
-              </section>
-
-              <section className="rounded-2xl border border-ink/10 bg-white/60 p-3.5">
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-ink/40">
-                  {L('逐位验算', 'Stage-by-stage check', '段ごとの検算', '단별 검산')}
-                </div>
-                <div className="mt-2 space-y-1 font-mono text-[11px] text-ink/65">
-                  {[3, 2, 1, 0].map((i) => (
-                    <div key={i} className="flex items-center justify-between gap-2">
-                      <span className="text-ink/45">FA{i}</span>
-                      <span>
-                        {((a4 >> i) & 1)} + {((b4 >> i) & 1)} + {carries[i]} = {carries[i + 1] * 2 + sums[i]}
-                      </span>
-                      <span className={cn(sums[i] ? 'font-bold text-signal-dark' : 'text-ink/40')}>
-                        S{sums[i]} C{carries[i + 1]}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </section>
+              </div>
             </div>
-          </>
-        )}
+          </div>
+        </section>
       </div>
     </LabFrame>
   );
 }
-
-export default AdderLab;

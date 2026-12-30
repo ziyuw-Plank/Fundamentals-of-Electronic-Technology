@@ -491,8 +491,8 @@ export default function CatalogPage() {
               )}
             </form>
 
-            <div className="flex items-center gap-2.5 lg:shrink-0">
-              <div className="relative min-w-0 flex-1 lg:w-56 lg:flex-none">
+            <div className="flex flex-wrap items-center gap-2.5 lg:shrink-0 lg:flex-nowrap">
+              <div className="relative min-w-[11rem] flex-1 lg:w-56 lg:flex-none">
                 <label htmlFor="catalog-sort" className="sr-only">
                   {t('catalog.sortBy')}
                 </label>

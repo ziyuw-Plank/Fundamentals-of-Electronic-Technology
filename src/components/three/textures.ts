@@ -497,6 +497,47 @@ export function makeTurntableTexture(opts: TexOptions = {}): THREE.CanvasTexture
   );
 }
 
+/**
+ * Linear grey brushed-metal roughness map (NoColorSpace). Materials using it
+ * should set roughness ≈ 0.5–0.65 so the streaks land in a satin range.
+ */
+export function makeBrushedTexture(anisotropy = 4): THREE.CanvasTexture {
+  const S = 512;
+  const canvas = document.createElement('canvas');
+  canvas.width = S;
+  canvas.height = S;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    ctx.fillStyle = '#808080';
+    ctx.fillRect(0, 0, S, S);
+    let seed = 20260;
+    const rnd = () => {
+      seed = (seed * 1664525 + 1013904223) % 4294967296;
+      return seed / 4294967296;
+    };
+    for (let i = 0; i < 2600; i++) {
+      const y = rnd() * S;
+      const x = rnd() * S;
+      const w = 20 + rnd() * 200;
+      const light = rnd() > 0.5;
+      const a = 0.03 + rnd() * 0.08;
+      ctx.strokeStyle = light ? `rgba(255,255,255,${a})` : `rgba(0,0,0,${a})`;
+      ctx.lineWidth = 0.5 + rnd() * 1.4;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + w, y);
+      ctx.stroke();
+    }
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.NoColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.anisotropy = anisotropy;
+  tex.needsUpdate = true;
+  return tex;
+}
+
 /* ------------------------------------------------------------------ */
 /* Soft additive glow                                                  */
 /* ------------------------------------------------------------------ */

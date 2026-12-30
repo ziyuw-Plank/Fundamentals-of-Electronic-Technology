@@ -1,6 +1,5 @@
 import { StrictMode, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
-import '../src/index.css';
 import { LanguageProvider, useLang } from '../src/i18n/LanguageContext';
 import OpAmpLab from '../src/labs/OpAmpLab';
 import ComparatorLab from '../src/labs/ComparatorLab';

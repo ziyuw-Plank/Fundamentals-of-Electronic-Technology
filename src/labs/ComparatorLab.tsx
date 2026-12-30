@@ -323,7 +323,7 @@ function ComparatorSchematic({
           <Badge
             x={14}
             y={324}
-            w={242}
+            w={288}
             text={l('vi 超过 Vref 即翻转输出', 'Output flips when vi passes Vref', 'vi が Vref を超えると出力反転', 'vi가 Vref를 넘으면 출력 전환')}
             tone="signal"
           />
@@ -349,9 +349,12 @@ function ComparatorSchematic({
           {/* positive feedback: output -> R1 -> node */}
           <Wire d={`M${JX},170 L${JX},${FB_Y} L414,${FB_Y}`} flow={Math.abs(voNow) > 0.02} color={SIGNAL} />
           <ResistorH x={330} y={FB_Y} len={84} label="R₁" value={`${fmt(r1, 1)} kΩ`} color={SIGNAL} />
-          <Wire d={`M330,${FB_Y} L240,${FB_Y} L240,206`} flow={Math.abs(voNow) > 0.02} color={SIGNAL} />
+          <Wire d={`M330,${FB_Y} L240,${FB_Y} L240,125`} flow={Math.abs(voNow) > 0.02} color={SIGNAL} />
+          {/* hop over the inverting input wire: crossing without connection */}
+          <path d="M240,125 A9,9 0 0 1 240,143" className="schematic-wire" style={{ stroke: SIGNAL }} />
+          <Wire d="M240,143 L240,206" flow={Math.abs(voNow) > 0.02} color={SIGNAL} />
           <Dot x={JX} y={OUT_Y} color={SIGNAL} />
-          <text x="286" y="60" textAnchor="middle" className="schematic-label" style={{ fill: SIGNAL }}>
+          <text x="286" y="32" textAnchor="middle" className="schematic-label" style={{ fill: SIGNAL }}>
             {l('正反馈', 'positive feedback', '正帰還', '정귀환')}
           </text>
           <Badge
@@ -364,7 +367,7 @@ function ComparatorSchematic({
           <Badge
             x={14}
             y={324}
-            w={276}
+            w={318}
             text={l('回差 ΔVT = 2R₁·Vom / (R₁+R₂)', 'Hysteresis ΔVT = 2R₁·Vom / (R₁+R₂)', 'ヒステリシス幅 ΔVT = 2R₁·Vom / (R₁+R₂)', '히스테리시스 폭 ΔVT = 2R₁·Vom / (R₁+R₂)')}
             tone="teal"
           />

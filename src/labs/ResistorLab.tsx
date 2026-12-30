@@ -176,8 +176,11 @@ export default function ResistorLab(_props: LabProps) {
   const UR1 = I * R1;
   const pR1 = I * I * R1;
   const pR2 = series ? I * I * R2 : 0;
-  const load = P / rating;
+  const heatPower = Math.max(pR1, pR2);
+  const hotName = pR1 >= pR2 ? 'R₁' : 'R₂';
+  const load = heatPower / rating;
   const over = load > 1.00001;
+  const rTotName = L('R总', 'Rtotal', 'R総', 'R_total');
 
   const [iv, iu] = splitI(I);
   const [pv, pu] = splitP(P);
@@ -468,7 +471,7 @@ export default function ResistorLab(_props: LabProps) {
                     {L('伏安特性曲线 I–V', 'I–V Characteristic', '電圧電流特性 I–V', '전압-전류 특성 I–V')}
                   </div>
                   <div className="mt-0.5 font-mono text-[10px] text-ink/45">
-                    R总 = {fmtOhm(Rtot)} · {iAxisUnit === 'mA' ? 'mA' : 'A'}
+                    {rTotName} = {fmtOhm(Rtot)} · {iAxisUnit === 'mA' ? 'mA' : 'A'}
                   </div>
                 </div>
                 <div className="rounded-full border border-signal/20 bg-signal/[0.07] px-2.5 py-1 font-mono text-[11px] font-semibold text-ink/75">
@@ -587,7 +590,7 @@ export default function ResistorLab(_props: LabProps) {
                 value={iv}
                 unit={iu}
                 tone="signal"
-                hint="I = V ÷ R总"
+                hint={`I = V ÷ ${rTotName}`}
               />
               <Readout
                 label={L('总电阻', 'Total resistance', '合成抵抗', '합성 저항')}
@@ -623,9 +626,10 @@ export default function ResistorLab(_props: LabProps) {
                 <span className="flex items-center gap-2 text-xs font-semibold text-ink/70">
                   <Flame size={14} className={over ? 'text-signal' : 'text-volt-dark'} />
                   {L('发热与额定功率', 'Heat vs. power rating', '発熱と定格電力', '발열과 정격 전력')}
+                  {series && <span className="font-mono text-[10px] font-semibold text-ink/45">· {hotName}</span>}
                 </span>
                 <span className="font-mono text-xs font-bold text-ink">
-                  {fmtP(P)} <span className="font-semibold text-ink/40">/ {ratingLabel(rating)}</span>
+                  {fmtP(heatPower)} <span className="font-semibold text-ink/40">/ {ratingLabel(rating)}</span>
                 </span>
               </div>
               <div className="mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-ink/10">
@@ -806,18 +810,19 @@ export default function ResistorLab(_props: LabProps) {
           <div className="lg:col-span-5">
             <div className="rounded-2xl border border-ink/10 bg-white/70 p-4">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                <PanelTitle>{L('色环选择', 'Band selector', 'カラー選択', '색띠 선택')}</PanelTitle>
-                <div className="-mt-3">
-                  <Segmented
-                    size="sm"
-                    value={codeMode}
-                    onChange={setCodeMode}
-                    options={[
-                      { value: 'pick', label: L('按色环选阻值', 'Pick bands', '色から選ぶ', '색으로 선택') },
-                      { value: 'value', label: L('按阻值反查', 'Value → bands', '値から逆引き', '값으로 찾기') },
-                    ]}
-                  />
-                </div>
+                <span className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-ink/40">
+                  <span className="h-px w-3 bg-ink/25" />
+                  {L('色环选择', 'Band selector', 'カラー選択', '색띠 선택')}
+                </span>
+                <Segmented
+                  size="sm"
+                  value={codeMode}
+                  onChange={setCodeMode}
+                  options={[
+                    { value: 'pick', label: L('按色环选阻值', 'Pick bands', '色から選ぶ', '색으로 선택') },
+                    { value: 'value', label: L('按阻值反查', 'Value → bands', '値から逆引き', '값으로 찾기') },
+                  ]}
+                />
               </div>
 
               {codeMode === 'pick' ? (
