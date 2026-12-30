@@ -116,7 +116,6 @@ function ComponentContent({ doc }: { doc: NonNullable<ReturnType<typeof getCompo
   const { t, pick, pickList } = useLang();
   const L = useL();
   const progress = useProgress();
-  const [media, setMedia] = useState<'schematic' | '3d'>('schematic');
   const [tab, setTab] = useState<TabId>('formulas');
   const [copied, setCopied] = useState<number | null>(null);
 
@@ -164,10 +163,10 @@ function ComponentContent({ doc }: { doc: NonNullable<ReturnType<typeof getCompo
         <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink/35">No. {String(doc.order).padStart(2, '0')} / 45</div>
       </div>
 
-      {/* HERO: concise text + circuit schematic / 3D */}
+      {/* HERO: compact title + both schematic and 3D visible */}
       <section className="container-page">
-        <div className="grid items-stretch gap-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-8">
-          <div className="flex min-w-0 flex-col justify-center">
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div className="min-w-0 max-w-3xl">
             <div className="flex flex-wrap items-center gap-2">
               <CourseBadge course={doc.course} solid />
               <CategoryBadge category={doc.category} />
@@ -179,13 +178,15 @@ function ComponentContent({ doc }: { doc: NonNullable<ReturnType<typeof getCompo
                 {chapter.course === 'analog' ? t('common.analogShort') : t('common.digitalShort')} {String(chapter.number).padStart(2, '0')} · {pick(chapter.title)}
               </div>
             )}
-            <h1 className="mt-2 font-display text-[2.5rem] font-bold leading-[1.03] tracking-[-0.035em] text-ink sm:text-[3.1rem] lg:text-[3.5rem]">{pick(doc.name)}</h1>
+            <h1 className="mt-2 font-display text-[2.3rem] font-bold leading-[1.04] tracking-[-0.035em] text-ink sm:text-[3rem] lg:text-[3.35rem]">{pick(doc.name)}</h1>
             <div className="mt-2 font-mono text-[11.5px] font-medium uppercase tracking-[0.13em] text-ink/40">{pick(doc.alias)}</div>
-            <p className="mt-4 max-w-xl text-[15.5px] leading-relaxed text-ink/70">
+            <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-ink/70 sm:text-[15.5px]">
               <MathText text={pick(doc.tagline)} />
             </p>
+          </div>
 
-            <div className="mt-5 flex flex-wrap items-center gap-2.5">
+          <div className="flex shrink-0 flex-col gap-3 lg:items-end">
+            <div className="flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
                 onClick={() => progress.toggleLearned(doc.id)}
@@ -202,58 +203,53 @@ function ComponentContent({ doc }: { doc: NonNullable<ReturnType<typeof getCompo
                 <SlidersHorizontal className="h-4 w-4" /> {t('detail.exploreLab')}
               </a>
             </div>
-
             {doc.formulas[0] && (
-              <div className="mt-6 flex max-w-xl items-center gap-3.5 rounded-2xl border border-ink/10 bg-paper-50/85 p-3 pr-4">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-signal-soft text-signal-dark"><Sparkles className="h-4 w-4" /></div>
+              <div className="flex max-w-md items-center gap-3 rounded-2xl border border-ink/10 bg-paper-50/85 px-3 py-2.5">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-signal-soft text-signal-dark"><Sparkles className="h-3.5 w-3.5" /></div>
                 <div className="min-w-0">
-                  <div className="font-mono text-[9px] font-bold uppercase tracking-[0.15em] text-ink/40">{t('detail.coreEquation')}</div>
-                  <div className="mt-0.5 overflow-x-auto text-[14.5px] text-ink"><Formula tex={doc.formulas[0].tex} /></div>
+                  <div className="font-mono text-[8.5px] font-bold uppercase tracking-[0.14em] text-ink/40">{t('detail.coreEquation')}</div>
+                  <div className="mt-0.5 overflow-x-auto text-[14px] text-ink"><Formula tex={doc.formulas[0].tex} /></div>
                 </div>
               </div>
             )}
           </div>
+        </div>
 
-          {/* Media panel: schematic first, 3D optional */}
+        <div className="mt-6 grid items-stretch gap-4 lg:grid-cols-[1.32fr_0.68fr]">
+          {/* 2D schematic */}
           <div className="flex min-w-0 flex-col overflow-hidden rounded-[1.75rem] border border-ink/10 bg-paper-50 shadow-card">
-            <div className="flex items-center justify-between gap-3 border-b border-ink/10 px-3 py-2.5 sm:px-4">
-              <div className="flex items-center gap-1 rounded-full bg-ink/[0.055] p-1">
-                <button
-                  type="button"
-                  onClick={() => setMedia('schematic')}
-                  className={cn('inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all', media === 'schematic' ? 'bg-ink text-paper-50 shadow-sm' : 'text-ink/55 hover:text-ink')}
-                >
-                  <CircuitBoard className="h-3.5 w-3.5" /> {L('原理图', 'Schematic', '回路図', '회로도')}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMedia('3d')}
-                  className={cn('inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all', media === '3d' ? 'bg-ink text-paper-50 shadow-sm' : 'text-ink/55 hover:text-ink')}
-                >
-                  <Box className="h-3.5 w-3.5" /> {L('3D 实物', '3D part', '3D 実物', '3D 실물')}
-                </button>
+            <div className="flex items-center justify-between gap-3 border-b border-ink/10 px-4 py-2.5">
+              <div className="flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-ink/55">
+                <CircuitBoard className="h-3.5 w-3.5 text-signal" /> {L('原理图', 'Schematic', '回路図', '회로도')}
+                <span className="ml-1 hidden font-medium normal-case tracking-normal text-ink/35 sm:inline">· {L('一眼看懂它在电路里怎么接', 'how it sits in a circuit at a glance', '回路でのつながりを一目で', '회로 연결을 한눈에')}</span>
               </div>
-              <span className="hidden font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink/35 sm:block">{media === 'schematic' ? 'SCHEMATIC' : doc.model3d.label}</span>
+              <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-ink/30">2D SCHEMATIC</span>
             </div>
-            {media === 'schematic' ? (
-              <>
-                <div className="flex flex-1 items-center bg-[#fbfaf6] p-2 sm:p-3">
-                  <CircuitPreview doc={doc} />
-                </div>
-                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ink/10 px-4 py-2.5 text-[11px] text-ink/45">
-                  <span>{L('原理示意图 · 下方实验台可拖动参数', 'Schematic overview · interactive bench below', '回路図の概要 · 下の実験台で操作できます', '회로도 개요 · 아래 실험대에서 조작할 수 있습니다')}</span>
-                  <button type="button" onClick={() => setMedia('3d')} className="inline-flex items-center gap-1 font-semibold text-ink/55 hover:text-ink">
-                    {L('旋转 3D 实物', 'Spin the 3D part', '3D 実物を回す', '3D 실물 돌려보기')} <ArrowRight className="h-3 w-3" />
-                  </button>
-                </div>
-              </>
-            ) : (
-              <div className="flex flex-1 flex-col bg-[#0b1824] p-2">
-                <div className="min-h-[360px] flex-1 overflow-hidden rounded-[1.35rem]">
-                  <Component3D model={doc.model3d} pins={doc.pins} />
-                </div>
+            <div className="flex flex-1 items-center overflow-x-auto bg-[#fbfaf6] p-2 sm:p-3">
+              <div className="w-full min-w-[500px] sm:min-w-0">
+                <CircuitPreview doc={doc} />
               </div>
-            )}
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ink/10 px-4 py-2.5 text-[11px] text-ink/45">
+              <span className="sm:hidden">{L('← 左右滑动看完整原理图 →', 'Swipe to see the full schematic', '左右にスワイプして全体を表示', '좌우로 밀어 전체 회로도 보기')}</span>
+              <span className="hidden sm:inline">{L('原理示意图 · 下方实验台可拖动参数亲手试', 'Schematic overview · play with the live bench below', '回路図の概要 · 下の実験台で実際に動かせます', '회로도 개요 · 아래 실험대에서 직접 조작해 보세요')}</span>
+              <a href="#deep" className="inline-flex items-center gap-1 font-semibold text-ink/55 hover:text-ink">
+                {L('看公式与要点', 'Formulas & key points', '公式と要点へ', '공식과 핵심 보기')} <ArrowRight className="h-3 w-3" />
+              </a>
+            </div>
+          </div>
+
+          {/* 3D part — always visible next to the schematic */}
+          <div className="flex min-w-0 flex-col overflow-hidden rounded-[1.75rem] border border-white/10 bg-[#0b1824] p-2 text-paper-50 shadow-lift">
+            <div className="flex items-center justify-between gap-2 px-3 pb-1 pt-2">
+              <div className="flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-paper/60">
+                <Box className="h-3.5 w-3.5 text-current-light" /> {L('3D 实物', '3D part', '3D 実物', '3D 실물')}
+              </div>
+              <span className="truncate font-mono text-[9px] uppercase tracking-[0.12em] text-paper/35">{doc.model3d.label}</span>
+            </div>
+            <div className="min-h-[340px] flex-1 overflow-hidden rounded-[1.35rem]">
+              <Component3D model={doc.model3d} pins={doc.pins} className="!aspect-auto h-full min-h-[340px]" />
+            </div>
           </div>
         </div>
       </section>
@@ -433,10 +429,10 @@ function ComponentContent({ doc }: { doc: NonNullable<ReturnType<typeof getCompo
         <div className="mb-5 flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-ink/40">
           <span className="text-signal">04</span><span className="h-px w-5 bg-ink/20" /><span>{t('detail.relatedLabel')}</span>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {related.map((r) => <ComponentCard key={r.id} doc={r} compact />)}
         </div>
-        <div className="mt-6 grid gap-3 border-t border-ink/10 pt-6 sm:grid-cols-2">
+        <div className="mt-6 grid grid-cols-1 gap-3 border-t border-ink/10 pt-6 sm:grid-cols-2">
           {neighbours.prev ? (
             <Link to={`/component/${neighbours.prev.id}`} className="group flex items-center gap-3 rounded-2xl border border-ink/10 bg-paper-50 p-4 transition-all hover:border-ink/25 hover:shadow-card">
               <ArrowLeft className="h-4 w-4 shrink-0 text-ink/35 transition-transform group-hover:-translate-x-1" />

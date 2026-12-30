@@ -27,7 +27,7 @@ function HeroVisual() {
   const nand = getComponent('nand-gate');
   const timer = getComponent('timer-555');
   return (
-    <div className="relative mx-auto h-[340px] w-full max-w-[520px] sm:h-[400px] lg:h-[440px]" aria-hidden="true">
+    <div className="relative mx-auto h-[320px] w-full min-w-0 max-w-[520px] overflow-hidden sm:h-[400px] sm:overflow-visible lg:h-[440px]" aria-hidden="true">
       {/* soft halo */}
       <div className="absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-signal/20 blur-3xl" />
 
@@ -115,7 +115,7 @@ function HeroVisual() {
 
       {/* floating chip: NAND */}
       {nand && (
-        <div className="absolute -right-2 top-8 w-[146px] rotate-[6deg] rounded-2xl border border-ink/10 bg-paper-50 p-3 text-ink shadow-[0_20px_40px_-14px_rgba(0,0,0,0.7)] animate-float sm:block" style={{ animationDelay: '1.1s' }}>
+        <div className="absolute -right-2 top-8 hidden w-[146px] rotate-[6deg] rounded-2xl border border-ink/10 bg-paper-50 p-3 text-ink shadow-[0_20px_40px_-14px_rgba(0,0,0,0.7)] animate-float sm:block" style={{ animationDelay: '1.1s' }}>
           <div className="flex items-center justify-between">
             <span className="font-mono text-[9px] font-bold uppercase tracking-wider text-logic-dark">NAND · Y = (AB)′</span>
           </div>
@@ -173,8 +173,8 @@ export default function HomePage() {
       <section className="container-page pt-5 sm:pt-7">
         <div className="blueprint relative overflow-hidden rounded-[2rem] text-paper-50 shadow-lift">
           <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent" />
-          <div className="relative grid gap-6 px-5 pb-6 pt-8 sm:px-8 sm:pb-8 sm:pt-11 lg:grid-cols-[1.06fr_0.94fr] lg:gap-4 lg:px-14 lg:pb-10 lg:pt-14">
-            <div className="flex flex-col justify-center">
+          <div className="relative grid grid-cols-1 gap-6 px-5 pb-6 pt-8 sm:px-8 sm:pb-8 sm:pt-11 lg:grid-cols-[1.06fr_0.94fr] lg:gap-4 lg:px-14 lg:pb-10 lg:pt-14">
+            <div className="flex min-w-0 flex-col justify-center">
               <span className="inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-[11px] font-medium text-paper/75 backdrop-blur">
                 <span className="relative flex h-1.5 w-1.5">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-signal opacity-75" />
@@ -198,22 +198,22 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={openSearch}
-                className="group mt-7 flex w-full max-w-xl items-center gap-3 rounded-2xl border border-white/12 bg-white/[0.065] px-4 py-3.5 text-left text-sm text-paper/50 backdrop-blur transition-all hover:border-white/30 hover:bg-white/[0.1]"
+                className="group mt-7 flex w-full min-w-0 max-w-xl items-center gap-3 rounded-2xl border border-white/12 bg-white/[0.065] px-4 py-3.5 text-left text-sm text-paper/50 backdrop-blur transition-all hover:border-white/30 hover:bg-white/[0.1]"
               >
                 <Search className="h-4 w-4 shrink-0 text-signal-light" />
-                <span className="flex-1 truncate">{t('home.searchPlaceholder')}</span>
+                <span className="min-w-0 flex-1 truncate">{t('home.searchPlaceholder')}</span>
                 <span className="hidden shrink-0 items-center gap-1 sm:flex">
                   <kbd className="rounded-md border border-white/15 bg-white/10 px-1.5 py-0.5 font-mono text-[10px] text-paper/60">⌘</kbd>
                   <kbd className="rounded-md border border-white/15 bg-white/10 px-1.5 py-0.5 font-mono text-[10px] text-paper/60">K</kbd>
                 </span>
               </button>
 
-              <div className="mt-6 flex flex-wrap items-center gap-3">
-                <Link to="/catalog" className="btn-primary !px-6 !py-3">
+              <div className="mt-6 flex flex-wrap items-center gap-2.5 sm:gap-3">
+                <Link to="/catalog" className="btn-primary !px-5 !py-3 sm:!px-6">
                   {t('home.ctaPrimary')}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
-                <Link to="/learn" className="btn-light-outline !px-6 !py-3">
+                <Link to="/learn" className="btn-light-outline !px-5 !py-3 sm:!px-6">
                   <BookOpen className="h-4 w-4" />
                   {t('home.ctaSecondary')}
                 </Link>

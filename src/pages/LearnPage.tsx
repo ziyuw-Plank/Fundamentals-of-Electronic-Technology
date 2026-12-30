@@ -354,8 +354,8 @@ function TrackSection({
   const railTitle = L('章节目录', 'Chapters', '章一覧', '장 목차');
 
   const rail = (
-    <aside className="order-first lg:order-none">
-      <div className="rounded-2xl border border-ink/10 bg-paper-50/95 p-2 shadow-card backdrop-blur lg:sticky lg:top-24 lg:p-3">
+    <aside className="order-first min-w-0 lg:order-none">
+      <div className="min-w-0 rounded-2xl border border-ink/10 bg-paper-50/95 p-2 shadow-card backdrop-blur lg:sticky lg:top-24 lg:p-3">
         <div className="mb-1.5 hidden items-center justify-between px-1.5 pt-1 lg:flex">
           <span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-ink/45">
             {railTitle}
@@ -366,7 +366,7 @@ function TrackSection({
         </div>
         <nav
           aria-label={`${title} — ${railTitle}`}
-          className="no-scrollbar -mx-0.5 flex gap-1.5 overflow-x-auto px-0.5 pb-0.5 lg:mx-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:px-0 lg:pb-0"
+          className="no-scrollbar -mx-0.5 flex max-w-[calc(100vw-3rem)] gap-1.5 overflow-x-auto px-0.5 pb-0.5 lg:mx-0 lg:max-w-none lg:flex-col lg:gap-1 lg:overflow-visible lg:px-0 lg:pb-0"
         >
           {list.map((ch) => {
             const isActive = activeId === ch.id;
@@ -500,7 +500,7 @@ function TrackSection({
       {/* Rail + chapter cards */}
       <div
         className={cn(
-          'mt-5 grid gap-5',
+          'mt-5 grid grid-cols-1 gap-5',
           railRight ? 'lg:grid-cols-[minmax(0,1fr)_232px] lg:gap-6' : 'lg:grid-cols-[232px_minmax(0,1fr)] lg:gap-6',
         )}
       >

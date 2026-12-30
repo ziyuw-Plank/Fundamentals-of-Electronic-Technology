@@ -277,3 +277,9 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Mobile safety for interactive labs: allow grid children (tables, SVG panels) to shrink,
+   so their own horizontal scroll containers work instead of widening the page. */
+#lab-anchor .grid > * {
+  min-width: 0;
+}

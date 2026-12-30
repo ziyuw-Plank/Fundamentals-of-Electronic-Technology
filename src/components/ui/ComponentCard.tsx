@@ -16,13 +16,13 @@ export function ComponentCard({ doc, className, compact = false }: { doc: Compon
     return (
       <Link
         to={`/component/${doc.id}`}
-        className={cn('group flex items-center gap-3 rounded-2xl border border-ink/10 bg-paper-50 p-3 transition-all hover:-translate-y-0.5 hover:border-ink/25 hover:shadow-card', className)}
+        className={cn('group flex min-w-0 items-center gap-3 overflow-hidden rounded-2xl border border-ink/10 bg-paper-50 p-3 transition-all hover:-translate-y-0.5 hover:border-ink/25 hover:shadow-card', className)}
       >
         <span className="flex h-14 w-16 shrink-0 items-center justify-center rounded-xl bg-paper-200/70 text-ink">
           <SymbolSVG name={doc.symbol} className="h-11 w-14" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="flex items-center gap-2">
+          <span className="flex min-w-0 items-center gap-2">
             <span className="truncate font-display text-sm font-bold text-ink">{pick(doc.name)}</span>
             {learned && <Check className="h-3.5 w-3.5 shrink-0 text-[#1e7a43]" />}
           </span>
