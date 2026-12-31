@@ -466,7 +466,7 @@ export const chapters: Chapter[] = [
         '다단 증폭 회로의 주파수 응답과 지배 극점 근사',
       ],
     ),
-    componentIds: ['capacitor'],
+    componentIds: ['resistor', 'capacitor'],
     formulas: [
       {
         tex: String.raw`A(jf)=\frac{A_{vM}}{1+j\,f/f_H}`,
@@ -806,7 +806,7 @@ export const chapters: Chapter[] = [
         '전압 비교기, 히스테리시스 비교기, 구형파/톱니파(삼각파) 발생 회로',
       ],
     ),
-    componentIds: ['comparator', 'crystal-oscillator', 'opamp', 'diode'],
+    componentIds: ['comparator', 'opamp', 'diode'],
     formulas: [
       {
         tex: String.raw`\dot A\dot F=1\ \Rightarrow\ |AF|=1,\qquad \varphi_A+\varphi_F=2n\pi\ (n=0,1,2,\dots)`,
@@ -1235,6 +1235,7 @@ export const chapters: Chapter[] = [
       'adder',
       'magnitude-comparator',
       'seven-segment',
+      'pld',
     ],
     formulas: [
       {
@@ -1661,7 +1662,7 @@ export const chapters: Chapter[] = [
         '555의 세 가지 응용: 슈미트 트리거, 단안정(t_w≈1.1RC), 무안정(T≈0.7(R_A+2R_B)C)',
       ],
     ),
-    componentIds: ['timer-555', 'schmitt-trigger'],
+    componentIds: ['timer-555', 'schmitt-trigger', 'crystal-oscillator'],
     formulas: [
       {
         tex: String.raw`v(t)=v(\infty)+\left[v(0^+)-v(\infty)\right]e^{-t/\tau},\qquad \tau=RC`,

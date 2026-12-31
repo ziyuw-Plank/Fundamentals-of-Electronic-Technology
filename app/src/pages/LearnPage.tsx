@@ -21,9 +21,10 @@ import {
 } from 'lucide-react';
 import type { Chapter, ComponentDoc } from '../types';
 import { chapters } from '../data/chapters';
+import { lectureByChapter } from '../data/lecture';
 import { componentById } from '../data/components';
 import { ComponentCard } from '../components/ui/ComponentCard';
-import { Formula } from '../components/ui/MathText';
+import { Formula, MathText } from '../components/ui/MathText';
 import { useL, useLang } from '../i18n/LanguageContext';
 import { useProgress } from '../lib/progress';
 import { cn } from '../lib/utils';
@@ -176,8 +177,10 @@ function ChapterCard({
   const docs = linkedDocsOf(chapter);
   const learned = docs.filter((doc) => isLearned(doc.id)).length;
   const pct = docs.length ? Math.round((learned / docs.length) * 100) : 0;
-  const topics = pickList(chapter.topics);
-  const formulas = chapter.formulas ?? [];
+  const lecture = lectureByChapter[chapter.id];
+  const topics = lecture ? lecture.outline.map((o) => `${o.num} ${pick(o.title)}`) : pickList(chapter.topics);
+  const formulas = lecture ? lecture.formulas.slice(0, 6) : chapter.formulas ?? [];
+  const summary = lecture ? pick(lecture.focus) : pick(chapter.summary);
   const num = String(chapter.number).padStart(2, '0');
 
   return (
@@ -228,7 +231,18 @@ function ChapterCard({
             <h3 className="mt-2.5 text-balance font-display text-[22px] font-bold leading-tight text-ink sm:text-[27px]">
               {pick(chapter.title)}
             </h3>
-            <p className="mt-2.5 text-pretty text-[13.5px] leading-relaxed text-ink/65">{pick(chapter.summary)}</p>
+            <p className="mt-2.5 text-pretty text-[13.5px] leading-relaxed text-ink/65"><MathText text={summary} /></p>
+            <Link
+              to={`/chapter/${chapter.id}`}
+              className={cn(
+                'mt-3.5 inline-flex items-center gap-1.5 rounded-full border bg-paper-50/80 px-3.5 py-1.5 text-[12px] font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] transition-all hover:-translate-y-0.5 hover:shadow-card',
+                theme.chip,
+              )}
+            >
+              <CircuitBoard className="h-3.5 w-3.5" />
+              {t('learn.openChapter')}
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
           </div>
         </div>
 

@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import katex from 'katex';
 import { cn } from '../../lib/utils';
 
@@ -19,6 +19,35 @@ function renderKatex(tex: string, displayMode: boolean) {
 interface MathTextProps {
   text: string;
   className?: string;
+}
+
+/** Lightweight sub/superscript formatting for ASCII symbols left outside $...$ (e.g. A_vo, 10^5). */
+function RichPlain({ text }: { text: string }) {
+  const out: ReactNode[] = [];
+  const re = /([A-Za-z0-9)\]])(?:_(\{[^}]+\}|[A-Za-z0-9]+)|\^(\{[^}]+\}|[-+]?[A-Za-z0-9]+))/g;
+  let last = 0;
+  let m: RegExpExecArray | null;
+  let key = 0;
+  while ((m = re.exec(text))) {
+    if (m.index > last) out.push(text.slice(last, m.index));
+    out.push(m[1]);
+    if (m[2] !== undefined) {
+      out.push(
+        <sub key={key++} className="text-[0.72em] leading-none">
+          {m[2].replace(/[{}]/g, '')}
+        </sub>,
+      );
+    } else if (m[3] !== undefined) {
+      out.push(
+        <sup key={key++} className="text-[0.72em] leading-none">
+          {m[3].replace(/[{}]/g, '')}
+        </sup>,
+      );
+    }
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return <>{out}</>;
 }
 
 /**
@@ -50,7 +79,7 @@ export function MathText({ text, className }: MathTextProps) {
             dangerouslySetInnerHTML={{ __html: renderKatex(part.value, false) }}
           />
         ) : (
-          <span key={i}>{part.value}</span>
+          <RichPlain key={i} text={part.value} />
         ),
       )}
     </span>

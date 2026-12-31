@@ -8,10 +8,12 @@ import Footer from './components/layout/Footer';
 import SearchDialog from './components/layout/SearchDialog';
 import HomePage from './pages/HomePage';
 import { getComponent } from './data/components';
+import { chapters } from './data/chapters';
 
 const CatalogPage = lazy(() => import('./pages/CatalogPage'));
 const ComponentPage = lazy(() => import('./pages/ComponentPage'));
 const LearnPage = lazy(() => import('./pages/LearnPage'));
+const ChapterPage = lazy(() => import('./pages/ChapterPage'));
 const BasicsPage = lazy(() => import('./pages/BasicsPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
@@ -44,6 +46,10 @@ function DocumentTitle() {
       title = doc ? `${pick(doc.name)} · ${brand}` : `404 · ${brand}`;
     } else if (pathname === '/catalog') title = `${t('nav.catalog')} · ${brand}`;
     else if (pathname === '/learn') title = `${t('nav.learn')} · ${brand}`;
+    else if (pathname.startsWith('/chapter/')) {
+      const ch = chapters.find((c) => c.id === decodeURIComponent(pathname.replace('/chapter/', '')));
+      title = ch ? `${pick(ch.title)} · ${brand}` : `404 · ${brand}`;
+    }
     else if (pathname === '/basics') title = `${t('nav.basics')} · ${brand}`;
     else if (pathname !== '/') title = `404 · ${brand}`;
     else title = `${brand} · Fundamentals of Electronic Technology`;
@@ -86,6 +92,7 @@ export default function App() {
                     <Route path="/catalog" element={<CatalogPage />} />
                     <Route path="/component/:id" element={<ComponentPage />} />
                     <Route path="/learn" element={<LearnPage />} />
+                    <Route path="/chapter/:id" element={<ChapterPage />} />
                     <Route path="/basics" element={<BasicsPage />} />
                     <Route path="*" element={<NotFoundPage />} />
                   </Routes>

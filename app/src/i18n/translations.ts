@@ -162,6 +162,7 @@ export const UI: Dict = {
   'learn.recommended': { zh: '建议顺序', en: 'Suggested path', ja: 'おすすめ順', ko: '추천 순서' },
   'learn.formulas': { zh: '本章必会公式', en: 'Must-know formulas', ja: 'この章の必須公式', ko: '이 장의 필수 공식' },
   'learn.noLinked': { zh: '本章是方法与推导基础，继续往下学就会用到。', en: 'This chapter builds methods and derivations used throughout the chapters below.', ja: 'この章は以降で使う考え方と導出の土台です。', ko: '이 장은 다음 장들에서 쓰이는 방법과 유도의 기초입니다.' },
+  'learn.openChapter': { zh: '电路图谱与公式', en: 'Circuit atlas & formulas', ja: '回路図と公式', ko: '회로 도감과 공식' },
 
   'basics.eyebrow': { zh: '数制工坊 · Logic Lab', en: 'Logic Lab', ja: '論理ラボ', ko: '논리 랩' },
   'basics.title': { zh: '把 0 和 1 玩熟，再去看门电路', en: 'Get fluent with 0 and 1 before meeting the gates', ja: '0 と 1 に慣れてからゲートへ', ko: '0과 1에 익숙해진 뒤 게이트를 만나요' },

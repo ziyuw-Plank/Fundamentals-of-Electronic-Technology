@@ -4,7 +4,7 @@ const crystalOscillator: ComponentDoc = {
   id: 'crystal-oscillator',
   course: 'analog',
   category: 'passive',
-  chapter: 'analog-10',
+  chapter: 'digital-9',
   order: 16,
   level: 'advanced',
   name: { zh: '石英晶体振荡器', en: 'Crystal Oscillator', ja: '水晶発振子', ko: '수정 발진자' },
